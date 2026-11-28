@@ -1,9 +1,7 @@
 import type { CameraController } from '../../hooks/useCameraState'
 import { useI18n } from '../../i18n'
 import { HeroSlideshow } from '../HeroSlideshow'
-import { CapturePanel } from '../panels/CapturePanel'
-import { RawPanel } from '../panels/RawPanel'
-import { RecipesPanel } from '../panels/RecipesPanel'
+import { FEATURE_PANELS } from '../panels/featurePanels'
 import { CameraPhone } from '../phone/CameraPhone'
 import { ViewfinderCanvas } from '../phone/ViewfinderCanvas'
 import { Privacy } from './Privacy'
@@ -16,24 +14,6 @@ interface Props {
 
 export function StaticCameraFlow({ camera }: Props) {
   const { t } = useI18n()
-  const sections = [
-    {
-      id: 'recipes',
-      headingId: 'h-recipes-static',
-      panel: <RecipesPanel headingId="h-recipes-static" camera={camera} />,
-    },
-    {
-      id: 'capture',
-      headingId: 'h-capture-static',
-      panel: <CapturePanel headingId="h-capture-static" camera={camera} />,
-    },
-    {
-      id: 'raw',
-      headingId: 'h-raw-static',
-      panel: <RawPanel headingId="h-raw-static" camera={camera} />,
-    },
-  ]
-
   return (
     <div className="phone-static-compact relative">
       <HeroSlideshow
@@ -63,17 +43,17 @@ export function StaticCameraFlow({ camera }: Props) {
           </div>
         </aside>
 
-        {sections.map(({ id, headingId, panel }) => (
+        {Object.entries(FEATURE_PANELS).map(([id, Panel]) => (
           <section
             key={id}
             className="flex flex-col justify-center gap-5 py-11 deck:col-2 deck:min-h-[84svh] deck:py-14"
             id={id}
-            aria-labelledby={headingId}
+            aria-labelledby={`h-${id}-static`}
           >
             <div className="flex flex-col gap-2.5 deck:hidden">
               <ViewfinderCanvas camera={camera} compact />
             </div>
-            {panel}
+            <Panel headingId={`h-${id}-static`} camera={camera} />
           </section>
         ))}
       </div>

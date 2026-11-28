@@ -8,9 +8,7 @@ import { useI18n } from '../../i18n'
 import { EASE_BUTTER, SPRING_DETENT } from '../../lib/motion'
 import { Footer } from '../Footer'
 import { HeroSlideshow } from '../HeroSlideshow'
-import { CapturePanel } from '../panels/CapturePanel'
-import { RawPanel } from '../panels/RawPanel'
-import { RecipesPanel } from '../panels/RecipesPanel'
+import { FEATURE_PANELS, type FeatureKey } from '../panels/featurePanels'
 import { CameraPhone } from '../phone/CameraPhone'
 import { PrivacyStage } from './Privacy'
 import { HudLayoutSwitch, PhotoStepper } from './SimControls'
@@ -19,8 +17,6 @@ import { TiersStage } from './Tiers'
 // Critically/slightly overdamped spring (zero bounce, silky glide across single-step jumps).
 const SCROLL_SPRING = { stiffness: 180, damping: 28, mass: 0.9 }
 const MAX_STEP = SCENES.length - 1
-
-type FeatureKey = 'recipes' | 'capture' | 'raw'
 
 const FEATURE_TABS: readonly { id: FeatureKey; step: number; num: string }[] = [
   { id: 'recipes', step: 2, num: '01' },
@@ -77,17 +73,6 @@ function computeDeckMetrics(viewport: { w: number; h: number }) {
   const carrierCenterY = viewport.h / 2 + 22
   const giantY = 76 + (PHONE_BASE_H / 2) * giantScale - carrierCenterY
   return { k, innerContainerW, settledScale, settledLeftX, giantScale, giantY }
-}
-
-function renderFeaturePanel(id: FeatureKey, camera: CameraController) {
-  switch (id) {
-    case 'recipes':
-      return <RecipesPanel headingId="h-recipes" camera={camera} />
-    case 'capture':
-      return <CapturePanel headingId="h-capture" camera={camera} />
-    case 'raw':
-      return <RawPanel headingId="h-raw" camera={camera} />
-  }
 }
 
 interface Props {
@@ -253,6 +238,7 @@ export function DesktopDeck({ camera, step, goToStep }: Props) {
 
                 <div className="grid items-start">
                   {FEATURE_TABS.map(({ id, step: targetStep }) => {
+                    const Panel = FEATURE_PANELS[id]
                     // Past the deck, the last panel stays put while the whole column fades.
                     const isActive = step === targetStep || (step > 4 && targetStep === 4)
                     return (
@@ -274,7 +260,7 @@ export function DesktopDeck({ camera, step, goToStep }: Props) {
                           aria-hidden={!isActive}
                           inert={!isActive || undefined}
                         >
-                          {renderFeaturePanel(id, camera)}
+                          <Panel headingId={`h-${id}`} camera={camera} />
                         </m.div>
                       </Tabs.Content>
                     )
