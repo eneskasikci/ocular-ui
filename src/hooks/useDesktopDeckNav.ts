@@ -15,27 +15,27 @@ const DISCRETE_WHEEL_MIN_PX = 48
 const DISCRETE_WHEEL_GAP_MS = 50
 const STOP_EPS_PX = 3
 
-const DEFAULT_SCENE_IDS = SCENES.map((s) => s.id)
+const SCENE_IDS = SCENES.map((s) => s.id)
 
-export function getStepFromHash(sceneIds: readonly string[] = DEFAULT_SCENE_IDS): number {
+export function getStepFromHash(): number {
   if (typeof window === 'undefined') return 0
   const id = window.location.hash.replace('#', '')
-  const idx = sceneIds.indexOf(id)
+  const idx = SCENE_IDS.indexOf(id)
   return idx >= 0 ? idx : 0
 }
 
-function syncStepHash(step: number, sceneIds: readonly string[]): void {
+function syncStepHash(step: number): void {
   if (typeof window === 'undefined') return
-  const id = sceneIds[step]
+  const id = SCENE_IDS[step]
   const hash = step === 0 || !id ? '' : `#${id}`
   if (window.location.hash !== hash) {
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`)
   }
 }
 
-function measureStops(sceneIds: readonly string[]): number[] | null {
+function measureStops(): number[] | null {
   const tops: number[] = []
-  for (const id of sceneIds) {
+  for (const id of SCENE_IDS) {
     const el = document.getElementById(id)
     if (!el) return null
     tops.push(el.getBoundingClientRect().top + window.scrollY)
@@ -63,14 +63,14 @@ function normalizeWheelDelta(e: WheelEvent): number {
   return e.deltaY
 }
 
-export interface DeckNavStore {
+interface DeckNavStore {
   getSnapshot: () => number
   goToStep: (target: number) => void
   subscribe: (enabled: boolean, onStoreChange: () => void) => () => void
 }
 
-export function createDeckNavStore(sceneIds: readonly string[] = DEFAULT_SCENE_IDS): DeckNavStore {
-  let step = getStepFromHash(sceneIds)
+function createDeckNavStore(): DeckNavStore {
+  let step = getStepFromHash()
   let stops: number[] | null = null
   let lockUntil = 0
   const listeners = new Set<() => void>()
@@ -89,16 +89,16 @@ export function createDeckNavStore(sceneIds: readonly string[] = DEFAULT_SCENE_I
 
   const getStops = (): number[] | null => {
     if (stops) return stops
-    const measured = measureStops(sceneIds)
+    const measured = measureStops()
     stops = measured
     return measured
   }
 
   const goToStep = (target: number) => {
-    const clamped = Math.max(0, Math.min(sceneIds.length - 1, target))
+    const clamped = Math.max(0, Math.min(SCENE_IDS.length - 1, target))
     const currentStops = getStops()
     const top = currentStops ? currentStops[clamped] : clamped * window.innerHeight
-    syncStepHash(clamped, sceneIds)
+    syncStepHash(clamped)
     setStep(clamped)
     if (Math.abs(top - window.scrollY) > STOP_EPS_PX) {
       window.scrollTo({ top, behavior: 'instant' })
@@ -109,7 +109,7 @@ export function createDeckNavStore(sceneIds: readonly string[] = DEFAULT_SCENE_I
     listeners.add(onStoreChange)
 
     const onHashChange = () => {
-      const next = getStepFromHash(sceneIds)
+      const next = getStepFromHash()
       if (enabled) {
         goToStep(next)
       } else {
@@ -126,15 +126,15 @@ export function createDeckNavStore(sceneIds: readonly string[] = DEFAULT_SCENE_I
       }
     }
 
-    stops = measureStops(sceneIds)
-    syncStepHash(step, sceneIds)
+    stops = measureStops()
+    syncStepHash(step)
 
     let resizeRaf = 0
     const onResize = () => {
       if (resizeRaf) return
       resizeRaf = window.requestAnimationFrame(() => {
         resizeRaf = 0
-        const measured = measureStops(sceneIds)
+        const measured = measureStops()
         stops = measured
         if (measured) {
           const targetTop = measured[step]
@@ -198,7 +198,7 @@ export function createDeckNavStore(sceneIds: readonly string[] = DEFAULT_SCENE_I
       if (!currentStops) return
       const nearest = getNearestStep(currentStops)
       if (nearest !== step) {
-        syncStepHash(nearest, sceneIds)
+        syncStepHash(nearest)
         setStep(nearest)
       }
     }
@@ -217,7 +217,7 @@ export function createDeckNavStore(sceneIds: readonly string[] = DEFAULT_SCENE_I
       lastAbsDelta = absDelta
 
       const nextStep = step + dir
-      if (nextStep < 0 || nextStep >= sceneIds.length) {
+      if (nextStep < 0 || nextStep >= SCENE_IDS.length) {
         accumDelta = 0
         accumDir = 0
         return
@@ -318,7 +318,7 @@ export function createDeckNavStore(sceneIds: readonly string[] = DEFAULT_SCENE_I
       }
       if (e.key === 'End') {
         e.preventDefault()
-        goToStep(sceneIds.length - 1)
+        goToStep(SCENE_IDS.length - 1)
         return
       }
 
@@ -331,7 +331,7 @@ export function createDeckNavStore(sceneIds: readonly string[] = DEFAULT_SCENE_I
 
       if (!dir) return
       const nextStep = step + dir
-      if (nextStep < 0 || nextStep >= sceneIds.length) return
+      if (nextStep < 0 || nextStep >= SCENE_IDS.length) return
 
       e.preventDefault()
       const now = performance.now()
@@ -365,10 +365,9 @@ export function createDeckNavStore(sceneIds: readonly string[] = DEFAULT_SCENE_I
 
 interface Options {
   enabled: boolean
-  sceneIds?: readonly string[]
 }
 
-export interface DeckNavController {
+interface DeckNavController {
   step: number
   goToStep: (target: number) => void
 }
@@ -380,11 +379,8 @@ const getServerSnapshot = () => 0
  * Updates step state and snaps the scroll anchor immediately so Motion's
  * useSpring handles interpolation without native smooth-scroll oscillation.
  */
-export function useDesktopDeckNav({
-  enabled,
-  sceneIds = DEFAULT_SCENE_IDS,
-}: Options): DeckNavController {
-  const [store] = useState(() => createDeckNavStore(sceneIds))
+export function useDesktopDeckNav({ enabled }: Options): DeckNavController {
+  const [store] = useState(() => createDeckNavStore())
   const subscribe = useCallback(
     (onStoreChange: () => void) => store.subscribe(enabled, onStoreChange),
     [store, enabled],
