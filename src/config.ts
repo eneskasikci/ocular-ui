@@ -11,7 +11,7 @@ export const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/de
 
 export type BackdropId = 'silk' | 'prism' | 'crescent' | 'horizon' | 'meridian' | 'reel' | 'aperture'
 
-export interface SceneMeta {
+interface SceneMeta {
   id: string
   label: string
   backdrop: BackdropId

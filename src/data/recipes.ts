@@ -5,8 +5,8 @@ import {
 } from '../generated/ocularSpec'
 
 export type FilmId = 'std' | 'cc' | 'ac' | 'cn' | 'nn' | 'vv' | 'sep'
-export type AllStockId = (typeof OCULAR_FILM_STOCKS)[number]['id']
-export type CuratedPresetId = 'cam' | 'r1' | 'r2' | 'r3'
+type AllStockId = (typeof OCULAR_FILM_STOCKS)[number]['id']
+type CuratedPresetId = 'cam' | 'r1' | 'r2' | 'r3'
 export type PhoneRecipeId = AllStockId | CuratedPresetId
 export type DrMode = 'AUTO' | 'DR100' | 'DR200' | 'DR400'
 export type AspectId = '4:3' | '3:2' | '1:1' | '16:9' | 'xpan'
@@ -19,7 +19,7 @@ export type FlashMode = 'OFF' | 'AUTO' | 'ON'
 export type FramingGuideMode = 'clean' | 'ruleOfThirds' | 'rangefinder'
 export type LensMm = 13 | 24 | 28 | 35 | 50 | 77
 
-export interface FilmGrade {
+interface FilmGrade {
   brightness: number
   contrast: number
   saturate: number
@@ -28,7 +28,7 @@ export interface FilmGrade {
   hueRotate: number
 }
 
-export interface FilmTint {
+interface FilmTint {
   background: string
   blendMode: 'soft-light' | 'screen' | 'overlay' | 'multiply' | 'color'
   opacity: number

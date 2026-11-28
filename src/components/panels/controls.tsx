@@ -54,7 +54,7 @@ export function RangeSlider({
   )
 }
 
-export interface SegOption<T extends string> {
+interface SegOption<T extends string> {
   value: T
   label: string
   pro?: boolean

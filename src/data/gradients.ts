@@ -1,7 +1,7 @@
 import type { BackdropId } from '../config'
 import { OCULAR_GRADIENT_BASE, OCULAR_GRADIENT_BLOBS } from '../generated/ocularSpec'
 
-export interface Blob {
+interface Blob {
   x: string
   y: string
   w: string
