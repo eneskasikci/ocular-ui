@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "sync:ios": "python3 ../Ocular/scripts/sync-ocular-site.py --site-dir .",
-    "check:ios": "python3 -c \"import os,subprocess,sys; s='../Ocular/scripts/sync-ocular-site.py'; sys.exit(subprocess.call([sys.executable, s, '--check', '--site-dir', '.']) if os.path.exists(s) else 0)\""
+    "check:ios": "python3 -c \"import os,subprocess,sys; s='../Ocular/scripts/sync-ocular-site.py'; sys.exit(subprocess.call([sys.executable, s, '--check', '--site-dir', '.']) if os.path.exists(s) else 0)\"",
+    "test": "vitest run"
   },
   "dependencies": {
     "motion": "^14.14.0",
@@ -26,6 +27,7 @@
     "oxlint": "^1.90.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "vitest": "^5.1.2"
   }
 }
