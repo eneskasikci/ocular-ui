@@ -23,9 +23,9 @@ npm run preview  # serve dist/ locally
 
 ## Deploy (Cloudflare Pages)
 
-- Build command: `npm run build`
-- Build output directory: `dist`
-- No environment variables or secrets.
+Deploy with the local `./deploy.sh` (git-ignored) from a Mac that has the source photos in `photos-src/`. Don't connect Cloudflare Pages to the git repo: `photos-src/` and `public/photos/` are git-ignored, so a build from git ships without photos.
+
+`deploy.sh` builds the AVIF/WebP photo variants (needs `cwebp` and `avifenc`), checks that every photo URL in `src/data/photos.ts` exists, runs lint and `npm run build`, then uploads `dist/` with `wrangler pages deploy`. No environment variables or secrets.
 
 `public/` is copied as is (`privacy/`, `support/`, `404.html`, `_headers`, `fonts/`, icons, and metadata files), while `/privacy` and `/support` are also served in-app via the client router.
 
