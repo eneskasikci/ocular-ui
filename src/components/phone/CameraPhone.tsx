@@ -19,6 +19,8 @@ const SettingsQuickSheet = lazy(() =>
   import('./SettingsQuickSheet').then((mod) => ({ default: mod.SettingsQuickSheet })),
 )
 
+type Menu = 'q' | 'recipe' | 'settings'
+
 interface Props {
   camera: CameraController
   isGiantMode?: boolean
@@ -42,29 +44,19 @@ function HardwareButtons() {
 
 export const CameraPhone = memo(function CameraPhone({ camera, isGiantMode }: Props) {
   const { t } = useI18n()
-  const [qOpen, setQOpen] = useState(false)
-  const [qMounted, setQMounted] = useState(false)
-  const [recipeMenuOpen, setRecipeMenuOpen] = useState(false)
-  const [recipeMenuMounted, setRecipeMenuMounted] = useState(false)
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const [settingsMounted, setSettingsMounted] = useState(false)
+  const [openMenu, setOpenMenu] = useState<Menu | null>(null)
+  // Menus stay mounted after their first open so their exit animations can play.
+  const [mounted, setMounted] = useState<ReadonlySet<Menu>>(() => new Set())
+  const qOpen = openMenu === 'q'
+  const recipeMenuOpen = openMenu === 'recipe'
+  const settingsOpen = openMenu === 'settings'
 
-  const toggleQ = () => {
-    setQMounted(true)
-    setQOpen((v) => !v)
+  const show = (menu: Menu) => {
+    setMounted((s) => (s.has(menu) ? s : new Set(s).add(menu)))
+    setOpenMenu(menu)
   }
-
-  const openRecipeMenu = () => {
-    setRecipeMenuMounted(true)
-    setQOpen(false)
-    setRecipeMenuOpen(true)
-  }
-
-  const openSettings = () => {
-    setSettingsMounted(true)
-    setQOpen(false)
-    setSettingsOpen(true)
-  }
+  const close = (menu: Menu) => setOpenMenu((cur) => (cur === menu ? null : cur))
+  const toggleQ = () => (qOpen ? close('q') : show('q'))
 
   const {
     photo,
@@ -231,7 +223,7 @@ export const CameraPhone = memo(function CameraPhone({ camera, isGiantMode }: Pr
           >
             <button
               type="button"
-              onClick={openRecipeMenu}
+              onClick={() => show('recipe')}
               aria-label={`Active recipe: ${phoneRecipe.name}, ${phoneRecipe.slotCode}`}
               className="inline-flex items-center gap-1 h-6 max-w-[162px] px-2 rounded-full bg-obsidian/68 border border-silver/20 cursor-pointer transition-[border-color,background-color] duration-180 ease-ocular motion-reduce:transition-none hover:border-amber/55"
             >
@@ -273,7 +265,7 @@ export const CameraPhone = memo(function CameraPhone({ camera, isGiantMode }: Pr
               )}
               <button
                 type="button"
-                onClick={openSettings}
+                onClick={() => show('settings')}
                 aria-label="Camera Settings"
                 aria-pressed={settingsOpen}
                 className={cn(
@@ -300,7 +292,7 @@ export const CameraPhone = memo(function CameraPhone({ camera, isGiantMode }: Pr
             isFree={isFree}
             qOpen={qOpen}
             onToggleQ={toggleQ}
-            onOpenRecipeMenu={openRecipeMenu}
+            onOpenRecipeMenu={() => show('recipe')}
             chromeAnimate={chromeAnimate}
             chromeTransition={chromeTransition}
             disablePointer={Boolean(isGiantMode)}
@@ -312,36 +304,36 @@ export const CameraPhone = memo(function CameraPhone({ camera, isGiantMode }: Pr
           <div className="absolute inset-0 bg-obsidian/72 pointer-events-none z-33" aria-hidden="true" />
         )}
 
-        {qMounted && (
+        {mounted.has('q') && (
           <Suspense fallback={null}>
             <QuickMenuDialog
               camera={camera}
               isFree={isFree}
               open={qOpen}
-              onClose={() => setQOpen(false)}
+              onClose={() => close('q')}
               onSwitchToPro={() => setHudLayout('pro')}
             />
           </Suspense>
         )}
 
-        {recipeMenuMounted && (
+        {mounted.has('recipe') && (
           <Suspense fallback={null}>
             <RecipeSideMenu
               camera={camera}
               isFree={isFree}
               open={recipeMenuOpen}
-              onClose={() => setRecipeMenuOpen(false)}
+              onClose={() => close('recipe')}
               onSwitchToPro={() => setHudLayout('pro')}
             />
           </Suspense>
         )}
 
-        {settingsMounted && (
+        {mounted.has('settings') && (
           <Suspense fallback={null}>
             <SettingsQuickSheet
               camera={camera}
               open={settingsOpen}
-              onClose={() => setSettingsOpen(false)}
+              onClose={() => close('settings')}
             />
           </Suspense>
         )}
