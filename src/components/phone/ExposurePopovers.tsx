@@ -1,6 +1,6 @@
 import * as m from 'motion/react-m'
 import { Slider } from 'radix-ui'
-import { formatEv } from '../../data/recipes'
+import { formatEv, formatSigned } from '../../data/recipes'
 import { OCULAR_HUD_SPEC } from '../../generated/ocularSpec'
 import type { ActiveExposureControl, CameraController } from '../../hooks/useCameraState'
 import { cn } from '../../lib/cn'
@@ -77,10 +77,7 @@ function InlineWhiteBalanceConsole({
   const isLocked = !phoneRecipe.canModify
   const isCustomized = wbMode !== 'auto' || wbRed !== 0 || wbBlue !== 0
   const modeLabel = OCULAR_HUD_SPEC.wbModes.find((m) => m.id === wbMode)?.label ?? 'Auto'
-  const summary =
-    wbMode === 'kelvin'
-      ? `${wbKelvin}K R${wbRed >= 0 ? `+${wbRed}` : wbRed} B${wbBlue >= 0 ? `+${wbBlue}` : wbBlue}`
-      : `${modeLabel} R${wbRed >= 0 ? `+${wbRed}` : wbRed} B${wbBlue >= 0 ? `+${wbBlue}` : wbBlue}`
+  const summary = `${wbMode === 'kelvin' ? `${wbKelvin}K` : modeLabel} R${formatSigned(wbRed)} B${formatSigned(wbBlue)}`
 
   return (
     <div className="w-full p-2.5 rounded-[16px] bg-obsidian/94 backdrop-blur-md border border-silver/22 shadow-[0_14px_32px_rgba(0,0,0,.6)] flex flex-col gap-2 text-silver">
@@ -170,8 +167,8 @@ function InlineWhiteBalanceConsole({
             />
           </Slider.Root>
           <div className="flex items-center justify-between gap-1 font-mono text-[7.5px] text-silver/75">
-            <span>R {wbRed >= 0 ? `+${wbRed}` : wbRed}</span>
-            <span>B {wbBlue >= 0 ? `+${wbBlue}` : wbBlue}</span>
+            <span>R {formatSigned(wbRed)}</span>
+            <span>B {formatSigned(wbBlue)}</span>
           </div>
         </div>
 

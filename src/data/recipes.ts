@@ -386,11 +386,7 @@ export const ASPECT_RATIOS: readonly { id: AspectId; label: string; pro?: boolea
   { id: 'xpan', label: '65:24', pro: true },
 ]
 
-export const GRAIN_LEVELS: readonly { id: GrainLevel; label: string; opacity: number }[] = [
-  { id: 'off', label: 'OFF', opacity: 0 },
-  { id: 'weak', label: 'WEAK', opacity: 0.14 },
-  { id: 'strong', label: 'HIGH', opacity: 0.28 },
-]
+export const GRAIN_LEVELS: readonly GrainLevel[] = ['off', 'weak', 'strong']
 
 export const Q_GRAIN_OPACITY: Record<QGrainLevel, number> = {
   off: 0,
@@ -466,9 +462,13 @@ export function formatEv(ev: number): string {
   return `${rounded < 0 ? '−' : '+'}${Math.abs(rounded).toFixed(1)}`
 }
 
+export function formatSigned(n: number, digits?: number): string {
+  return `${n >= 0 ? '+' : ''}${digits === undefined ? n : n.toFixed(digits)}`
+}
+
 export function formatToneSummary(ht: number, st: number): string {
   if (Math.abs(ht) < 0.05 && Math.abs(st) < 0.05) return '0 / 0'
   const h = Math.round(ht)
   const s = Math.round(st)
-  return `H${h >= 0 ? `+${h}` : h} S${s >= 0 ? `+${s}` : s}`
+  return `H${formatSigned(h)} S${formatSigned(s)}`
 }

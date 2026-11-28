@@ -5,6 +5,7 @@ import { Dialog, Slider, ToggleGroup } from 'radix-ui'
 import {
   ALL_STOCK_RECIPES,
   Q_GRAIN_CODE,
+  formatSigned,
   type PhoneRecipeId,
 } from '../../data/recipes'
 import { OCULAR_HUD_SPEC } from '../../generated/ocularSpec'
@@ -99,21 +100,20 @@ export function QuickMenuDialog({ camera, isFree, open, onClose, onSwitchToPro }
         }
       case 'wbShift':
         return {
-          value: `${wbRed >= 0 ? `+${wbRed}` : wbRed}/${wbBlue >= 0 ? `+${wbBlue}` : wbBlue}`,
+          value: `${formatSigned(wbRed)}/${formatSigned(wbBlue)}`,
           active: wbRed !== 0 || wbBlue !== 0,
         }
       case 'highlightTone':
-        return { value: `${highlightTone >= 0 ? '+' : ''}${highlightTone.toFixed(1)}`, active: Math.abs(highlightTone) > 0.01 }
+        return { value: formatSigned(highlightTone, 1), active: Math.abs(highlightTone) > 0.01 }
       case 'shadowTone':
-        return { value: `${shadowTone >= 0 ? '+' : ''}${shadowTone.toFixed(1)}`, active: Math.abs(shadowTone) > 0.01 }
+        return { value: formatSigned(shadowTone, 1), active: Math.abs(shadowTone) > 0.01 }
       case 'color':
-        return { value: `${colorSat >= 0 ? `+${colorSat}` : colorSat}`, active: colorSat !== 0 }
       case 'sharpness':
-        return { value: `${sharpness >= 0 ? `+${sharpness}` : sharpness}`, active: sharpness !== 0 }
       case 'noiseReduction':
-        return { value: `${noiseReduction >= 0 ? `+${noiseReduction}` : noiseReduction}`, active: noiseReduction !== 0 }
-      case 'clarity':
-        return { value: `${clarity >= 0 ? `+${clarity}` : clarity}`, active: clarity !== 0 }
+      case 'clarity': {
+        const v = camera[DIAL_CONFIG[id].cameraKey]
+        return { value: formatSigned(v), active: v !== 0 }
+      }
     }
   }
 
@@ -329,7 +329,7 @@ export function QuickMenuDialog({ camera, isFree, open, onClose, onSwitchToPro }
                   <div className="flex items-center justify-between font-mono text-[8px]">
                     <span className="font-bold uppercase text-silver/78">{dialCfg.title}</span>
                     <b className="text-amber font-extrabold">
-                      {dialValue >= 0 ? `+${dialValue}` : dialValue}
+                      {formatSigned(dialValue)}
                     </b>
                   </div>
                   <Slider.Root

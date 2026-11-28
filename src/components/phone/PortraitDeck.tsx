@@ -39,6 +39,14 @@ const FN_TILE_BASE =
 const FN_TILE_IDLE = 'bg-obsidian/74 border-silver/18'
 const FN_TILE_ACTIVE =
   "active bg-[linear-gradient(180deg,rgba(232,131,42,.18),rgba(17,18,21,.74))] border-amber/68 after:content-[''] after:absolute after:top-1 after:right-1 after:w-1 after:h-1 after:rounded-full after:bg-amber"
+const SIMPLE_PILL_ACTIVE = 'bg-amber/18 border-amber/68 text-amber'
+const SIMPLE_PILL_IDLE = 'bg-obsidian/76 border-silver/20 text-silver hover:border-silver/38 hover:bg-graphite/82'
+const rowMotion = {
+  initial: { opacity: 0, y: 4 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: 4 },
+  transition: { duration: 0.16, ease: EASE_OUT },
+}
 const SIMPLE_TILE_BASE =
   'h-[32px] px-2 rounded-[10px] border inline-flex items-center justify-center gap-1 font-mono font-bold text-[8.5px] leading-none whitespace-nowrap shrink-0 cursor-pointer transition-[border-color,background-color,color] duration-180 ease-ocular motion-reduce:transition-none'
 
@@ -185,9 +193,9 @@ export function PortraitDeck({
   } = camera
 
   const showExposureCapsule = !isFree || freeExposureOpen || activeControl !== null
-  const isManualExposure = shutterSpeed !== 'AUTO' || iso !== 'AUTO' || Math.abs(ev) > 0.05
-  const isWbOverridden = wbMode !== 'auto' || wbRed !== 0 || wbBlue !== 0
   const evModified = Math.abs(ev) > 0.05
+  const isManualExposure = shutterSpeed !== 'AUTO' || iso !== 'AUTO' || evModified
+  const isWbOverridden = wbMode !== 'auto' || wbRed !== 0 || wbBlue !== 0
   const aspectLabel = ASPECT_RATIOS.find((r) => r.id === aspect)?.label ?? '4:3'
   const isLocked = !phoneRecipe.canModify
   const guideActive = framingGuide !== 'clean'
@@ -204,6 +212,20 @@ export function PortraitDeck({
     })
   }
 
+  const flashControl = (
+    <>
+      <FlashCircleButton
+        mode={flashMode}
+        isFrontCamera={isFrontCamera}
+        ariaLabel={t.a11y.toggleFlash}
+        onCycle={cycleFlashMode}
+      />
+      <div className="w-px h-[22px] bg-silver/22 shrink-0" aria-hidden="true" />
+    </>
+  )
+
+  const unlessLocked = (fn: () => void) => () => !isLocked && fn()
+
   const getShortcutTile = (shortcutId: string) => {
     switch (shortcutId) {
       case 'dynamicRange':
@@ -211,28 +233,28 @@ export function PortraitDeck({
           value: dr,
           active: dr !== 'AUTO',
           locked: isLocked,
-          onClick: () => !isLocked && cycleHudDr(),
+          onClick: unlessLocked(cycleHudDr),
         }
       case 'toneCurve':
         return {
           value: formatToneSummary(highlightTone, shadowTone),
           active: Math.abs(highlightTone) > 0.01 || Math.abs(shadowTone) > 0.01,
           locked: isLocked,
-          onClick: () => !isLocked && onToggleQ(),
+          onClick: unlessLocked(onToggleQ),
         }
       case 'grain':
         return {
           value: Q_GRAIN_CODE[qGrain],
           active: qGrain !== 'off',
           locked: isLocked,
-          onClick: () => !isLocked && cycleQGrain(),
+          onClick: unlessLocked(cycleQGrain),
         }
       case 'halation':
         return {
           value: halationLevel.toUpperCase(),
           active: halationLevel !== 'off',
           locked: isLocked,
-          onClick: () => !isLocked && cycleHalationLevel(),
+          onClick: unlessLocked(cycleHalationLevel),
         }
       case 'aspectRatio':
         return { value: aspectLabel, active: aspect !== '4:3', locked: false, onClick: cycleAspect }
@@ -414,18 +436,9 @@ export function PortraitDeck({
                   className="flex items-center gap-1"
                   role="group"
                   aria-label={t.a11y.cameraFnTiles}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 4 }}
-                  transition={{ duration: 0.16, ease: EASE_OUT }}
+                  {...rowMotion}
                 >
-                  <FlashCircleButton
-                    mode={flashMode}
-                    isFrontCamera={isFrontCamera}
-                    ariaLabel={t.a11y.toggleFlash}
-                    onCycle={cycleFlashMode}
-                  />
-                  <div className="w-px h-[22px] bg-silver/22 shrink-0" aria-hidden="true" />
+                  {flashControl}
                   {OCULAR_HUD_SPEC.proFunctionButtons.map((btn) => {
                     const tile = getShortcutTile(btn.id)
                     return (
@@ -458,18 +471,9 @@ export function PortraitDeck({
                   className="simple-row flex items-center justify-center gap-1.5"
                   role="group"
                   aria-label={t.a11y.cameraSimpleControls}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 4 }}
-                  transition={{ duration: 0.16, ease: EASE_OUT }}
+                  {...rowMotion}
                 >
-                  <FlashCircleButton
-                    mode={flashMode}
-                    isFrontCamera={isFrontCamera}
-                    ariaLabel={t.a11y.toggleFlash}
-                    onCycle={cycleFlashMode}
-                  />
-                  <div className="w-px h-[22px] bg-silver/22 shrink-0" aria-hidden="true" />
+                  {flashControl}
                   <button
                     type="button"
                     onClick={toggleFreeExposure}
@@ -477,9 +481,7 @@ export function PortraitDeck({
                     className={cn(
                       'simple-pill',
                       SIMPLE_TILE_BASE,
-                      freeExposureOpen || isManualExposure
-                        ? 'bg-amber/18 border-amber/68 text-amber'
-                        : 'bg-obsidian/76 border-silver/20 text-silver hover:border-silver/38 hover:bg-graphite/82',
+                      freeExposureOpen || isManualExposure ? SIMPLE_PILL_ACTIVE : SIMPLE_PILL_IDLE,
                     )}
                   >
                     <span className="text-amber font-bold" aria-hidden="true">±</span>
@@ -495,9 +497,7 @@ export function PortraitDeck({
                     className={cn(
                       'simple-pill',
                       SIMPLE_TILE_BASE,
-                      qOpen
-                        ? 'bg-amber/18 border-amber/68 text-amber'
-                        : 'bg-obsidian/76 border-silver/20 text-silver hover:border-silver/38 hover:bg-graphite/82',
+                      qOpen ? SIMPLE_PILL_ACTIVE : SIMPLE_PILL_IDLE,
                     )}
                     aria-pressed={qOpen}
                     onClick={onToggleQ}

@@ -19,34 +19,34 @@ interface Props {
   showGuides?: boolean
 }
 
-function getMatteScales(aspect: AspectId, compact: boolean): { y: number; x: number } {
-  if (!compact) {
-    switch (aspect) {
-      case '4:3':
-        return { y: 0, x: 0 }
-      case '1:1':
-        return { y: 0.25, x: 0 }
-      case '3:2':
-        return { y: 0.5, x: 0 }
-      case '16:9':
-        return { y: 0.578, x: 0 }
-      case 'xpan':
-        return { y: 0.723, x: 0 }
-    }
-  }
-  switch (aspect) {
-    case '4:3':
-      return { y: 0, x: 0 }
-    case '3:2':
-      return { y: 0.111, x: 0 }
-    case '1:1':
-      return { y: 0, x: 0.25 }
-    case '16:9':
-      return { y: 0.25, x: 0 }
-    case 'xpan':
-      return { y: 0.508, x: 0 }
-  }
+const MATTE_SCALES: Record<AspectId, { y: number; x: number }> = {
+  '4:3': { y: 0, x: 0 },
+  '1:1': { y: 0.25, x: 0 },
+  '3:2': { y: 0.5, x: 0 },
+  '16:9': { y: 0.578, x: 0 },
+  xpan: { y: 0.723, x: 0 },
 }
+const MATTE_SCALES_COMPACT: Record<AspectId, { y: number; x: number }> = {
+  '4:3': { y: 0, x: 0 },
+  '3:2': { y: 0.111, x: 0 },
+  '1:1': { y: 0, x: 0.25 },
+  '16:9': { y: 0.25, x: 0 },
+  xpan: { y: 0.508, x: 0 },
+}
+
+const MATTES = [
+  { axis: 'y', prop: 'scaleY', cls: 'absolute inset-x-0 top-0 h-1/2 origin-top bg-black pointer-events-none z-9' },
+  { axis: 'y', prop: 'scaleY', cls: 'absolute inset-x-0 bottom-0 h-1/2 origin-bottom bg-black pointer-events-none z-9' },
+  { axis: 'x', prop: 'scaleX', cls: 'absolute inset-y-0 left-0 w-1/2 origin-left bg-black pointer-events-none z-9' },
+  { axis: 'x', prop: 'scaleX', cls: 'absolute inset-y-0 right-0 w-1/2 origin-right bg-black pointer-events-none z-9' },
+] as const
+
+const CORNERS = [
+  ['top-0 left-0', 'border-t-[1.4px] border-l-[1.4px]'],
+  ['top-0 right-0', 'border-t-[1.4px] border-r-[1.4px]'],
+  ['bottom-0 left-0', 'border-b-[1.4px] border-l-[1.4px]'],
+  ['bottom-0 right-0', 'border-b-[1.4px] border-r-[1.4px]'],
+]
 
 const IMG_BASE =
   'vf__img absolute inset-0 w-full h-full object-cover block select-none [-webkit-user-drag:none] transition-[filter] duration-240 ease-ocular motion-reduce:transition-none'
@@ -93,14 +93,20 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
   const grainOpacity = Q_GRAIN_OPACITY[qGrain] ?? 0
   const showHalation = halationLevel !== 'off' && phoneRecipe.stockId !== 'ac' && phoneRecipe.stockId !== 'sep'
   const halationOpacity = halationLevel === 'strong' ? 0.52 : 0.3
-  const matte = getMatteScales(aspect, compact)
+  const matte = (compact ? MATTE_SCALES_COMPACT : MATTE_SCALES)[aspect]
+  const matteInset = {
+    top: `${matte.y * 50}%`,
+    bottom: `${matte.y * 50}%`,
+    left: `${matte.x * 50}%`,
+    right: `${matte.x * 50}%`,
+  }
   const mirroredFront = isFrontCamera && !compact
   const scale = mirroredFront ? 1 : LENS_SCALE[lens]
   const scaleX = mirroredFront ? -1 : scale
-  const lensTransition = SPRING_LENS
 
   const effectiveGuide = showGuides ? framingGuide : 'clean'
   const sunOffsetY = -(Math.min(3, Math.max(-3, ev)) / 3) * 14
+  const borderTone = focusPoint.locked ? 'border-amber' : 'border-[#ffd60a]/55'
   const railSide = focusPoint.x > 74 ? -28 : 28
 
   return (
@@ -124,7 +130,7 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
         className="absolute inset-0"
         style={{ transformOrigin: photo.objectPosition }}
         animate={{ scaleX, scaleY: scale }}
-        transition={lensTransition}
+        transition={SPRING_LENS}
         aria-hidden="true"
       >
         <AnimatePresence mode="sync" initial={false}>
@@ -159,28 +165,19 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
       </m.div>
 
       {/* Optical shadow & highlight toning */}
-      {phoneRecipe.shadowTint && (
-        <div
-          className="absolute inset-0 pointer-events-none transition-opacity duration-280 ease-ocular motion-reduce:transition-none"
-          style={{
-            background: phoneRecipe.shadowTint.background,
-            mixBlendMode: phoneRecipe.shadowTint.blendMode,
-            opacity: phoneRecipe.shadowTint.opacity,
-          }}
-          aria-hidden="true"
-        />
-      )}
-      {phoneRecipe.highlightTint && (
-        <div
-          className="absolute inset-0 pointer-events-none transition-opacity duration-280 ease-ocular motion-reduce:transition-none"
-          style={{
-            background: phoneRecipe.highlightTint.background,
-            mixBlendMode: phoneRecipe.highlightTint.blendMode,
-            opacity: phoneRecipe.highlightTint.opacity,
-          }}
-          aria-hidden="true"
-        />
-      )}
+      {(['shadowTint', 'highlightTint'] as const).map((k) => {
+        const tint = phoneRecipe[k]
+        return (
+          tint && (
+            <div
+              key={k}
+              className="absolute inset-0 pointer-events-none transition-opacity duration-280 ease-ocular motion-reduce:transition-none"
+              style={{ background: tint.background, mixBlendMode: tint.blendMode, opacity: tint.opacity }}
+              aria-hidden="true"
+            />
+          )
+        )
+      })}
 
       {/* Organic film grain */}
       {grainOpacity > 0 && (
@@ -203,7 +200,7 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
               className="absolute inset-0"
               style={{ transformOrigin: photo.objectPosition }}
               animate={{ scaleX, scaleY: scale }}
-              transition={lensTransition}
+              transition={SPRING_LENS}
             >
               <img
                 src={photo.src}
@@ -258,12 +255,7 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
       {effectiveGuide === 'ruleOfThirds' && (
         <div
           className="absolute inset-0 pointer-events-none z-5"
-          style={{
-            top: `${matte.y * 50}%`,
-            bottom: `${matte.y * 50}%`,
-            left: `${matte.x * 50}%`,
-            right: `${matte.x * 50}%`,
-          }}
+          style={matteInset}
           aria-hidden="true"
         >
           <span className="absolute inset-y-0 left-1/3 w-[0.75px] bg-white/28" />
@@ -320,10 +312,9 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.24, ease: EASE_OUT }}
           >
-            <span className={cn('absolute top-0 left-0 w-[6px] h-[6px] border-t-[1.4px] border-l-[1.4px]', focusPoint.locked ? 'border-amber' : 'border-[#ffd60a]/55')} />
-            <span className={cn('absolute top-0 right-0 w-[6px] h-[6px] border-t-[1.4px] border-r-[1.4px]', focusPoint.locked ? 'border-amber' : 'border-[#ffd60a]/55')} />
-            <span className={cn('absolute bottom-0 left-0 w-[6px] h-[6px] border-b-[1.4px] border-l-[1.4px]', focusPoint.locked ? 'border-amber' : 'border-[#ffd60a]/55')} />
-            <span className={cn('absolute bottom-0 right-0 w-[6px] h-[6px] border-b-[1.4px] border-r-[1.4px]', focusPoint.locked ? 'border-amber' : 'border-[#ffd60a]/55')} />
+            {CORNERS.map(([pos, border]) => (
+              <span key={pos} className={cn('absolute', pos, 'w-[6px] h-[6px]', border, borderTone)} />
+            ))}
             <span className={cn('absolute left-1/2 top-1/2 w-[3px] h-[3px] -mt-[1.5px] -ml-[1.5px] rounded-full', focusPoint.locked ? 'bg-amber' : 'bg-[#ffd60a]/60')} />
             {focusPoint.locked && !compact && (
               <div
@@ -344,40 +335,14 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
       )}
 
       {/* GPU-transformed cinema aspect ratio mattes + illuminated bright-line border */}
-      <m.div
-        className="absolute inset-x-0 top-0 h-1/2 origin-top bg-black pointer-events-none z-9"
-        animate={{ scaleY: matte.y }}
-        transition={lensTransition}
-        aria-hidden="true"
-      />
-      <m.div
-        className="absolute inset-x-0 bottom-0 h-1/2 origin-bottom bg-black pointer-events-none z-9"
-        animate={{ scaleY: matte.y }}
-        transition={lensTransition}
-        aria-hidden="true"
-      />
-      <m.div
-        className="absolute inset-y-0 left-0 w-1/2 origin-left bg-black pointer-events-none z-9"
-        animate={{ scaleX: matte.x }}
-        transition={lensTransition}
-        aria-hidden="true"
-      />
-      <m.div
-        className="absolute inset-y-0 right-0 w-1/2 origin-right bg-black pointer-events-none z-9"
-        animate={{ scaleX: matte.x }}
-        transition={lensTransition}
-        aria-hidden="true"
-      />
+      {MATTES.map(({ axis, prop, cls }) => (
+        <m.div key={cls} className={cls} animate={{ [prop]: matte[axis] }} transition={SPRING_LENS} aria-hidden="true" />
+      ))}
 
       {aspect !== '4:3' && (
         <div
           className="absolute pointer-events-none z-10 border border-white/55"
-          style={{
-            top: `${matte.y * 50}%`,
-            bottom: `${matte.y * 50}%`,
-            left: `${matte.x * 50}%`,
-            right: `${matte.x * 50}%`,
-          }}
+          style={matteInset}
           aria-hidden="true"
         />
       )}

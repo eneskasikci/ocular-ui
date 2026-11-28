@@ -32,7 +32,7 @@ interface Props {
 
 export const CapturePanel = memo(function CapturePanel({ headingId, camera }: Props) {
   const { t } = useI18n()
-  const grainOptions = GRAIN_LEVELS.map((g) => ({ value: g.id, label: t.capture.grainLevels[g.id] }))
+  const grainOptions = GRAIN_LEVELS.map((g) => ({ value: g, label: t.capture.grainLevels[g] }))
   const {
     ev,
     dr,
