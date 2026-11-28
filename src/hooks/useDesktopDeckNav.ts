@@ -57,6 +57,15 @@ function getNearestStep(tops: number[]): number {
   return best
 }
 
+/** True when an element under the pointer can still scroll in `dir`, so the wheel belongs to it, not the deck. */
+function canScrollInside(target: EventTarget | null, dir: -1 | 1): boolean {
+  for (let el = target instanceof Element ? target : null; el && el !== document.body; el = el.parentElement) {
+    if (el.scrollHeight <= el.clientHeight || !/auto|scroll/.test(getComputedStyle(el).overflowY)) continue
+    if (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true
+  }
+  return false
+}
+
 function normalizeWheelDelta(e: WheelEvent): number {
   if (e.deltaMode === 1) return e.deltaY * 32
   if (e.deltaMode === 2) return e.deltaY * window.innerHeight
@@ -208,6 +217,7 @@ function createDeckNavStore(): DeckNavStore {
       const delta = normalizeWheelDelta(e)
       const dir: -1 | 0 | 1 = delta > 0 ? 1 : delta < 0 ? -1 : 0
       if (!dir) return
+      if (canScrollInside(e.target, dir)) return
 
       const now = performance.now()
       const absDelta = Math.abs(delta)
