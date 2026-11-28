@@ -364,6 +364,7 @@ export const PHONE_RECIPE_MAP = Object.fromEntries(
 ) as Record<PhoneRecipeId, PhoneRecipe>
 
 export const LENSES: readonly LensMm[] = OCULAR_HUD_SPEC.lenses.map((l) => l.mm) as LensMm[]
+export const PRIMARY_LENSES: readonly LensMm[] = OCULAR_HUD_SPEC.primaryLenses as unknown as LensMm[]
 
 export const LENS_SCALE: Record<LensMm, number> = {
   13: 1.0,

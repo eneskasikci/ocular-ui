@@ -70,10 +70,12 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
     wbRed,
     wbBlue,
     framingGuide,
+    isFrontCamera,
     rawCompare,
     rawSplit,
     setRawSplit,
     shutterFlash,
+    lookBanner,
     focusKey,
     focusPoint,
     setFocusPoint,
@@ -92,7 +94,9 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
   const showHalation = halationLevel !== 'off' && phoneRecipe.stockId !== 'ac' && phoneRecipe.stockId !== 'sep'
   const halationOpacity = halationLevel === 'strong' ? 0.52 : 0.3
   const matte = getMatteScales(aspect, compact)
-  const scale = LENS_SCALE[lens]
+  const mirroredFront = isFrontCamera && !compact
+  const scale = mirroredFront ? 1 : LENS_SCALE[lens]
+  const scaleX = mirroredFront ? -1 : scale
   const lensTransition = SPRING_LENS
 
   const effectiveGuide = showGuides ? framingGuide : 'clean'
@@ -119,7 +123,7 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
       <m.div
         className="absolute inset-0"
         style={{ transformOrigin: photo.objectPosition }}
-        animate={{ scale }}
+        animate={{ scaleX, scaleY: scale }}
         transition={lensTransition}
         aria-hidden="true"
       >
@@ -198,7 +202,7 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
             <m.div
               className="absolute inset-0"
               style={{ transformOrigin: photo.objectPosition }}
-              animate={{ scale }}
+              animate={{ scaleX, scaleY: scale }}
               transition={lensTransition}
             >
               <img
@@ -391,6 +395,36 @@ export function ViewfinderCanvas({ camera, compact = false, showGuides = true }:
           65:24 · {lens}mm
         </span>
       )}
+
+      {/* Centered Film Dial look confirmation banner (`ViewfinderLookBannerView`) */}
+      <AnimatePresence>
+        {!compact && !rawCompare && lookBanner && (
+          <m.div
+            key={`${lookBanner.slotCode}-${lookBanner.name}`}
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none max-w-[82%] px-3 py-2 rounded-[14px] bg-obsidian/86 backdrop-blur-md border border-silver/20 shadow-[0_10px_28px_rgba(0,0,0,.55)] flex flex-col items-center gap-0.5 text-center"
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.16, ease: EASE_OUT }}
+            aria-hidden="true"
+          >
+            <div className="inline-flex items-center gap-1 max-w-full">
+              <span className="font-mono font-extrabold text-[9.5px] leading-none text-amber shrink-0">
+                {lookBanner.slotCode}
+              </span>
+              <span className="font-mono font-bold text-[9.5px] leading-none text-silver/55 shrink-0">
+                ·
+              </span>
+              <span className="font-display text-[11.5px] leading-none text-silver uppercase truncate">
+                {lookBanner.name}
+              </span>
+            </div>
+            <span className="font-body text-[8px] leading-[1.2] text-silver/78 truncate max-w-full">
+              {lookBanner.subtitle}
+            </span>
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Mechanical shutter curtain blink */}
       <m.div

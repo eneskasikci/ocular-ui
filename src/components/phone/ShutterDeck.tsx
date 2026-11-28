@@ -10,57 +10,26 @@ interface Props {
   onOpenRecipeMenu: () => void
 }
 
-const GUIDE_BTN_CLS =
-  'guide-btn w-[34px] h-[34px] rounded-[10px] bg-obsidian/68 border border-silver/20 flex flex-col items-center justify-center gap-0.5 p-0 cursor-pointer transition-colors'
-
-function FramingIcon({ mode }: { mode: CameraController['framingGuide'] }) {
-  if (mode === 'ruleOfThirds') {
-    return (
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
-      </svg>
-    )
-  }
-  if (mode === 'rangefinder') {
-    return (
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="7.5" />
-        <line x1="12" y1="2" x2="12" y2="6.5" />
-        <line x1="12" y1="17.5" x2="12" y2="22" />
-        <line x1="2" y1="12" x2="6.5" y2="12" />
-        <line x1="17.5" y1="12" x2="22" y2="12" />
-      </svg>
-    )
-  }
-  return (
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
-    </svg>
-  )
-}
-
-/** Symmetric shutter deck: Roll (`ROLL`) + CLEAR/GRID/RANGE left, burgundy shutter center, knurled FILM dial + cap right. */
+/** Symmetric shutter deck: Roll (`ROLL`) + Camera Flip left, burgundy shutter center, knurled FILM dial + cap right. */
 export function ShutterDeck({ camera, onOpenRecipeMenu }: Props) {
   const { t, format } = useI18n()
   const {
     photo,
     phoneRecipe,
     pinnedDialIds,
-    framingGuide,
+    isFrontCamera,
+    isCapturing,
     stepPhoto,
-    cycleFramingGuide,
+    toggleCameraPosition,
     triggerShutter,
     cycleRecipe,
-    selectPhoneRecipe,
+    selectDialRecipe,
   } = camera
 
   const dialRecipes = pinnedDialIds.map((id) => PHONE_RECIPE_MAP[id]).filter(Boolean)
   const filmIndex = Math.max(0, dialRecipes.findIndex((r) => r.id === phoneRecipe.id))
   const stepDegrees = dialRecipes.length > 0 ? 360 / dialRecipes.length : 360
   const dialAngle = -(filmIndex * stepDegrees)
-  const guideActive = framingGuide !== 'clean'
-  const guideLabel =
-    framingGuide === 'clean' ? t.phone.clear : framingGuide === 'ruleOfThirds' ? t.phone.grid : t.phone.range
 
   return (
     <div className="grid grid-cols-[1fr_auto_1fr] items-center pt-0.5 px-0.5">
@@ -85,28 +54,62 @@ export function ShutterDeck({ camera, onOpenRecipeMenu }: Props) {
 
         <button
           type="button"
-          onClick={cycleFramingGuide}
-          title={t.a11y.toggleGuides}
-          aria-label={`Framing Guide: ${guideLabel}`}
+          onClick={toggleCameraPosition}
+          aria-label="Switch Camera"
+          aria-pressed={isFrontCamera}
+          title={isFrontCamera ? 'Front Camera' : 'Rear Camera'}
           className={cn(
-            GUIDE_BTN_CLS,
-            guideActive ? 'bg-amber/15 border-amber/68 text-amber' : 'text-silver/82',
+            'w-[34px] h-[34px] rounded-full border flex items-center justify-center p-0 cursor-pointer transition-colors',
+            isFrontCamera
+              ? 'bg-amber/16 border-amber/72 text-amber'
+              : 'bg-obsidian/68 border-silver/20 text-silver/90',
           )}
         >
-          <FramingIcon mode={framingGuide} />
-          <span className="font-mono font-bold text-[6.5px] leading-none">{guideLabel}</span>
+          {/* SF Symbol `arrow.triangle.2.circlepath.camera` */}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+            <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="m18 22-3-3 3-3" />
+            <path d="m6 2 3 3-3 3" />
+          </svg>
         </button>
       </div>
 
       <m.button
         type="button"
-        className="shutter-outer w-[52px] h-[52px] p-0 rounded-full bg-obsidian/42 border-[2.5px] border-silver flex items-center justify-center shadow-[0_8px_16px_rgba(0,0,0,.52)] cursor-pointer"
+        className="shutter-outer relative w-[52px] h-[52px] p-0 rounded-full bg-obsidian/42 border-[2.5px] border-silver flex items-center justify-center shadow-[0_8px_16px_rgba(0,0,0,.52)] cursor-pointer"
         onClick={triggerShutter}
         whileTap={{ scale: 0.9 }}
         transition={SPRING_DETENT}
         aria-label={t.a11y.captureFrame}
       >
-        <span className="shutter-inner w-10 h-10 rounded-full bg-[radial-gradient(circle_at_35%_30%,#a82842_0%,#7a1c2e_68%,#4a101d_100%)] border-[1.5px] border-silver/44" />
+        {isCapturing && (
+          <m.svg
+            viewBox="0 0 52 52"
+            className="absolute -inset-[2.5px] w-[52px] h-[52px] pointer-events-none"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 0.85, ease: 'linear', repeat: Infinity }}
+            aria-hidden="true"
+          >
+            <circle
+              cx="26"
+              cy="26"
+              r="24.5"
+              fill="none"
+              stroke="#e8832a"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray="43 120"
+            />
+          </m.svg>
+        )}
+        <span
+          className={cn(
+            'shutter-inner w-10 h-10 rounded-full bg-[radial-gradient(circle_at_35%_30%,#a82842_0%,#7a1c2e_68%,#4a101d_100%)] border-[1.5px] border-silver/44 transition-[transform,opacity] duration-150',
+            isCapturing && 'opacity-62 scale-[0.89]',
+          )}
+        />
       </m.button>
 
       {/* Right 1fr: Knurled Film Dial with upright counter-rotated labels + center FILM cap button */}
@@ -148,13 +151,13 @@ export function ShutterDeck({ camera, onOpenRecipeMenu }: Props) {
                       y={y + 2.6}
                       textAnchor="middle"
                       transform={`rotate(${-dialAngle} ${x} ${y})`}
-                      fill={active ? '#F3F1EC' : 'rgba(243,241,236,0.56)'}
+                      fill={active ? '#E8832A' : 'rgba(243,241,236,0.56)'}
                       fontFamily="ui-monospace, monospace"
                       fontSize={dialRecipes.length > 8 ? '7.2' : '8.0'}
                       fontWeight="800"
                       onClick={(e) => {
                         e.stopPropagation()
-                        selectPhoneRecipe(r.id)
+                        selectDialRecipe(r.id)
                       }}
                     >
                       {r.slotCode}

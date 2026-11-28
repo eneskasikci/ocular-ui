@@ -7,6 +7,7 @@ import {
   formatEv,
   formatToneSummary,
   LENSES,
+  PRIMARY_LENSES,
   Q_GRAIN_CODE,
   type FlashMode,
   type LensMm,
@@ -28,7 +29,6 @@ interface Props {
   qOpen: boolean
   onToggleQ: () => void
   onOpenRecipeMenu: () => void
-  onSwitchToPro: () => void
   chromeAnimate?: { opacity: number }
   chromeTransition?: Transition
   disablePointer?: boolean
@@ -44,20 +44,23 @@ const SIMPLE_TILE_BASE =
 
 function FlashCircleButton({
   mode,
+  isFrontCamera,
   ariaLabel,
   onCycle,
 }: {
   mode: FlashMode
+  isFrontCamera: boolean
   ariaLabel: string
   onCycle: () => void
 }) {
   const isActive = mode !== 'OFF'
+  const labelPrefix = isFrontCamera ? 'Screen Flash' : ariaLabel
   return (
     <button
       type="button"
       onClick={onCycle}
-      aria-label={`${ariaLabel}: ${mode}`}
-      title={`Flash: ${mode}`}
+      aria-label={`${labelPrefix}: ${mode}`}
+      title={`${isFrontCamera ? 'Screen Flash' : 'Flash'}: ${mode}`}
       className={cn(
         'w-7 h-7 rounded-full flex items-center justify-center border shrink-0 p-0 cursor-pointer transition-colors',
         isActive
@@ -77,6 +80,32 @@ function FlashCircleButton({
         )}
       </svg>
     </button>
+  )
+}
+
+function FramingIcon({ mode }: { mode: CameraController['framingGuide'] }) {
+  if (mode === 'ruleOfThirds') {
+    return (
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+      </svg>
+    )
+  }
+  if (mode === 'rangefinder') {
+    return (
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="7.5" />
+        <line x1="12" y1="2" x2="12" y2="6.5" />
+        <line x1="12" y1="17.5" x2="12" y2="22" />
+        <line x1="2" y1="12" x2="6.5" y2="12" />
+        <line x1="17.5" y1="12" x2="22" y2="12" />
+      </svg>
+    )
+  }
+  return (
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+    </svg>
   )
 }
 
@@ -117,7 +146,6 @@ export function PortraitDeck({
   qOpen,
   onToggleQ,
   onOpenRecipeMenu,
-  onSwitchToPro,
   chromeAnimate,
   chromeTransition,
   disablePointer = false,
@@ -145,6 +173,7 @@ export function PortraitDeck({
     wbBlue,
     flashMode,
     framingGuide,
+    isFrontCamera,
     selectLens,
     cycleHudDr,
     cycleAspect,
@@ -161,6 +190,12 @@ export function PortraitDeck({
   const evModified = Math.abs(ev) > 0.05
   const aspectLabel = ASPECT_RATIOS.find((r) => r.id === aspect)?.label ?? '4:3'
   const isLocked = !phoneRecipe.canModify
+  const guideActive = framingGuide !== 'clean'
+  const guideLabel =
+    framingGuide === 'clean' ? t.phone.clear : framingGuide === 'ruleOfThirds' ? t.phone.grid : t.phone.range
+  const visibleLenses = focalOpen
+    ? LENSES
+    : LENSES.filter((mm) => PRIMARY_LENSES.includes(mm) || mm === lens)
 
   const toggleFreeExposure = () => {
     setFreeExposureOpen((v) => {
@@ -217,8 +252,9 @@ export function PortraitDeck({
     <>
       <m.div
         className={cn(
-          'bottom-scrim absolute inset-x-0 bottom-0 h-[210px] bg-[linear-gradient(180deg,rgba(11,12,14,0)_0%,rgba(11,12,14,.38)_32%,rgba(11,12,14,.88)_70%,#050608_100%)] origin-bottom transition-transform duration-220 ease-ocular motion-reduce:transition-none pointer-events-none z-12',
+          'bottom-scrim absolute inset-x-0 bottom-0 h-[210px] bg-[linear-gradient(180deg,rgba(11,12,14,0)_0%,rgba(11,12,14,.38)_32%,rgba(11,12,14,.88)_70%,#050608_100%)] origin-bottom transition-[transform,opacity] duration-220 ease-ocular motion-reduce:transition-none pointer-events-none z-12',
           isFree && !showExposureCapsule && 'bottom-scrim--compact scale-y-[0.78]',
+          qOpen && 'opacity-0',
         )}
         aria-hidden="true"
         initial={false}
@@ -227,11 +263,15 @@ export function PortraitDeck({
       />
 
       <m.div
-        className="portrait-deck absolute inset-x-0 bottom-3.5 px-[9px] flex flex-col gap-[5px] z-18"
+        className={cn(
+          'portrait-deck absolute inset-x-0 bottom-3.5 px-[9px] flex flex-col gap-[5px] z-18 transition-opacity duration-180 ease-ocular motion-reduce:transition-none',
+          qOpen && 'opacity-0 pointer-events-none',
+        )}
         initial={false}
         animate={chromeAnimate}
         transition={chromeTransition}
-        style={disablePointer ? { pointerEvents: 'none' } : undefined}
+        style={disablePointer || qOpen ? { pointerEvents: 'none' } : undefined}
+        aria-hidden={qOpen || undefined}
       >
         {/* Column-aligned Vertical Stop Sliders / Inline WB Console */}
         <AnimatePresence>
@@ -249,67 +289,121 @@ export function PortraitDeck({
         {/* Optical + Function rows hide when an exposure slider/WB console is open (`CameraControlsBarView.swift`) */}
         {activeControl === null && (
           <>
-            <div className="flex items-center justify-between gap-[5px]">
-              <div
-                className={cn(
-                  'inline-flex items-center gap-0.5 p-0.5 rounded-full bg-obsidian/84 border border-silver/22',
-                  focalOpen && 'flex-1',
-                )}
-              >
-                {!focalOpen ? (
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1 h-[26px] px-2.5 rounded-full bg-amber/20 border border-amber/60 font-mono font-extrabold text-[9.5px] leading-none text-amber cursor-pointer"
-                    onClick={() => setFocalOpen(true)}
-                    aria-expanded={false}
-                  >
-                    <span>{lens}mm</span>
-                    <span className="text-[10px] opacity-78">›</span>
-                  </button>
-                ) : (
+            <div className="flex items-center justify-between gap-[4px]">
+              {isFrontCamera ? (
+                <div className="inline-flex items-center gap-1 h-[30px] px-2.5 rounded-full bg-obsidian/84 border border-silver/22">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#e8832a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                    <circle cx="12" cy="10.5" r="2.5" />
+                    <path d="M7.5 18a4.5 4.5 0 0 1 9 0" />
+                  </svg>
+                  <span className="font-mono font-extrabold text-[9px] leading-none text-silver/92 whitespace-nowrap">
+                    FRONT · 1×
+                  </span>
+                </div>
+              ) : (
+                <div
+                  className={cn(
+                    'inline-flex items-center gap-[1px] p-[2px] rounded-full bg-obsidian/84 border border-silver/22',
+                    focalOpen && 'flex-1',
+                  )}
+                >
                   <ToggleGroup.Root
                     type="single"
                     value={String(lens)}
                     onValueChange={(v) => {
-                      if (!v) setFocalOpen(false)
-                      else {
+                      if (!v) {
+                        setFocalOpen(true)
+                      } else {
                         selectLens(Number(v) as LensMm)
                         setFocalOpen(false)
                       }
                     }}
                     aria-label={t.a11y.primeFocalLengths}
-                    className="flex flex-1 items-center gap-0.5"
+                    className={cn('flex items-center gap-[1px]', focalOpen && 'flex-1')}
                   >
-                    {LENSES.map((mm) => (
-                      <ToggleGroup.Item
-                        key={mm}
-                        value={String(mm)}
-                        className="flex-1 h-[26px] p-0 border border-transparent rounded-full bg-transparent font-mono font-bold text-[9px] leading-none text-silver/84 cursor-pointer data-[state=on]:font-extrabold data-[state=on]:text-amber data-[state=on]:bg-amber/24 data-[state=on]:border-amber/65"
-                      >
-                        {mm}
-                      </ToggleGroup.Item>
-                    ))}
+                    {visibleLenses.map((mm) => {
+                      const selected = mm === lens
+                      return (
+                        <ToggleGroup.Item
+                          key={mm}
+                          value={String(mm)}
+                          onClick={() => {
+                            if (selected && !focalOpen) {
+                              setFocalOpen(true)
+                            } else if (focalOpen) {
+                              setFocalOpen(false)
+                            }
+                          }}
+                          className={cn(
+                            'h-[26px] border border-transparent rounded-full bg-transparent font-mono leading-none cursor-pointer whitespace-nowrap',
+                            focalOpen
+                              ? 'flex-1 px-1 text-[8.5px]'
+                              : selected
+                                ? 'px-2 text-[9px]'
+                                : 'px-1.5 text-[8.5px]',
+                            selected
+                              ? 'font-extrabold text-amber bg-amber/24 border-amber/65'
+                              : 'font-semibold text-silver/86 hover:text-silver',
+                          )}
+                        >
+                          {selected ? `${mm}mm` : mm}
+                        </ToggleGroup.Item>
+                      )
+                    })}
                   </ToggleGroup.Root>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => setFocalOpen((v) => !v)}
+                    aria-expanded={focalOpen}
+                    aria-label={focalOpen ? 'Hide extra focal lengths' : 'More focal lengths'}
+                    className="inline-flex items-center gap-1 h-[26px] pl-1 pr-1.5 bg-transparent border-0 cursor-pointer shrink-0"
+                  >
+                    <span className="w-px h-3 bg-silver/18" aria-hidden="true" />
+                    <span className={cn('font-mono font-bold text-[10px] leading-none', focalOpen ? 'text-amber' : 'text-silver/78')}>
+                      {focalOpen ? '‹' : '›'}
+                    </span>
+                  </button>
+                </div>
+              )}
 
-              <button
-                type="button"
-                className={cn(
-                  'h-[30px] px-[9px] rounded-full inline-flex items-center justify-center gap-1 font-mono font-extrabold text-[9.5px] leading-none shrink-0 cursor-pointer border',
-                  aspect !== '4:3'
-                    ? 'bg-amber/20 border-amber/60 text-amber'
-                    : 'bg-obsidian/84 border-silver/22 text-silver/92',
-                )}
-                onClick={cycleAspect}
-                title={t.a11y.cycleAspect}
-              >
-                <svg width="12" height="10" viewBox="0 0 24 20" aria-hidden="true">
-                  <rect x="1.5" y="2" width="21" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="2.1" />
-                  <path d="M5.5 9V6h3M18.5 11v3h-3" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span>{aspectLabel}</span>
-              </button>
+              {(!focalOpen || isFrontCamera) && (
+                <div className="flex items-center gap-[4px] shrink-0">
+                  <button
+                    type="button"
+                    onClick={cycleFramingGuide}
+                    title={t.a11y.toggleGuides}
+                    aria-label={`Framing Guide: ${guideLabel}`}
+                    className={cn(
+                      'guide-btn h-[30px] w-[34px] rounded-[10px] border flex flex-col items-center justify-center gap-[1.5px] p-0 shrink-0 cursor-pointer transition-colors',
+                      guideActive
+                        ? 'bg-amber/16 border-amber/68 text-amber'
+                        : 'bg-obsidian/84 border-silver/22 text-silver/82',
+                    )}
+                  >
+                    <FramingIcon mode={framingGuide} />
+                    <span className="font-mono font-bold text-[6px] leading-none">{guideLabel}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={cn(
+                      'h-[30px] px-[8px] rounded-full inline-flex items-center justify-center gap-1 font-mono font-extrabold text-[9px] leading-none shrink-0 cursor-pointer border',
+                      aspect !== '4:3'
+                        ? 'bg-amber/20 border-amber/60 text-amber'
+                        : 'bg-obsidian/84 border-silver/22 text-silver/92',
+                    )}
+                    onClick={cycleAspect}
+                    title={t.a11y.cycleAspect}
+                  >
+                    <svg width="11" height="9.5" viewBox="0 0 24 20" aria-hidden="true">
+                      <rect x="1.5" y="2" width="21" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="2.1" />
+                      <path d="M5.5 9V6h3M18.5 11v3h-3" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <span>{aspectLabel}</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Pro Function Row vs Free Simple Control Row */}
@@ -325,7 +419,12 @@ export function PortraitDeck({
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.16, ease: EASE_OUT }}
                 >
-                  <FlashCircleButton mode={flashMode} ariaLabel={t.a11y.toggleFlash} onCycle={cycleFlashMode} />
+                  <FlashCircleButton
+                    mode={flashMode}
+                    isFrontCamera={isFrontCamera}
+                    ariaLabel={t.a11y.toggleFlash}
+                    onCycle={cycleFlashMode}
+                  />
                   <div className="w-px h-[22px] bg-silver/22 shrink-0" aria-hidden="true" />
                   {OCULAR_HUD_SPEC.proFunctionButtons.map((btn) => {
                     const tile = getShortcutTile(btn.id)
@@ -356,7 +455,7 @@ export function PortraitDeck({
               ) : (
                 <m.div
                   key="free-row"
-                  className="simple-row flex items-center justify-center gap-1"
+                  className="simple-row flex items-center justify-center gap-1.5"
                   role="group"
                   aria-label={t.a11y.cameraSimpleControls}
                   initial={{ opacity: 0, y: 4 }}
@@ -364,7 +463,12 @@ export function PortraitDeck({
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.16, ease: EASE_OUT }}
                 >
-                  <FlashCircleButton mode={flashMode} ariaLabel={t.a11y.toggleFlash} onCycle={cycleFlashMode} />
+                  <FlashCircleButton
+                    mode={flashMode}
+                    isFrontCamera={isFrontCamera}
+                    ariaLabel={t.a11y.toggleFlash}
+                    onCycle={cycleFlashMode}
+                  />
                   <div className="w-px h-[22px] bg-silver/22 shrink-0" aria-hidden="true" />
                   <button
                     type="button"
@@ -400,18 +504,6 @@ export function PortraitDeck({
                   >
                     <span className="text-amber font-mono font-extrabold text-[10px] leading-none" aria-hidden="true">Q</span>
                     <span>{t.phone.film}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={cn(
-                      'simple-pill simple-pill--pro',
-                      SIMPLE_TILE_BASE,
-                      'bg-obsidian/76 border-amber/38 text-amber hover:border-amber/76 hover:bg-amber/16',
-                    )}
-                    onClick={onSwitchToPro}
-                    title={t.a11y.switchToProHud}
-                  >
-                    <span>{t.phone.proPill}</span>
                   </button>
                 </m.div>
               )}

@@ -98,13 +98,17 @@ export interface CameraController {
   clarity: number
   flashMode: FlashMode
   framingGuide: FramingGuideMode
+  isFrontCamera: boolean
   pinnedDialIds: readonly PhoneRecipeId[]
   rawCompare: boolean
   rawSplit: number
   shotCount: number
+  isCapturing: boolean
   shutterFlash: boolean
+  screenFlash: boolean
   exifToast: string | null
   dynamicIslandStatus: { badge: string; title: string } | null
+  lookBanner: { slotCode: string; name: string; subtitle: string } | null
   focusKey: number
   focusPoint: { x: number; y: number; locked: boolean }
   hudLayout: HudLayout
@@ -112,8 +116,10 @@ export interface CameraController {
   stepPhoto: (dir: -1 | 1) => void
   selectFilm: (id: FilmId) => void
   selectPhoneRecipe: (id: PhoneRecipeId) => void
+  selectDialRecipe: (id: PhoneRecipeId) => void
   cycleRecipe: () => void
   selectLens: (mm: LensMm) => void
+  toggleCameraPosition: () => void
   setEv: (ev: number) => void
   setDr: (dr: DrMode) => void
   cycleDr: () => void
@@ -174,13 +180,17 @@ export function useCameraState(isRawActive: boolean): CameraController {
   const [clarity, setClarity] = useState<number>(0)
   const [flashMode, setFlashMode] = useState<FlashMode>('OFF')
   const [framingGuide, setFramingGuide] = useState<FramingGuideMode>('rangefinder')
+  const [isFrontCamera, setIsFrontCamera] = useState<boolean>(false)
   const [customPins, setCustomPins] = useState<PhoneRecipeId[] | null>(null)
   const [rawCompareOverride, setRawCompareOverride] = useState<boolean | null>(null)
   const [rawSplit, setRawSplit] = useState<number>(46)
   const [shotCount, setShotCount] = useState<number>(1)
+  const [isCapturing, setIsCapturing] = useState<boolean>(false)
   const [shutterFlash, setShutterFlash] = useState<boolean>(false)
+  const [screenFlash, setScreenFlash] = useState<boolean>(false)
   const [exifToast, setExifToast] = useState<string | null>(null)
   const [dynamicIslandStatus, setDynamicIslandStatus] = useState<{ badge: string; title: string } | null>(null)
+  const [lookBanner, setLookBanner] = useState<{ slotCode: string; name: string; subtitle: string } | null>(null)
   const [focusKey, setFocusKey] = useState<number>(0)
   const [focusPoint, setFocusPointState] = useState<{ x: number; y: number; locked: boolean }>({
     x: 50,
@@ -190,7 +200,9 @@ export function useCameraState(isRawActive: boolean): CameraController {
   const [hudLayout, setHudLayoutState] = useState<HudLayout>('free')
 
   const flashTimer = useRef<number | null>(null)
+  const captureTimer = useRef<number | null>(null)
   const toastTimer = useRef<number | null>(null)
+  const lookBannerTimer = useRef<number | null>(null)
 
   const photoIndex = Math.max(0, PHOTOS.findIndex((p) => p.id === photoId))
   const photo = PHOTO_MAP[photoId]
@@ -246,6 +258,17 @@ export function useCameraState(isRawActive: boolean): CameraController {
     [applyPhoneDefaults],
   )
 
+  const selectDialRecipe = useCallback(
+    (id: PhoneRecipeId) => {
+      const next = PHONE_RECIPE_MAP[id] ?? PHONE_RECIPE_MAP.std
+      selectPhoneRecipe(next.id)
+      setLookBanner({ slotCode: next.slotCode, name: next.name, subtitle: next.subtitle })
+      if (lookBannerTimer.current) window.clearTimeout(lookBannerTimer.current)
+      lookBannerTimer.current = window.setTimeout(() => setLookBanner(null), 1200)
+    },
+    [selectPhoneRecipe],
+  )
+
   const selectFilm = useCallback(
     (id: FilmId) => {
       const next = RECIPE_MAP[id]
@@ -265,11 +288,16 @@ export function useCameraState(isRawActive: boolean): CameraController {
   const cycleRecipe = useCallback(() => {
     const idx = pinnedDialIds.indexOf(phoneRecipeId)
     const nextId = pinnedDialIds[(idx + 1 + pinnedDialIds.length) % pinnedDialIds.length]
-    selectPhoneRecipe(nextId)
-  }, [phoneRecipeId, pinnedDialIds, selectPhoneRecipe])
+    selectDialRecipe(nextId)
+  }, [phoneRecipeId, pinnedDialIds, selectDialRecipe])
 
   const selectLens = useCallback((mm: LensMm) => {
     setLens(mm)
+    setFocusKey((k) => k + 1)
+  }, [])
+
+  const toggleCameraPosition = useCallback(() => {
+    setIsFrontCamera((v) => !v)
     setFocusKey((k) => k + 1)
   }, [])
 
@@ -495,23 +523,38 @@ export function useCameraState(isRawActive: boolean): CameraController {
   }, [])
 
   const triggerShutter = useCallback(() => {
-    setShutterFlash(true)
+    if (isCapturing) return
+    setIsCapturing(true)
+    if (captureTimer.current) window.clearTimeout(captureTimer.current)
+    captureTimer.current = window.setTimeout(() => setIsCapturing(false), 340)
+
     setShotCount((n) => n + 1)
     const ratioLabel = aspect === 'xpan' ? '65:24' : aspect
-    const summary = `${phoneRecipe.slotCode} · ${lens}MM · ${dr} · ${ratioLabel}`
+    const lensSummary = isFrontCamera ? 'FRONT · 1×' : `${lens}MM`
+    const summary = `${phoneRecipe.slotCode} · ${lensSummary} · ${dr} · ${ratioLabel}`
     setExifToast(summary)
     setDynamicIslandStatus({
       badge: phoneRecipe.slotCode,
-      title: hudLayout === 'pro' ? `SAVED HEIC+RAW · ${lens}MM` : `SAVED · ${lens}MM · ${ratioLabel}`,
+      title: isFrontCamera
+        ? `SAVED · FRONT · 1×`
+        : hudLayout === 'pro'
+          ? `SAVED HEIC+RAW · ${lens}MM`
+          : `SAVED · ${lens}MM · ${ratioLabel}`,
     })
     if (flashTimer.current) window.clearTimeout(flashTimer.current)
     if (toastTimer.current) window.clearTimeout(toastTimer.current)
-    flashTimer.current = window.setTimeout(() => setShutterFlash(false), 110)
+    if (isFrontCamera && flashMode !== 'OFF') {
+      setScreenFlash(true)
+      flashTimer.current = window.setTimeout(() => setScreenFlash(false), 180)
+    } else {
+      setShutterFlash(true)
+      flashTimer.current = window.setTimeout(() => setShutterFlash(false), 110)
+    }
     toastTimer.current = window.setTimeout(() => {
       setExifToast(null)
       setDynamicIslandStatus(null)
     }, 1900)
-  }, [aspect, dr, hudLayout, lens, phoneRecipe.slotCode])
+  }, [aspect, dr, flashMode, hudLayout, isCapturing, isFrontCamera, lens, phoneRecipe.slotCode])
 
   return useMemo(
     () => ({
@@ -545,13 +588,17 @@ export function useCameraState(isRawActive: boolean): CameraController {
       clarity,
       flashMode,
       framingGuide,
+      isFrontCamera,
       pinnedDialIds,
       rawCompare,
       rawSplit,
       shotCount,
+      isCapturing,
       shutterFlash,
+      screenFlash,
       exifToast,
       dynamicIslandStatus,
+      lookBanner,
       focusKey,
       focusPoint,
       hudLayout,
@@ -559,8 +606,10 @@ export function useCameraState(isRawActive: boolean): CameraController {
       stepPhoto,
       selectFilm,
       selectPhoneRecipe,
+      selectDialRecipe,
       cycleRecipe,
       selectLens,
+      toggleCameraPosition,
       setEv,
       setDr,
       cycleDr,
@@ -624,13 +673,17 @@ export function useCameraState(isRawActive: boolean): CameraController {
       clarity,
       flashMode,
       framingGuide,
+      isFrontCamera,
       pinnedDialIds,
       rawCompare,
       rawSplit,
       shotCount,
+      isCapturing,
       shutterFlash,
+      screenFlash,
       exifToast,
       dynamicIslandStatus,
+      lookBanner,
       focusKey,
       focusPoint,
       hudLayout,
@@ -638,8 +691,10 @@ export function useCameraState(isRawActive: boolean): CameraController {
       stepPhoto,
       selectFilm,
       selectPhoneRecipe,
+      selectDialRecipe,
       cycleRecipe,
       selectLens,
+      toggleCameraPosition,
       setEv,
       setDr,
       cycleDr,

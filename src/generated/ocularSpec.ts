@@ -502,6 +502,12 @@ export const OCULAR_HUD_SPEC = {
       "description": "77mm Telephoto"
     }
   ],
+  "primaryLenses": [
+    13,
+    24,
+    35,
+    77
+  ],
   "flashModes": [
     "OFF",
     "AUTO",

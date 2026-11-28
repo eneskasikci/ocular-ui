@@ -6,7 +6,6 @@ import type { CameraController } from '../../hooks/useCameraState'
 import { useI18n } from '../../i18n'
 import { cn } from '../../lib/cn'
 import { EASE_BUTTER, EASE_OUT } from '../../lib/motion'
-import { MeniscusMark } from '../MeniscusMark'
 import { PortraitDeck } from './PortraitDeck'
 import { ViewfinderCanvas } from './ViewfinderCanvas'
 
@@ -75,6 +74,7 @@ export const CameraPhone = memo(function CameraPhone({ camera, isGiantMode }: Pr
     rawCompare,
     dynamicIslandStatus,
     hudLayout,
+    screenFlash,
     toggleRawCompare,
     setHudLayout,
   } = camera
@@ -223,19 +223,43 @@ export const CameraPhone = memo(function CameraPhone({ camera, isGiantMode }: Pr
         >
           {/* Persistent Top Rangefinder HUD */}
           <m.div
-            className="relative z-25 h-8 px-2.5 flex items-center justify-between"
+            className="relative z-25 h-8 px-2.5 flex items-center justify-between gap-1.5"
             initial={false}
             animate={chromeAnimate}
             transition={chromeTransition}
             style={isGiantMode ? { pointerEvents: 'none' } : undefined}
           >
-            <div className="inline-flex items-center gap-1.5 [filter:drop-shadow(0_0_8px_rgba(243,241,236,.22))]" aria-hidden="true">
-              <MeniscusMark className="w-[17px] h-[17px]" />
-              <span className="font-wordmark font-bold text-[13px] leading-none tracking-[0.1em] text-silver/95">
-                OCULAR
+            <button
+              type="button"
+              onClick={openRecipeMenu}
+              aria-label={`Active recipe: ${phoneRecipe.name}, ${phoneRecipe.slotCode}`}
+              className="inline-flex items-center gap-1 h-6 max-w-[162px] px-2 rounded-full bg-obsidian/68 border border-silver/20 cursor-pointer transition-[border-color,background-color] duration-180 ease-ocular motion-reduce:transition-none hover:border-amber/55"
+            >
+              <span className="font-mono font-extrabold text-[8.5px] leading-none text-amber shrink-0">
+                {phoneRecipe.slotCode}
               </span>
-            </div>
-            <div className="flex items-center gap-1.5">
+              <span className="text-[8.5px] leading-none text-silver/60 shrink-0" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-body font-bold text-[8.5px] leading-none tracking-[0.02em] text-silver/94 uppercase truncate">
+                {phoneRecipe.name}
+              </span>
+              <svg
+                width="8"
+                height="8"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-silver/75 shrink-0"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
               {showTopRawBadge && (
                 <Toggle.Root
                   pressed={rawCompare}
@@ -244,7 +268,7 @@ export const CameraPhone = memo(function CameraPhone({ camera, isGiantMode }: Pr
                   className="sensor-badge inline-flex items-center gap-1 h-6 px-2 rounded-full bg-obsidian/68 border border-silver/20 font-mono font-extrabold text-[8.5px] leading-none tracking-[0.05em] text-silver/92 cursor-pointer transition-[border-color,background-color] duration-180 ease-ocular motion-reduce:transition-none data-[state=on]:border-amber/72 data-[state=on]:bg-amber/20 data-[state=on]:text-amber"
                 >
                   <span className={cn('w-[4.5px] h-[4.5px] rounded-full', rawCompare ? 'bg-amber' : 'bg-emerald')} />
-                  <span>{rawCompare ? t.phone.split : t.phone.heicRaw}</span>
+                  <span>{rawCompare ? t.phone.split : t.phone.raw}</span>
                 </Toggle.Root>
               )}
               <button
@@ -257,14 +281,10 @@ export const CameraPhone = memo(function CameraPhone({ camera, isGiantMode }: Pr
                   settingsOpen ? 'border-amber text-amber' : 'text-silver/90',
                 )}
               >
-                {/* SF Symbol `slider.horizontal.3` */}
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <line x1="4" y1="6" x2="20" y2="6" />
-                  <circle cx="9" cy="6" r="2" fill="currentColor" />
-                  <line x1="4" y1="12" x2="20" y2="12" />
-                  <circle cx="15" cy="12" r="2" fill="currentColor" />
-                  <line x1="4" y1="18" x2="20" y2="18" />
-                  <circle cx="10" cy="18" r="2" fill="currentColor" />
+                {/* SF Symbol `gearshape` */}
+                <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
               </button>
             </div>
@@ -281,7 +301,6 @@ export const CameraPhone = memo(function CameraPhone({ camera, isGiantMode }: Pr
             qOpen={qOpen}
             onToggleQ={toggleQ}
             onOpenRecipeMenu={openRecipeMenu}
-            onSwitchToPro={() => setHudLayout('pro')}
             chromeAnimate={chromeAnimate}
             chromeTransition={chromeTransition}
             disablePointer={Boolean(isGiantMode)}
@@ -326,6 +345,15 @@ export const CameraPhone = memo(function CameraPhone({ camera, isGiantMode }: Pr
             />
           </Suspense>
         )}
+
+        {/* Retina Screen-Flash full-screen warm fill (`ViewfinderScreenFlashOverlayView`) */}
+        <m.div
+          className="absolute inset-0 bg-[#fff5e6] pointer-events-none z-38"
+          initial={false}
+          animate={{ opacity: screenFlash ? 0.94 : 0 }}
+          transition={{ duration: 0.08 }}
+          aria-hidden="true"
+        />
 
         <div
           className="absolute bottom-[5px] left-1/2 -translate-x-1/2 w-[34%] h-1 rounded-full bg-silver/78 z-40 pointer-events-none"
