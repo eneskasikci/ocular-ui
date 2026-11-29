@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useSyncExternalStore } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import { LazyMotion, MotionConfig, useReducedMotion } from 'motion/react'
 import { SCENES } from './config'
 import { Backdrop } from './components/Backdrop'
@@ -7,65 +7,42 @@ import { Header } from './components/Header'
 import { LanguageBanner } from './components/LanguageBanner'
 import { CameraExperience } from './components/scenes/CameraExperience'
 import { useActiveScene } from './hooks/useActiveScene'
-import { getStepFromHash, useDesktopDeckNav } from './hooks/useDesktopDeckNav'
+import { useDesktopDeckNav } from './hooks/useDesktopDeckNav'
 import { I18nProvider, useI18n, type Locale } from './i18n'
 
-// The deck is driven by wheel and keyboard only, so touch screens get the scrolling flow.
 const DECK_QUERY = '(min-width: 900px) and (pointer: fine)'
-const getServerMediaSnapshot = () => false
+const loadMotionFeatures = () => import('./motionFeatures').then((m) => m.default)
+const mqlCache = new Map<string, MediaQueryList>()
+const getMql = (q: string) => mqlCache.get(q) ?? mqlCache.set(q, window.matchMedia(q)).get(q)!
+const getServerMedia = () => false
 
 function useMediaQuery(query: string): boolean {
-  const subscribe = useCallback(
-    (onStoreChange: () => void) => {
-      const mql = window.matchMedia(query)
-      const onChange = () => onStoreChange()
-      mql.addEventListener('change', onChange)
-      return () => mql.removeEventListener('change', onChange)
-    },
-    [query],
-  )
-  const getSnapshot = useCallback(() => window.matchMedia(query).matches, [query])
-  return useSyncExternalStore(subscribe, getSnapshot, getServerMediaSnapshot)
+  const subscribe = useCallback((cb: () => void) => {
+    const mql = getMql(query)
+    mql.addEventListener('change', cb)
+    return () => mql.removeEventListener('change', cb)
+  }, [query])
+  return useSyncExternalStore(subscribe, () => getMql(query).matches, getServerMedia)
 }
 
 function HomePage() {
   const { t } = useI18n()
   const reduce = Boolean(useReducedMotion())
-  const deckMedia = useMediaQuery(DECK_QUERY)
-  const isDesktopDeck = deckMedia && !reduce
-  const { step, goToStep } = useDesktopDeckNav({ enabled: isDesktopDeck })
-
-  const scrollActive = useActiveScene(!isDesktopDeck)
-  const active = isDesktopDeck ? step : scrollActive
-
-  useLayoutEffect(() => {
-    if (!isDesktopDeck) return
-    goToStep(getStepFromHash())
-  }, [goToStep, isDesktopDeck])
+  const isDesktop = useMediaQuery(DECK_QUERY) && !reduce
+  const { step, goToStep } = useDesktopDeckNav({ enabled: isDesktop })
+  const scrollActive = useActiveScene(!isDesktop)
+  const active = isDesktop ? step : scrollActive
+  const goTop = useCallback(() => goToStep(0), [goToStep])
 
   return (
     <>
-      {/* Hero (and the giant deck phone) cover the backdrop, so its blobs need not drift there. */}
-      <Backdrop active={SCENES[active].backdrop} still={isDesktopDeck ? active <= 1 : active === 0} />
-      <a
-        className="fixed left-[var(--gutter)] -top-[100px] focus:top-2 z-100 px-4 py-3 bg-silver text-obsidian rounded-lg font-bold"
-        href="#main"
-      >
-        {t.a11y.skipToContent}
+      <Backdrop active={SCENES[active].backdrop} still={isDesktop ? active <= 1 : active === 0} />
+      <a className="fixed left-(--gutter) -top-[100px] focus:top-2 z-100 px-4 py-3 bg-silver text-obsidian rounded-lg font-bold" href="#main">
+        {t('a11y.skipToContent')}
       </a>
-      <Header
-        active={active}
-        onGoTop={isDesktopDeck ? () => goToStep(0) : undefined}
-      />
-      <main id="main">
-        <CameraExperience
-          active={active}
-          step={step}
-          isDesktopDeck={isDesktopDeck}
-          goToStep={goToStep}
-        />
-      </main>
-      {!isDesktopDeck && <Footer />}
+      <Header active={active} onGoTop={isDesktop ? goTop : undefined} />
+      <main id="main"><CameraExperience isDesktop={isDesktop} step={step} goToStep={goToStep} /></main>
+      {!isDesktop && <Footer />}
       <LanguageBanner />
     </>
   )
@@ -74,10 +51,8 @@ function HomePage() {
 export default function App({ initialLocale }: { initialLocale?: Locale }) {
   return (
     <I18nProvider initialLocale={initialLocale}>
-      <LazyMotion features={() => import('./motionFeatures').then((m) => m.default)} strict>
-        <MotionConfig reducedMotion="user">
-          <HomePage />
-        </MotionConfig>
+      <LazyMotion features={loadMotionFeatures} strict>
+        <MotionConfig reducedMotion="user"><HomePage /></MotionConfig>
       </LazyMotion>
     </I18nProvider>
   )
