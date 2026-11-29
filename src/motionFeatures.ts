@@ -1,4 +1,4 @@
-import { domMax } from 'motion/react'
+import { domAnimation } from 'motion/react'
 
 // Loaded after first paint (LazyMotion async) to keep the entry chunk small.
-export default domMax
+export default domAnimation
