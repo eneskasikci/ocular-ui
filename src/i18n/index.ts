@@ -1,15 +1,17 @@
-export { I18nProvider } from './I18nProvider'
+export { I18nProvider } from './I18nProvider.tsx'
 export {
   applyDocumentMeta,
   BANNER_DISMISSED_KEY,
   detectBrowserLocale,
+  getCachedMessages,
+  loadMessages,
   matchLocale,
   redirectLegacyLangParam,
   resolveInitialLocale,
   useI18n,
-} from './context'
-export { getCachedMessages, loadMessages } from './locales'
+} from './context.ts'
 export {
+  format,
   LOCALE_META,
   localeFromPathname,
   localePath,
@@ -17,6 +19,7 @@ export {
   SUPPORTED_LOCALES,
   type Locale,
   type LocaleMeta,
+  type MessageKey,
   type Messages,
   type SceneId,
-} from './types'
+} from './types.ts'

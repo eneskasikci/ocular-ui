@@ -1,7 +1,6 @@
 import { useCallback, useMemo, type ReactNode } from 'react'
-import { I18nContext, resolveInitialLocale, type I18nContextValue } from './context'
-import { getCachedMessages } from './locales'
-import { format, localePath, type Locale } from './types'
+import { getCachedMessages, I18nContext, resolveInitialLocale, type I18nContextValue } from './context.ts'
+import { format, localePath, type Locale, type MessageKey } from './types.ts'
 
 export function I18nProvider({
   initialLocale,
@@ -15,16 +14,24 @@ export function I18nProvider({
 
   const setLocale = useCallback(
     (next: Locale) => {
-      if (next === locale || typeof window === 'undefined') return
-      window.location.assign(`${localePath(next)}${window.location.hash}`)
+      if (next !== locale && typeof window !== 'undefined') {
+        window.location.assign(`${localePath(next)}${window.location.hash}`)
+      }
     },
     [locale],
   )
 
   const value = useMemo<I18nContextValue>(
-    () => ({ locale, setLocale, t: messages, format }),
+    () => ({
+      locale,
+      setLocale,
+      messages,
+      t: (key: MessageKey, vars?: Record<string, string | number>) =>
+        vars ? format(messages[key], vars) : messages[key],
+      format,
+    }),
     [locale, setLocale, messages],
   )
 
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
+  return <I18nContext value={value}>{children}</I18nContext>
 }
