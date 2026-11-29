@@ -49,7 +49,7 @@ function DynamicIsland() {
   )
 }
 
-function GiantOverlay({ opacity, visibility, active }: { opacity: MotionValue<number>; visibility: MotionValue<'visible' | 'hidden'>; active: boolean }) {
+function GiantOverlay({ opacity, visibility }: { opacity: MotionValue<number>; visibility: MotionValue<'visible' | 'hidden'> }) {
   const { photo, phoneRecipe, opticalFilter } = useCameraStore(useShallow((s) => ({ photo: selectPhoto(s), phoneRecipe: selectPhoneRecipe(s), opticalFilter: s.opticalFilter })))
   return (
     <m.div className="absolute inset-0 z-24 pointer-events-none bg-[#050608] overflow-hidden" style={{ opacity, visibility }} aria-hidden="true">
@@ -125,7 +125,7 @@ export const CameraPhone = memo(function CameraPhone({ progress, isGiantMode, co
         </div>
 
         <DynamicIsland />
-        {progress && <GiantOverlay opacity={giantOpacity} visibility={giantVis} active={Boolean(isGiantMode)} />}
+        {progress && <GiantOverlay opacity={giantOpacity} visibility={giantVis} />}
 
         <div className="relative w-full h-[calc(100%-34px)] overflow-hidden">
           <m.div className="relative w-full h-full" animate={activeMenu === 'recipe' ? { x: 24, scale: 0.94 } : { x: 0, scale: 1 }} transition={SPRING_SHEET}>
