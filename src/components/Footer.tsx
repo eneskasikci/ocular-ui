@@ -23,11 +23,7 @@ export const Footer = memo(function Footer({ className }: { className?: string }
         {SUPPORTED_LOCALES.map((code) => {
           const meta = LOCALE_META[code]
           return (
-            <a
-              key={code} href={localePath(code)} hrefLang={meta.hreflang} lang={meta.htmlLang}
-              aria-current={code === locale ? 'page' : undefined}
-              className={cn('text-[0.76rem] leading-[1.4] py-0.5 no-underline transition-colors duration-150', code === locale ? 'text-amber font-semibold' : 'text-ink-subtle hover:text-ink')}
-            >
+            <a key={code} href={localePath(code)} hrefLang={meta.hreflang} lang={meta.htmlLang} aria-current={code === locale ? 'page' : undefined} className={cn('text-[0.76rem] leading-[1.4] py-0.5 no-underline transition-colors duration-150', code === locale ? 'text-amber font-semibold' : 'text-ink-subtle hover:text-ink')}>
               {meta.label}
             </a>
           )

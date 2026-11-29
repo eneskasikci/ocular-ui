@@ -12,8 +12,7 @@ function BackdropLayer({ active, still }: { active: BackdropId; still: boolean }
   const isPresent = useIsPresent()
   return (
     <m.div
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      transition={{ duration: 0.55, ease: EASE_OCULAR }}
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.55, ease: EASE_OCULAR }}
       className={cn('backdrop-layer is-active absolute inset-0 overflow-hidden [contain:strict]', (still || !isPresent) && 'is-still')}
       style={{ background: OCULAR_GRADIENT_BASE[active] }}
     >
@@ -32,9 +31,7 @@ export const Backdrop = memo(function Backdrop({ active, still = false }: { acti
   return (
     <>
       <div className="fixed inset-0 -z-3 bg-obsidian overflow-hidden [contain:strict]" aria-hidden="true">
-        <div className="absolute inset-x-0 top-0 -bottom-[10vh]">
-          <AnimatePresence initial={false}><BackdropLayer key={active} active={active} still={still} /></AnimatePresence>
-        </div>
+        <div className="absolute inset-x-0 top-0 -bottom-[10vh]"><AnimatePresence initial={false}><BackdropLayer key={active} active={active} still={still} /></AnimatePresence></div>
       </div>
       <div className="fixed inset-0 -z-2 pointer-events-none bg-[linear-gradient(180deg,rgba(11,12,14,.42),rgba(11,12,14,.3)_45%,rgba(11,12,14,.55))]" aria-hidden="true" />
       <div className="fixed inset-0 -z-1 pointer-events-none opacity-[0.045] bg-grain" aria-hidden="true" />

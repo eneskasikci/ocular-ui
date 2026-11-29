@@ -13,12 +13,8 @@ import zhHans from '../src/i18n/locales/zh-Hans.ts'
 import { LOCALE_META, localePath, localeUrl, SUPPORTED_LOCALES, type Locale, type Messages } from '../src/i18n/types.ts'
 
 const MESSAGES: Record<Locale, Messages> = { en, tr, de, fr, es, it, ja, ko, 'zh-Hans': zhHans, 'pt-BR': ptBR }
-const STATIC_URLS = [
-  ['/support/', '0.8'], ['/privacy/', '0.6'], ['/compare/ocular-vs-mood-camera/', '0.7'],
-  ['/llms.txt', '0.7'], ['/llms-full.txt', '0.7'],
-] as const
+const STATIC_URLS = [['/support/', '0.8'], ['/privacy/', '0.6'], ['/compare/ocular-vs-mood-camera/', '0.7'], ['/llms.txt', '0.7'], ['/llms-full.txt', '0.7']] as const
 const STATIC_SUBPAGES = 'privacy|support|compare\\/ocular-vs-mood-camera'
-const LOCALE_SLUGS = SUPPORTED_LOCALES.map((c) => LOCALE_META[c].slug).filter(Boolean)
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (ch) => ESC[ch])
 
@@ -32,7 +28,7 @@ const hreflangTags = (tag: 'link' | 'xhtml:link') => [
   `    <${tag} rel="alternate" hreflang="x-default" href="${localeUrl('en')}" />`,
 ].join('\n')
 
-function noscriptNav(label: string): string {
+const noscriptNav = (label: string) => {
   const links = SUPPORTED_LOCALES.map((c) => {
     const { hreflang, htmlLang, label: text } = LOCALE_META[c]
     return `<a href="${localePath(c)}" hreflang="${hreflang}" lang="${htmlLang}" style="color:#e8832a">${escapeHtml(text)}</a>`
@@ -42,12 +38,8 @@ function noscriptNav(label: string): string {
 
 function renderSitemapXml(): string {
   const xhtml = hreflangTags('xhtml:link')
-  const locales = SUPPORTED_LOCALES.map(
-    (c) => `  <url>\n    <loc>${localeUrl(c)}</loc>\n${xhtml}\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>`,
-  ).join('\n')
-  const statics = STATIC_URLS.map(
-    ([p, pri]) => `  <url>\n    <loc>${SITE_URL}${p}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${pri}</priority>\n  </url>`,
-  ).join('\n')
+  const locales = SUPPORTED_LOCALES.map((c) => `  <url>\n    <loc>${localeUrl(c)}</loc>\n${xhtml}\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>`).join('\n')
+  const statics = STATIC_URLS.map(([p, pri]) => `  <url>\n    <loc>${SITE_URL}${p}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${pri}</priority>\n  </url>`).join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${locales}\n${statics}\n</urlset>\n`
 }
 
@@ -61,9 +53,7 @@ function buildJsonLd(baseHtml: string, locale: Locale, m: Messages, url: string)
     const parsed = JSON.parse(match[1]) as { '@graph'?: Array<Record<string, unknown>> }
     for (const node of parsed['@graph'] ?? []) {
       const t = node['@type']
-      if (t === 'WebSite' || (Array.isArray(t) && (t.includes('MobileApplication') || t.includes('SoftwareApplication')))) {
-        node.inLanguage = inLanguage
-      }
+      if (t === 'WebSite' || (Array.isArray(t) && (t.includes('MobileApplication') || t.includes('SoftwareApplication')))) node.inLanguage = inLanguage
     }
     data = parsed
   } else {
@@ -72,11 +62,7 @@ function buildJsonLd(baseHtml: string, locale: Locale, m: Messages, url: string)
       '@context': 'https://schema.org',
       '@graph': [
         { '@type': 'WebSite', '@id': `${url}#website`, url, inLanguage, name: 'Ocular Camera', description },
-        {
-          '@type': ['MobileApplication', 'SoftwareApplication'], '@id': `${url}#app`, name: 'Ocular Camera',
-          url, inLanguage, operatingSystem: 'iOS, iPadOS', applicationCategory: 'PhotographyApplication',
-          description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        },
+        { '@type': ['MobileApplication', 'SoftwareApplication'], '@id': `${url}#app`, name: 'Ocular Camera', url, inLanguage, operatingSystem: 'iOS, iPadOS', applicationCategory: 'PhotographyApplication', description, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
       ],
     }
   }
@@ -87,14 +73,11 @@ function buildNoscript(locale: Locale, m: Messages, baseHtml: string): string {
   if (locale === 'en') {
     const match = baseHtml.match(/<noscript>[\s\S]*?<\/noscript>/)
     if (!match) throw new Error('[ocular-static-i18n] Could not match <noscript> block in built index.html')
-    return match[0].replace('href="/support"', 'href="/support/"').replace('href="/privacy"', 'href="/privacy/"')
-      .replace('</main>', `${noscriptNav('Languages')}\n      </main>`)
+    return match[0].replace('href="/support"', 'href="/support/"').replace('href="/privacy"', 'href="/privacy/"').replace('</main>', `${noscriptNav('Languages')}\n      </main>`)
   }
   const rows: readonly [string, string][] = [
-    [m['recipes.heading'], m['recipes.customSlots']],
-    [m['capture.heading'], m['capture.lede']],
-    [m['raw.heading'], m['raw.lede']],
-    [m['tiers.heading'], m['tiers.lede']],
+    [m['recipes.heading'], m['recipes.customSlots']], [m['capture.heading'], m['capture.lede']],
+    [m['raw.heading'], m['raw.lede']], [m['tiers.heading'], m['tiers.lede']],
     [m['privacy.heading'], `${m['privacy.lede']} (${m['privacy.chips'].join(' · ')})`],
   ]
   const list = rows.map(([h, b]) => `          <li><strong>${escapeHtml(h)}</strong> — ${escapeHtml(b)}</li>`).join('\n')
@@ -104,11 +87,8 @@ function buildNoscript(locale: Locale, m: Messages, baseHtml: string): string {
 export function renderLocaleHtml(baseHtml: string, locale: Locale, m: Messages, chunkHref?: string): string {
   const meta = LOCALE_META[locale]
   const url = localeUrl(locale)
-  const title = escapeHtml(m['meta.title'])
-  const desc = escapeHtml(m['meta.description'])
-  const altOg = SUPPORTED_LOCALES.filter((c) => c !== locale)
-    .map((c) => `    <meta property="og:locale:alternate" content="${LOCALE_META[c].ogLocale}" />`).join('\n')
-
+  const [title, desc] = [escapeHtml(m['meta.title']), escapeHtml(m['meta.description'])]
+  const altOg = SUPPORTED_LOCALES.filter((c) => c !== locale).map((c) => `    <meta property="og:locale:alternate" content="${LOCALE_META[c].ogLocale}" />`).join('\n')
   const rules: readonly [RegExp, string, string][] = [
     [/<html lang="en">/, `<html lang="${meta.htmlLang}">`, '<html lang>'],
     [/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`, '<title>'],
@@ -122,32 +102,25 @@ export function renderLocaleHtml(baseHtml: string, locale: Locale, m: Messages, 
     [/<script type="application\/ld\+json">[\s\S]*?<\/script>/, buildJsonLd(baseHtml, locale, m, url), 'JSON-LD script'],
     [/<noscript>[\s\S]*?<\/noscript>/, buildNoscript(locale, m, baseHtml), '<noscript>'],
   ]
-  let html = rules.reduce((acc, [re, rep, label]) => assertReplace(acc, re, rep, label), baseHtml)
-  if (chunkHref) html = assertReplace(html, /<\/head>/, `    <link rel="modulepreload" crossorigin href="${chunkHref}" />\n  </head>`, '</head>')
-  return html
+  const html = rules.reduce((acc, [re, rep, label]) => assertReplace(acc, re, rep, label), baseHtml)
+  return chunkHref ? assertReplace(html, /<\/head>/, `    <link rel="modulepreload" crossorigin href="${chunkHref}" />\n  </head>`, '</head>') : html
 }
 
 /** Generates localized static HTML shells, bidirectional hreflang, JSON-LD, and sitemap.xml. */
 export function ocularStaticI18n(): Plugin {
-  const slugs = LOCALE_SLUGS.join('|')
+  const slugs = SUPPORTED_LOCALES.map((c) => LOCALE_META[c].slug).filter(Boolean).join('|')
   const devRouteRe = new RegExp(`^\\/(?:${slugs})\\/?(\\?.*)?$`, 'i')
   const subpageRe = new RegExp(`^\\/(${STATIC_SUBPAGES})\\/?(\\?.*)?$`, 'i')
   const previewDirRe = new RegExp(`^\\/(${STATIC_SUBPAGES}|${slugs})\\/?(\\?.*)?$`, 'i')
 
   const devRewrite: Connect.NextHandleFunction = (req, res, next) => {
-    if (req.url === '/sitemap.xml') {
-      res.statusCode = 200
-      res.setHeader('Content-Type', 'application/xml; charset=utf-8')
-      res.end(renderSitemapXml())
-      return
-    }
+    if (req.url === '/sitemap.xml') { res.statusCode = 200; res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.end(renderSitemapXml()); return }
     const sub = req.url?.match(subpageRe)
     const loc = !sub ? req.url?.match(devRouteRe) : null
     if (sub) req.url = `/${sub[1].toLowerCase()}/index.html${sub[2] ?? ''}`
     else if (loc) req.url = `/index.html${loc[1] ?? ''}`
     next()
   }
-
   const previewRewrite: Connect.NextHandleFunction = (req, _res, next) => {
     const match = req.url?.match(previewDirRe)
     if (match) req.url = `/${match[1].toLowerCase()}/index.html${match[2] ?? ''}`
@@ -163,7 +136,6 @@ export function ocularStaticI18n(): Plugin {
       const indexAsset = bundle['index.html']
       if (!indexAsset || indexAsset.type !== 'asset') this.error('[ocular-static-i18n] Missing built index.html asset')
       const baseHtml = typeof indexAsset.source === 'string' ? indexAsset.source : Buffer.from(indexAsset.source).toString('utf8')
-
       const chunkByLocale: Partial<Record<Locale, string>> = {}
       for (const item of Object.values(bundle)) {
         if (item.type !== 'chunk') continue
@@ -171,7 +143,6 @@ export function ocularStaticI18n(): Plugin {
         const matched = SUPPORTED_LOCALES.find((c) => c !== 'en' && facade.endsWith(`/src/i18n/locales/${c}.ts`))
         if (matched) chunkByLocale[matched] = `/${item.fileName}`
       }
-
       indexAsset.source = renderLocaleHtml(baseHtml, 'en', MESSAGES.en)
       for (const code of SUPPORTED_LOCALES) {
         if (code === 'en') continue

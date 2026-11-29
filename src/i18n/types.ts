@@ -1,27 +1,15 @@
 import { SITE_URL } from '../config.ts'
 import type en from './locales/en.ts'
 
-export const SUPPORTED_LOCALES = [
-  'en', 'tr', 'de', 'fr', 'es', 'it', 'ja', 'ko', 'zh-Hans', 'pt-BR',
-] as const
-
+export type { SceneId } from '../config.ts'
+export const SUPPORTED_LOCALES = ['en', 'tr', 'de', 'fr', 'es', 'it', 'ja', 'ko', 'zh-Hans', 'pt-BR'] as const
 export type Locale = (typeof SUPPORTED_LOCALES)[number]
-export type SceneId = 'top' | 'camera' | 'recipes' | 'capture' | 'raw' | 'tiers' | 'privacy'
 
 export interface LocaleMeta {
-  label: string
-  short: string
-  slug: string
-  htmlLang: string
-  hreflang: string
-  ogLocale: string
-  suggestCta: string
+  label: string; short: string; slug: string; htmlLang: string; hreflang: string; ogLocale: string; suggestCta: string
 }
 
-const META_ROWS: Record<
-  Locale,
-  readonly [label: string, short: string, ogLocale: string, suggestCta: string, slug?: string, lang?: string]
-> = {
+const META_ROWS: Record<Locale, readonly [string, string, string, string, string?, string?]> = {
   en: ['English', 'EN', 'en_US', 'View in English', ''],
   tr: ['Türkçe', 'TR', 'tr_TR', 'Türkçe olarak görüntüle'],
   de: ['Deutsch', 'DE', 'de_DE', 'Auf Deutsch ansehen'],
@@ -41,15 +29,12 @@ export const LOCALE_META = Object.fromEntries(
   }),
 ) as Record<Locale, LocaleMeta>
 
-export const localePath = (locale: Locale): string =>
-  LOCALE_META[locale].slug ? `/${LOCALE_META[locale].slug}/` : '/'
-
-export const localeUrl = (locale: Locale, origin = SITE_URL): string =>
-  `${origin}${localePath(locale)}`
+export const localePath = (locale: Locale): string => (LOCALE_META[locale].slug ? `/${LOCALE_META[locale].slug}/` : '/')
+export const localeUrl = (locale: Locale, origin = SITE_URL): string => `${origin}${localePath(locale)}`
 
 export function localeFromPathname(pathname: string): Locale | null {
-  const segment = pathname.replace(/^\/+|\/+$/g, '').split('/')[0]?.toLowerCase() ?? ''
-  return segment ? (SUPPORTED_LOCALES.find((code) => LOCALE_META[code].slug === segment) ?? null) : null
+  const seg = pathname.replace(/^\/+|\/+$/g, '').split('/')[0]?.toLowerCase() ?? ''
+  return seg ? (SUPPORTED_LOCALES.find((c) => LOCALE_META[c].slug === seg) ?? null) : null
 }
 
 export type Messages = {
@@ -59,13 +44,7 @@ export type Messages = {
       ? readonly (readonly [string, string])[]
       : readonly [string, string, string, string]
 }
+export type MessageKey = { [K in keyof Messages]: Messages[K] extends string ? K : never }[keyof Messages]
 
-export type MessageKey = {
-  [K in keyof Messages]: Messages[K] extends string ? K : never
-}[keyof Messages]
-
-export function format(template: string, vars: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (_, key: string) =>
-    Object.hasOwn(vars, key) ? String(vars[key]) : `{${key}}`,
-  )
-}
+export const format = (template: string, vars: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (_, k: string) => (Object.hasOwn(vars, k) ? String(vars[k]) : `{${k}}`))

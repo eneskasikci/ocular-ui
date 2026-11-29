@@ -17,7 +17,6 @@ export function LanguageBanner() {
   const [suggested, setSuggested] = useState<Locale | null>(() => getSuggestedLocale(locale))
   const meta = suggested ? LOCALE_META[suggested] : null
   const href = suggested ? localePath(suggested) : ''
-
   return (
     <AnimatePresence>
       {suggested && meta && (
@@ -31,8 +30,7 @@ export function LanguageBanner() {
             onClick={(e) => { if (window.location.hash) { e.preventDefault(); window.location.assign(`${href}${window.location.hash}`) } }}
             className="inline-flex items-center gap-1.5 text-silver hover:text-amber no-underline font-body text-[0.84rem] font-medium whitespace-nowrap"
           >
-            <span>{meta.suggestCta}</span>
-            <span aria-hidden="true">→</span>
+            <span>{meta.suggestCta}</span><span aria-hidden="true">→</span>
           </a>
           <button
             type="button" aria-label="Dismiss language suggestion"

@@ -2,51 +2,30 @@
 @custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
 
 @theme {
-  --color-obsidian: #111215;
-  --color-deep: #0b0c0e;
-  --color-graphite: #262930;
-  --color-silver: #f3f1ec;
-  --color-burgundy: #7a1c2e;
-  --color-amber: #e8832a;
-  --color-emerald: #24a876;
-  --color-emerald-ink: #a6f3d4;
-  --color-ink: #f3f1ec;
-  --color-ink-muted: rgba(243, 241, 236, 0.84);
-  --color-ink-subtle: rgba(243, 241, 236, 0.72);
-  --color-hair: rgba(243, 241, 236, 0.16);
-  --color-hair-strong: rgba(243, 241, 236, 0.28);
+  --color-obsidian: #111215; --color-deep: #0b0c0e; --color-graphite: #262930; --color-silver: #f3f1ec;
+  --color-burgundy: #7a1c2e; --color-amber: #e8832a; --color-emerald: #24a876; --color-emerald-ink: #a6f3d4;
+  --color-ink: #f3f1ec; --color-ink-muted: rgba(243, 241, 236, 0.84); --color-ink-subtle: rgba(243, 241, 236, 0.72);
+  --color-hair: rgba(243, 241, 236, 0.16); --color-hair-strong: rgba(243, 241, 236, 0.28);
   --font-wordmark: "Archivo Expanded", "Archivo Expanded Fallback", system-ui, -apple-system, Arial, sans-serif;
   --font-display: "Archivo SemiExpanded", "Archivo SemiExpanded Fallback", system-ui, -apple-system, Arial, sans-serif;
   --font-body: "Space Grotesk", "Space Grotesk Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
   --ease-ocular: cubic-bezier(0.2, 0, 0, 1);
-  --breakpoint-xs: 35rem;
-  --breakpoint-tablet: 45rem;
-  --breakpoint-deck: 56.25rem;
-  --breakpoint-rail: 73.75rem;
+  --breakpoint-xs: 35rem; --breakpoint-tablet: 45rem; --breakpoint-deck: 56.25rem; --breakpoint-rail: 73.75rem;
 }
 
 @layer base {
   :root { color-scheme: dark; --gutter: 16px; --header: 64px; }
   @media (min-width: 720px) { :root { --gutter: 32px; --header: 72px; } }
   html {
-    scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
-    scroll-padding-top: var(--header);
-    font-synthesis: none;
-    scrollbar-color: rgba(243, 241, 236, 0.26) var(--color-deep);
-    scrollbar-width: thin;
+    scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: var(--header);
+    font-synthesis: none; scrollbar-color: rgba(243, 241, 236, 0.26) var(--color-deep); scrollbar-width: thin;
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
-    margin: 0;
-    background: var(--color-obsidian);
-    color: var(--color-ink);
-    font: 400 1rem/1.55 var(--font-body);
-    overflow-x: clip;
-    -webkit-font-smoothing: antialiased;
-    caret-color: var(--color-amber);
+    margin: 0; background: var(--color-obsidian); color: var(--color-ink); font: 400 1rem/1.55 var(--font-body);
+    overflow-x: clip; -webkit-font-smoothing: antialiased; caret-color: var(--color-amber);
   }
   ::selection { background: var(--color-amber); color: var(--color-obsidian); }
   a { color: var(--color-amber); text-underline-offset: 3px; }
@@ -75,6 +54,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .lang-popover {
+    opacity: 0; transform: translateY(-4px) scale(0.97);
+    transition: opacity 0.18s var(--ease-ocular), transform 0.18s var(--ease-ocular), display 0.18s allow-discrete, overlay 0.18s allow-discrete;
+  }
+  .lang-popover:popover-open { opacity: 1; transform: none; @starting-style { opacity: 0; transform: translateY(-4px) scale(0.97); } }
   .backdrop-layer.is-active .backdrop-drift { animation: drift 26s ease-in-out infinite; }
   .backdrop-layer.is-active .backdrop-blob--ember .backdrop-blob-shape { animation: ember 5s ease-in-out infinite; }
   .backdrop-layer.is-still .backdrop-drift, .backdrop-layer.is-still .backdrop-blob-shape { animation-play-state: paused; }
