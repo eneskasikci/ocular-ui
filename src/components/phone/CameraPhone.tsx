@@ -54,7 +54,7 @@ function GiantOverlay({ opacity, visibility, active }: { opacity: MotionValue<nu
   return (
     <m.div className="absolute inset-0 z-24 pointer-events-none bg-[#050608] overflow-hidden" style={{ opacity, visibility }} aria-hidden="true">
       <div className="relative w-full h-[188px]">
-        <PhotoPicture photo={photo} className="absolute inset-0 w-full h-full object-cover block" style={active ? { filter: opticalFilter } : undefined} />
+        <PhotoPicture photo={photo} className="absolute inset-0 w-full h-full object-cover block" style={{ filter: opticalFilter }} />
         <TintOverlays recipe={phoneRecipe} />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,12,14,.46)_0%,rgba(11,12,14,0)_24%,rgba(11,12,14,0)_64%,rgba(5,6,8,.84)_94%,#050608_100%)]" />
         <div className="absolute inset-x-3 top-8 bottom-[26px]">

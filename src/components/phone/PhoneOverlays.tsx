@@ -330,7 +330,7 @@ function RecipeSideMenu({ onClose }: { onClose: () => void }) {
             </Tabs.List>
             <CloseBtn onClick={onClose} label="Close Recipe Menu" className="bg-silver/10 border-0 hover:bg-silver/20" />
           </div>
-          <div data-deck-scroll="" className="flex-1 overflow-y-auto py-2.5 flex flex-col gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <Tabs.Content value={tab} data-deck-scroll="" className="flex-1 overflow-y-auto py-2.5 flex flex-col gap-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {items.map((item) => {
               const active = phoneRecipe.id === item.id
               const locked = isFree && item.tier === 'pro'
@@ -352,7 +352,7 @@ function RecipeSideMenu({ onClose }: { onClose: () => void }) {
                 </div>
               )
             })}
-          </div>
+          </Tabs.Content>
         </Tabs.Root>
         <div className="pt-2 border-t border-silver/12 flex items-center justify-between font-mono font-bold text-[7.5px] leading-none uppercase">
           <span className={pinnedDialIds.length >= 10 ? 'text-amber' : 'text-silver/75'}>DIAL {pinnedDialIds.length}/10</span><span className="text-emerald">RAW DNG</span>

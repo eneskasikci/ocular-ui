@@ -146,11 +146,11 @@ export function PortraitDeck({ chromeOpacity, disablePointer = false }: { chrome
                 </div>
               ) : (
                 <div className={cn('inline-flex items-center gap-[1px] p-[2px] rounded-full bg-obsidian/84 border border-silver/22', focalOpen && 'flex-1')}>
-                  <ToggleGroup.Root type="single" value={String(st.lens)} aria-label={t('a11y.primeFocalLengths')} onValueChange={(v) => { if (!v) act.setOverlay({ kind: 'focal' }); else { act.selectLens(Number(v) as LensMm); act.setOverlay(null) } }} className={cn('flex items-center gap-[1px]', focalOpen && 'flex-1')}>
+                  <ToggleGroup.Root type="single" value={String(st.lens)} aria-label={t('a11y.primeFocalLengths')} onValueChange={(v) => { if (!v) act.setOverlay(focalOpen ? null : { kind: 'focal' }); else { act.selectLens(Number(v) as LensMm); act.setOverlay(null) } }} className={cn('flex items-center gap-[1px]', focalOpen && 'flex-1')}>
                     {visibleLenses.map((mm) => {
                       const sel = mm === st.lens
                       return (
-                        <ToggleGroup.Item key={mm} value={String(mm)} onClick={() => { if (sel && !focalOpen) act.setOverlay({ kind: 'focal' }); else if (focalOpen) act.setOverlay(null) }} className={cn('h-[26px] border border-transparent rounded-full bg-transparent font-mono leading-none cursor-pointer whitespace-nowrap', focalOpen ? 'flex-1 px-1 text-[8.5px]' : sel ? 'px-2 text-[9px]' : 'px-1.5 text-[8.5px]', sel ? 'font-extrabold text-amber bg-amber/24 border-amber/65' : 'font-semibold text-silver/86 hover:text-silver')}>
+                        <ToggleGroup.Item key={mm} value={String(mm)} className={cn('h-[26px] border border-transparent rounded-full bg-transparent font-mono leading-none cursor-pointer whitespace-nowrap', focalOpen ? 'flex-1 px-1 text-[8.5px]' : sel ? 'px-2 text-[9px]' : 'px-1.5 text-[8.5px]', sel ? 'font-extrabold text-amber bg-amber/24 border-amber/65' : 'font-semibold text-silver/86 hover:text-silver')}>
                           {sel ? `${mm}mm` : mm}
                         </ToggleGroup.Item>
                       )
