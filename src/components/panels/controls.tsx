@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import * as m from 'motion/react-m'
 import { Slider, ToggleGroup } from 'radix-ui'
 import { cn } from '../../lib/cn'
@@ -8,36 +8,24 @@ export const PANEL_CLS = 'p-4 xs:px-5 xs:py-[18px] rounded-[24px] bg-[linear-gra
 export const LABEL_CLS = 'font-mono font-bold text-[0.75rem] leading-[1.2] tracking-[0.1em] uppercase text-ink-subtle'
 export const RESET_BTN_CLS = 'min-h-8 px-2.5 rounded-full bg-graphite/90 border border-hair-strong font-mono font-bold text-[0.72rem] leading-none tracking-[0.08em] text-silver cursor-pointer data-[state=on]:border-amber data-[state=on]:text-amber'
 
-export function PanelHeader({ id, heading, lede }: { id: string; heading: string; lede: string }) {
-  return (
-    <div className="pool-scrim">
-      <h2 id={id} className="font-display font-bold text-[clamp(1.55rem,2.8vw,2.35rem)] leading-[1.03] tracking-[-0.025em] max-w-[18ch] [overflow-wrap:break-word]">{heading}</h2>
-      <p className="text-[clamp(.96rem,1.4vw,1.06rem)] leading-[1.5] text-ink-muted max-w-[40ch] mt-1.5 mb-0 tracking-[-0.01em]">{lede}</p>
-    </div>
-  )
-}
+export const PanelHeader = ({ id, heading, lede }: { id: string; heading: string; lede: string }) => (
+  <div className="pool-scrim">
+    <h2 id={id} className="font-display font-bold text-[clamp(1.55rem,2.8vw,2.35rem)] leading-[1.03] tracking-[-0.025em] max-w-[18ch] [overflow-wrap:break-word]">{heading}</h2>
+    <p className="text-[clamp(.96rem,1.4vw,1.06rem)] leading-[1.5] text-ink-muted max-w-[40ch] mt-1.5 mb-0 tracking-[-0.01em]">{lede}</p>
+  </div>
+)
 
-export function Field({ label, labelId, right, children }: { label: string; labelId?: string; right?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      {right ? <div className="flex items-center justify-between gap-3"><span id={labelId} className={LABEL_CLS}>{label}</span>{right}</div> : <span id={labelId} className={LABEL_CLS}>{label}</span>}
-      {children}
-    </div>
-  )
-}
+export const Field = ({ label, labelId, right, children }: { label: string; labelId?: string; right?: ReactNode; children: ReactNode }) => (
+  <div className="flex flex-col gap-1.5">
+    {right ? <div className="flex items-center justify-between gap-3"><span id={labelId} className={LABEL_CLS}>{label}</span>{right}</div> : <span id={labelId} className={LABEL_CLS}>{label}</span>}
+    {children}
+  </div>
+)
 
 export interface RangeSliderProps {
-  value: number
-  min: number
-  max: number
-  step: number
-  onValueChange: (val: number) => void
-  onValueCommit?: (val: number) => void
-  ariaLabel: string
-  ariaLabelledBy?: string
-  ariaValueText?: string
-  className?: string
-  compact?: boolean
+  value: number; min: number; max: number; step: number
+  onValueChange: (val: number) => void; onValueCommit?: (val: number) => void
+  ariaLabel: string; ariaLabelledBy?: string; ariaValueText?: string; className?: string; compact?: boolean
 }
 
 export function RangeSlider({ value, min, max, step, onValueChange, onValueCommit, ariaLabel, ariaLabelledBy, ariaValueText, className, compact }: RangeSliderProps) {
@@ -56,7 +44,7 @@ export function RangeSlider({ value, min, max, step, onValueChange, onValueCommi
   )
 }
 
-export function SegmentedControl<T extends string>({
+function SegmentedControlBase<T extends string>({
   ariaLabel, value, options, className, onChange,
 }: {
   ariaLabel: string; value: T; options: readonly { readonly value: T; readonly label: string; readonly pro?: boolean }[]; className?: string; onChange: (value: T) => void
@@ -70,12 +58,7 @@ export function SegmentedControl<T extends string>({
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {activeIdx >= 0 && (
-        <m.span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-[10px] bg-amber/16 border border-amber/58"
-          style={{ width: `calc((100% - 8px) / ${options.length})` }}
-          initial={false} animate={{ x: `${activeIdx * 100}%` }} transition={SPRING_DETENT}
-        />
+        <m.span aria-hidden="true" className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-[10px] bg-amber/16 border border-amber/58" style={{ width: `calc((100% - 8px) / ${options.length})` }} initial={false} animate={{ x: `${activeIdx * 100}%` }} transition={SPRING_DETENT} />
       )}
       {options.map((opt) => (
         <ToggleGroup.Item key={opt.value} value={opt.value} className="relative z-1 min-h-[38px] px-1.5 border-0 rounded-[10px] bg-transparent inline-flex items-center justify-center gap-1 font-mono font-bold text-[0.75rem] leading-none tabular-nums tracking-[0.04em] text-ink-muted whitespace-nowrap cursor-pointer transition-colors hover:text-silver data-[state=on]:text-amber">
@@ -86,3 +69,5 @@ export function SegmentedControl<T extends string>({
     </ToggleGroup.Root>
   )
 }
+
+export const SegmentedControl = memo(SegmentedControlBase) as typeof SegmentedControlBase

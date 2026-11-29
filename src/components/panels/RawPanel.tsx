@@ -13,11 +13,7 @@ function RawWipeSlider({ labelId, ariaLabel }: { labelId: string; ariaLabel: str
   const [dragging, setDragging] = useState<number | null>(null)
   const { setRawSplitLive, setRawSplit } = useCameraStore.getState()
   return (
-    <RangeSlider
-      min={8} max={92} step={1} value={dragging ?? rawSplit} ariaLabel={ariaLabel} ariaLabelledBy={labelId}
-      onValueChange={(v) => { setDragging(v); setRawSplitLive(v) }}
-      onValueCommit={(v) => { setDragging(null); setRawSplit(v) }}
-    />
+    <RangeSlider min={8} max={92} step={1} value={dragging ?? rawSplit} ariaLabel={ariaLabel} ariaLabelledBy={labelId} onValueChange={(v) => { setDragging(v); setRawSplitLive(v) }} onValueCommit={(v) => { setDragging(null); setRawSplit(v) }} />
   )
 }
 
@@ -34,27 +30,18 @@ export const RawPanel = memo(function RawPanel({ headingId }: { headingId: strin
       <div className={cn(PANEL_CLS, 'flex flex-col gap-[13px]')}>
         <div className="flex items-center justify-between gap-3">
           <span id={`raw-wipe-${headingId}`} className={LABEL_CLS}>{t('raw.wipeLabel', { code: slotCode })}</span>
-          <Toggle.Root pressed={rawCompare} onPressedChange={toggleRawCompare} className={RESET_BTN_CLS}>
-            {rawCompare ? t('raw.splitOn') : t('raw.splitOff')}
-          </Toggle.Root>
+          <Toggle.Root pressed={rawCompare} onPressedChange={toggleRawCompare} className={RESET_BTN_CLS}>{rawCompare ? t('raw.splitOn') : t('raw.splitOff')}</Toggle.Root>
         </div>
         <RawWipeSlider labelId={`raw-wipe-${headingId}`} ariaLabel={t('a11y.darkroomWipePosition')} />
-        <ToggleGroup.Root
-          type="single" value={filmId ?? ''} aria-label={t('a11y.redevelopWithStock')}
-          onValueChange={(v) => { if (v) selectFilmForRaw(v as FilmId) }}
-          className="flex flex-wrap gap-2 mt-1 mb-0.5"
-        >
+        <ToggleGroup.Root type="single" value={filmId ?? ''} aria-label={t('a11y.redevelopWithStock')} onValueChange={(v) => { if (v) selectFilmForRaw(v as FilmId) }} className="flex flex-wrap gap-2 mt-1 mb-0.5">
           {RECIPES.map((r) => (
-            <ToggleGroup.Item key={r.id} value={r.id} className="relative inline-flex items-center min-h-[38px] px-[13px] rounded-full bg-obsidian/84 border border-hair font-mono font-bold text-[0.78rem] leading-none tracking-[0.06em] text-silver cursor-pointer z-1 transition-colors duration-180 ease-ocular hover:border-hair-strong data-[state=on]:border-amber data-[state=on]:bg-amber/18 data-[state=on]:text-amber">
-              {r.code}
-            </ToggleGroup.Item>
+            <ToggleGroup.Item key={r.id} value={r.id} className="relative inline-flex items-center min-h-[38px] px-[13px] rounded-full bg-obsidian/84 border border-hair font-mono font-bold text-[0.78rem] leading-none tracking-[0.06em] text-silver cursor-pointer z-1 transition-colors duration-180 ease-ocular hover:border-hair-strong data-[state=on]:border-amber data-[state=on]:bg-amber/18 data-[state=on]:text-amber">{r.code}</ToggleGroup.Item>
           ))}
         </ToggleGroup.Root>
         <ul className="flex flex-wrap gap-2 list-none m-0 p-0" aria-label={t('a11y.rawSpecs')}>
-          <li className={cn(CHIP, 'text-amber border-amber/60')}>BAYER DNG</li>
-          <li className={cn(CHIP, 'text-ink border-hair')}>PRORAW</li>
-          <li className={cn(CHIP, 'text-ink border-hair')}>{t('raw.chips.exifRecipe')}</li>
-          <li className={cn(CHIP, 'text-ink border-hair')}>{t('raw.chips.nonDestructive')}</li>
+          {(['BAYER DNG', 'PRORAW', t('raw.chips.exifRecipe'), t('raw.chips.nonDestructive')] as const).map((label, i) => (
+            <li key={label} className={cn(CHIP, i === 0 ? 'text-amber border-amber/60' : 'text-ink border-hair')}>{label}</li>
+          ))}
         </ul>
       </div>
     </div>

@@ -40,15 +40,9 @@ export const TiersStage = memo(function TiersStage({ headingId }: { headingId: s
         </div>
         <GetItButton className="shrink-0 w-full xs:w-auto" />
       </div>
-      <a className="self-start inline-flex items-center gap-1.5 min-h-[36px] text-[0.9rem] font-semibold" href="/support/#faq-heading">
-        <span>{t('tiers.readFaq')}</span><span aria-hidden="true">→</span>
-      </a>
+      <a className="self-start inline-flex items-center gap-1.5 min-h-[36px] text-[0.9rem] font-semibold" href="/support/#faq-heading">{t('tiers.readFaq')} <span aria-hidden="true">→</span></a>
     </div>
   )
 })
 
-export const Tiers = () => (
-  <section className="max-w-[1100px] mx-auto px-[var(--gutter)] py-[72px] flex flex-col justify-center gap-5" id="tiers" aria-labelledby="h-tiers">
-    <Reveal><TiersStage headingId="h-tiers" /></Reveal>
-  </section>
-)
+export const Tiers = () => <section className="max-w-[1100px] mx-auto px-[var(--gutter)] py-[72px] flex flex-col justify-center gap-5" id="tiers" aria-labelledby="h-tiers"><Reveal><TiersStage headingId="h-tiers" /></Reveal></section>

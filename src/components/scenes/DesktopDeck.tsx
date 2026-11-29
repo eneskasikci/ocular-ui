@@ -25,8 +25,9 @@ const FEATURE_TABS = [
 const DEFAULT_VP = { w: 1280, h: 800 }
 let cachedVp = typeof window !== 'undefined' ? { w: window.innerWidth, h: window.innerHeight } : DEFAULT_VP
 const getVp = () => {
-  if (typeof window === 'undefined') return DEFAULT_VP
-  if (cachedVp.w !== window.innerWidth || cachedVp.h !== window.innerHeight) cachedVp = { w: window.innerWidth, h: window.innerHeight }
+  if (typeof window !== 'undefined' && (cachedVp.w !== window.innerWidth || cachedVp.h !== window.innerHeight)) {
+    cachedVp = { w: window.innerWidth, h: window.innerHeight }
+  }
   return cachedVp
 }
 const subVp = (cb: () => void) => {
@@ -35,7 +36,7 @@ const subVp = (cb: () => void) => {
   window.addEventListener('resize', onResize, { passive: true })
   return () => { if (raf) window.cancelAnimationFrame(raf); window.removeEventListener('resize', onResize) }
 }
-const stageProps = (visible: boolean) => ({ 'aria-hidden': !visible, inert: !visible || undefined })
+const stageAttrs = (visible: boolean) => ({ 'aria-hidden': !visible, inert: !visible || undefined })
 
 export function DesktopDeck({ step, goToStep }: { step: number; goToStep: (target: number) => void }) {
   const { t } = useI18n()
@@ -57,7 +58,7 @@ export function DesktopDeck({ step, goToStep }: { step: number; goToStep: (targe
   const heroWillChange = useWillChange()
   const phoneWillChange = useWillChange()
   const heroY = useTransform(progress, [0, 1], ['0%', '-100%'])
-  const heroVis = useTransform(progress, (v) => (v >= 1.01 ? 'hidden' : 'visible'))
+  const heroVis = useTransform(progress, (v) => (v < 1.01 ? 'visible' : 'hidden'))
   const phoneX = useTransform(progress, [0, 1, 2, MAX_STEP], [0, 0, settledLeftX, settledLeftX])
   const phoneY = useTransform(progress, [0, 1, 2, MAX_STEP], [giantY, giantY, 0, 0])
   const phoneScale = useTransform(progress, [0, 1, 2, MAX_STEP], [giantScale, giantScale, settledScale, settledScale])
@@ -83,41 +84,35 @@ export function DesktopDeck({ step, goToStep }: { step: number; goToStep: (targe
     <div ref={stageRef} className="desktop-deck-runway relative w-full">
       <div className="absolute inset-0 pointer-events-none">
         <div className="desktop-deck sticky top-0 h-svh w-full overflow-hidden flex items-center justify-center pointer-events-auto">
-          <m.div className="absolute inset-0 z-30 bg-obsidian" style={{ y: heroY, visibility: heroVis, willChange: heroWillChange, pointerEvents: isHero ? 'auto' : 'none' }} {...stageProps(isHero)}>
+          <m.div className="absolute inset-0 z-30 bg-obsidian" style={{ y: heroY, visibility: heroVis, willChange: heroWillChange, pointerEvents: isHero ? 'auto' : 'none' }} {...stageAttrs(isHero)}>
             <HeroSlideshow paused={!isHero} onExplore={enterCamera} />
           </m.div>
-
-          <m.div className="absolute inset-0 z-20 pointer-events-none" style={{ opacity: phoneOpacity }} {...stageProps(phoneVis)}>
+          <m.div className="absolute inset-0 z-20 pointer-events-none" style={{ opacity: phoneOpacity }} {...stageAttrs(phoneVis)}>
             <m.div className="phone-carrier absolute left-1/2 top-[calc(50%+22px)] w-[308px] h-[645px] -ml-[154px] -mt-[322.5px] z-20 origin-center" style={{ x: phoneX, y: phoneY, scale: phoneScale, willChange: phoneWillChange, pointerEvents: phoneVis ? 'auto' : 'none' }}>
               <CameraPhone progress={progress} isGiantMode={step === 1} />
             </m.div>
           </m.div>
-
           <div style={{ width: innerW, transform: scaleStyle }} className="relative z-22 shrink-0 origin-center px-[var(--gutter)] pt-[calc(var(--header)-10px)] grid grid-cols-[316px_minmax(0,1fr)] gap-x-[clamp(56px,6.5vw,108px)] items-center pointer-events-none">
             <div aria-hidden="true" />
-            <m.div className="feature-column" style={{ x: featureX, opacity: featureOpacity, pointerEvents: featVis ? 'auto' : 'none' }} {...stageProps(featVis)}>
+            <m.div className="feature-column" style={{ x: featureX, opacity: featureOpacity, pointerEvents: featVis ? 'auto' : 'none' }} {...stageAttrs(featVis)}>
               <Tabs.Root value={activeFeature} onValueChange={(v) => { const tab = FEATURE_TABS.find((x) => x.id === v); if (tab) goToStep(tab.step) }} className="flex flex-col gap-3.5 min-w-0">
                 <div className="flex flex-col gap-2 max-w-[520px]">
                   <Tabs.List aria-label={t('a11y.cameraFeatures')} className="relative self-start grid grid-cols-3 p-1 rounded-[14px] bg-[#0f1014]/94 border border-hair shadow-[0_12px_32px_rgba(0,0,0,.36)] reduced-transparency:bg-graphite">
                     <m.span aria-hidden="true" className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-[10px] bg-amber/16 border border-amber/60" style={{ width: 'calc((100% - 8px) / 3)' }} initial={false} animate={{ x: `${activeTabIdx * 100}%` }} transition={SPRING_DETENT} />
                     {FEATURE_TABS.map((tab) => (
-                      <Tabs.Trigger key={tab.id} value={tab.id} onClick={(e) => { if (e.detail > 0) e.currentTarget.blur() }} className="feature-tab relative z-1 min-h-10 px-3 border-0 rounded-[10px] bg-transparent outline-none inline-flex items-center justify-center gap-1.5 font-mono font-bold text-[0.75rem] leading-none tracking-[0.06em] text-ink-muted cursor-pointer whitespace-nowrap hover:text-silver data-[state=active]:text-amber">
-                        <span className="opacity-72">{tab.num}</span>
-                        <span>{t(`scenes.${tab.id}`)}</span>
+                      <Tabs.Trigger key={tab.id} value={tab.id} onClick={(e) => { if (e.detail > 0) e.currentTarget.blur() }} className="feature-tab relative z-1 min-h-10 px-3 border-0 rounded-[10px] bg-transparent focus-visible:outline-2 focus-visible:outline-amber focus-visible:outline-offset-[-2px] inline-flex items-center justify-center gap-1.5 font-mono font-bold text-[0.75rem] leading-none tracking-[0.06em] text-ink-muted cursor-pointer whitespace-nowrap hover:text-silver data-[state=active]:text-amber">
+                        <span className="opacity-72">{tab.num}</span><span>{t(`scenes.${tab.id}`)}</span>
                       </Tabs.Trigger>
                     ))}
                   </Tabs.List>
-                  <div className="flex flex-wrap items-center justify-between gap-x-3.5 gap-y-2.5">
-                    <PhotoStepper />
-                    <HudLayoutSwitch />
-                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3.5 gap-y-2.5"><PhotoStepper /><HudLayoutSwitch /></div>
                 </div>
                 <div className="grid items-start">
                   {FEATURE_TABS.map(({ id, step: targetStep, Panel }) => {
                     const isActive = step === targetStep || (step > 4 && targetStep === 4)
                     return (
                       <Tabs.Content key={id} value={id} forceMount asChild>
-                        <m.div className="feature-slot col-start-1 row-start-1 min-w-0" initial={false} animate={isActive ? { opacity: 1, y: 0, visibility: 'visible' } : { opacity: 0, y: step > targetStep ? -18 : 18, transitionEnd: { visibility: 'hidden' } }} transition={SPRING_SHEET} style={{ pointerEvents: isActive ? 'auto' : 'none' }} {...stageProps(isActive)}>
+                        <m.div className="feature-slot col-start-1 row-start-1 min-w-0" initial={false} animate={isActive ? { opacity: 1, y: 0, visibility: 'visible' } : { opacity: 0, y: step > targetStep ? -18 : 18, transitionEnd: { visibility: 'hidden' } }} transition={SPRING_SHEET} style={{ pointerEvents: isActive ? 'auto' : 'none' }} {...stageAttrs(isActive)}>
                           <Panel headingId={`h-${id}`} />
                         </m.div>
                       </Tabs.Content>
@@ -127,18 +122,12 @@ export function DesktopDeck({ step, goToStep }: { step: number; goToStep: (targe
               </Tabs.Root>
             </m.div>
           </div>
-
-          <m.section className="absolute inset-0 z-26 flex items-center justify-center pt-[calc(var(--header)+12px)] pb-5" style={{ opacity: tiersOpacity, y: tiersY, visibility: tiersVis, pointerEvents: step === 5 ? 'auto' : 'none' }} aria-labelledby="h-tiers" {...stageProps(step === 5)}>
-            <div style={{ width: innerW, transform: scaleStyle }} className="shrink-0 origin-center px-[var(--gutter)] flex justify-center">
-              <TiersStage headingId="h-tiers" />
-            </div>
+          <m.section className="absolute inset-0 z-26 flex items-center justify-center pt-[calc(var(--header)+12px)] pb-5" style={{ opacity: tiersOpacity, y: tiersY, visibility: tiersVis, pointerEvents: step === 5 ? 'auto' : 'none' }} aria-labelledby="h-tiers" {...stageAttrs(step === 5)}>
+            <div style={{ width: innerW, transform: scaleStyle }} className="shrink-0 origin-center px-[var(--gutter)] flex justify-center"><TiersStage headingId="h-tiers" /></div>
           </m.section>
-
-          <m.section className="absolute inset-0 z-26 pt-[var(--header)] flex flex-col items-stretch justify-between" style={{ opacity: privacyOpacity, y: privacyY, visibility: privacyVis, pointerEvents: step === 6 ? 'auto' : 'none' }} aria-labelledby="h-privacy" {...stageProps(step === 6)}>
+          <m.section className="absolute inset-0 z-26 pt-[var(--header)] flex flex-col items-stretch justify-between" style={{ opacity: privacyOpacity, y: privacyY, visibility: privacyVis, pointerEvents: step === 6 ? 'auto' : 'none' }} aria-labelledby="h-privacy" {...stageAttrs(step === 6)}>
             <div className="flex-1 flex items-center justify-center py-3 px-[var(--gutter)]">
-              <div style={{ transform: scaleStyle }} className="origin-center flex justify-center">
-                <PrivacyStage headingId="h-privacy" />
-              </div>
+              <div style={{ transform: scaleStyle }} className="origin-center flex justify-center"><PrivacyStage headingId="h-privacy" /></div>
             </div>
             <div className="deck-footer w-full shrink-0"><Footer /></div>
           </m.section>

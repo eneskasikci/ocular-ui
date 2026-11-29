@@ -23,8 +23,4 @@ export const PrivacyStage = memo(function PrivacyStage({ headingId }: { headingI
   )
 })
 
-export const Privacy = () => (
-  <section className="max-w-[1100px] mx-auto px-[var(--gutter)] py-[72px] min-h-[82svh] flex flex-col justify-center items-center text-center gap-5" id="privacy" aria-labelledby="h-privacy">
-    <Reveal><PrivacyStage headingId="h-privacy" /></Reveal>
-  </section>
-)
+export const Privacy = () => <section className="max-w-[1100px] mx-auto px-[var(--gutter)] py-[72px] min-h-[82svh] flex flex-col justify-center items-center text-center gap-5" id="privacy" aria-labelledby="h-privacy"><Reveal><PrivacyStage headingId="h-privacy" /></Reveal></section>

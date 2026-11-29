@@ -9,10 +9,29 @@ import { Field, PANEL_CLS, PanelHeader, RangeSlider, RESET_BTN_CLS, SegmentedCon
 const DR_OPTIONS = HUD_DR_MODES.map((m) => ({ value: m, label: m }))
 const RATIO_OPTIONS = ASPECT_RATIOS.map((r) => ({ value: r.id, label: r.label, pro: r.pro }))
 const LENS_OPTIONS = LENSES.map((mm) => ({ value: String(mm), label: `${mm}mm` }))
+const onSelectLens = (v: string) => useCameraStore.getState().selectLens(Number(v) as LensMm)
+
+const EvField = memo(function EvField({ headingId }: { headingId: string }) {
+  const { t } = useI18n()
+  const ev = useCameraStore((s) => s.ev)
+  const setEv = useCameraStore.getState().setEv
+  return (
+    <Field
+      label={t('capture.exposureBias')} labelId={`ev-label-${headingId}`}
+      right={
+        <div className="flex items-center gap-2">
+          <span className="font-mono font-bold text-[0.82rem] leading-none tabular-nums text-amber">{formatEv(ev)} EV</span>
+          {Math.abs(ev) > 0.05 && <button type="button" className={RESET_BTN_CLS} onClick={() => setEv(0)}>0 EV</button>}
+        </div>
+      }
+    >
+      <RangeSlider min={-3} max={3} step={1 / 3} value={ev} ariaLabel={t('a11y.exposureBiasEv')} ariaLabelledBy={`ev-label-${headingId}`} onValueChange={setEv} />
+    </Field>
+  )
+})
 
 export const CapturePanel = memo(function CapturePanel({ headingId }: { headingId: string }) {
   const { t } = useI18n()
-  const ev = useCameraStore((s) => s.ev)
   const dr = useCameraStore((s) => s.dr)
   const aspect = useCameraStore((s) => s.aspect)
   const grain = useCameraStore(selectGrain)
@@ -25,17 +44,7 @@ export const CapturePanel = memo(function CapturePanel({ headingId }: { headingI
     <div className="flex flex-col gap-3.5">
       <PanelHeader id={headingId} heading={t('capture.heading')} lede={t('capture.lede')} />
       <div className={cn(PANEL_CLS, 'flex flex-col gap-[11px]')}>
-        <Field
-          label={t('capture.exposureBias')} labelId={`ev-label-${headingId}`}
-          right={
-            <div className="flex items-center gap-2">
-              <span className="font-mono font-bold text-[0.82rem] leading-none tabular-nums text-amber">{formatEv(ev)} EV</span>
-              {Math.abs(ev) > 0.05 && <button type="button" className={RESET_BTN_CLS} onClick={() => actions.setEv(0)}>0 EV</button>}
-            </div>
-          }
-        >
-          <RangeSlider min={-3} max={3} step={1 / 3} value={ev} ariaLabel={t('a11y.exposureBiasEv')} ariaLabelledBy={`ev-label-${headingId}`} onValueChange={actions.setEv} />
-        </Field>
+        <EvField headingId={headingId} />
         <Field label={t('capture.dynamicRange')}>
           <SegmentedControl ariaLabel={t('a11y.dynamicRangeModes')} value={dr} options={DR_OPTIONS} onChange={actions.setDr} />
         </Field>
@@ -54,7 +63,7 @@ export const CapturePanel = memo(function CapturePanel({ headingId }: { headingI
           </Field>
         </div>
         <Field label={t('capture.primes')}>
-          <SegmentedControl ariaLabel={t('a11y.primeFocalLengths')} value={String(lens)} options={LENS_OPTIONS} onChange={(v) => actions.selectLens(Number(v) as LensMm)} />
+          <SegmentedControl ariaLabel={t('a11y.primeFocalLengths')} value={String(lens)} options={LENS_OPTIONS} onChange={onSelectLens} />
         </Field>
       </div>
     </div>

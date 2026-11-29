@@ -27,7 +27,7 @@ export function StaticCameraFlow() {
         {PANELS.map(([id, Panel]) => (
           <section key={id} id={id} aria-labelledby={`h-${id}-static`} className="flex flex-col justify-center gap-5 py-11 deck:col-2 deck:min-h-[84svh] deck:py-14">
             <div className="flex flex-col gap-2.5 deck:hidden [content-visibility:auto] [contain-intrinsic-size:auto_260px]">
-              <ViewfinderCanvas compact showRawCompare={id === 'raw'} />
+              <ViewfinderCanvas compact showRawCompare={id === 'raw' ? undefined : false} />
             </div>
             <Panel headingId={`h-${id}-static`} />
           </section>
