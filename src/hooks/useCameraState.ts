@@ -44,6 +44,12 @@ const cycle = <T,>(order: readonly T[], current: T): T => order[(order.indexOf(c
 const toSimpleGrain = (q: QGrainLevel): GrainLevel => (q === 'off' ? 'off' : q.startsWith('weak') ? 'weak' : 'strong')
 const toQGrain = (g: GrainLevel): QGrainLevel => (g === 'off' ? 'off' : g === 'weak' ? 'weakSmall' : 'strongLarge')
 const computeFilter = (id: PhoneRecipeId, ev: number, s: RecipeSettings) => buildOpticalFilter(PHONE_RECIPE_MAP[id], ev, s.dr, s)
+const getPins = (s: { hudLayout: HudLayout; customPinsByLayout: Record<HudLayout, readonly PhoneRecipeId[] | null> }, layout = s.hudLayout) =>
+  s.customPinsByLayout[layout] ?? DEFAULT_PINS[layout]
+const nextDialAngle = (prev: number, id: PhoneRecipeId, pins: readonly PhoneRecipeId[]) => {
+  const target = pins.length > 0 ? -(Math.max(0, pins.indexOf(id)) * (360 / pins.length)) : 0
+  return prev + ((((target - prev) % 360) + 540) % 360) - 180
+}
 
 /** Shared GPU MotionValue driving the RAW split wipe with zero React re-renders during drag. */
 export const rawSplitMv = motionValue(46)
@@ -61,12 +67,12 @@ const scheduleTimer = (key: TimerKey, ms: number, fn: () => void) => {
   clearTimer(key)
   timers.set(key, window.setTimeout(() => { timers.delete(key); fn() }, ms))
 }
-export const clearCameraTimers = () => { for (const k of Array.from(timers.keys())) clearTimer(k) }
 
 const INITIAL_STATE = {
   ...NEUTRAL_RECIPE_PARAMS,
   photoId: 'boulevard' as PhotoId,
   phoneRecipeId: 'std' as PhoneRecipeId,
+  dialAngle: 0,
   opticalFilter: computeFilter('std', 0, NEUTRAL_RECIPE_PARAMS),
   lens: 24 as LensMm,
   ev: 0,
@@ -95,20 +101,23 @@ type CameraData = typeof INITIAL_STATE
 type CameraSetter = (partial: Partial<CameraData> | ((s: CameraData) => Partial<CameraData> | CameraData)) => void
 
 function createCameraActions(set: CameraSetter, get: () => CameraData) {
-  const patchRecipe = (fn: Partial<RecipeSettings> | ((s: CameraData) => Partial<RecipeSettings>)) =>
+  const patchRecipe = (fn: Partial<RecipeSettings> | ((s: CameraData) => Partial<RecipeSettings>), upgradePro?: (p: Partial<RecipeSettings>) => boolean) =>
     set((s) => {
       if (!PHONE_RECIPE_MAP[s.phoneRecipeId].canModify) return s
       const p = typeof fn === 'function' ? fn(s) : fn
-      return { ...p, opticalFilter: computeFilter(s.phoneRecipeId, s.ev, { ...s, ...p }) }
+      const hudLayout: HudLayout = upgradePro?.(p) ? 'pro' : s.hudLayout
+      const dialAngle = hudLayout !== s.hudLayout ? nextDialAngle(s.dialAngle, s.phoneRecipeId, getPins(s, hudLayout)) : s.dialAngle
+      return { ...p, hudLayout, dialAngle, opticalFilter: computeFilter(s.phoneRecipeId, s.ev, { ...s, ...p }) }
     })
 
   const applyRecipe = (id: PhoneRecipeId, overrides?: Partial<RecipeSettings>, extra?: Partial<CameraData>) =>
     set((s) => {
       const next = PHONE_RECIPE_MAP[id] ?? PHONE_RECIPE_MAP.std
       const params: RecipeSettings = { ...next.params, ...overrides }
+      const hudLayout: HudLayout = next.tier === 'pro' || params.halationLevel !== 'off' ? 'pro' : s.hudLayout
       return {
-        ...params, ...extra, phoneRecipeId: next.id,
-        hudLayout: next.tier === 'pro' ? 'pro' : s.hudLayout,
+        ...params, ...extra, phoneRecipeId: next.id, hudLayout,
+        dialAngle: nextDialAngle(s.dialAngle, next.id, getPins(s, hudLayout)),
         opticalFilter: computeFilter(next.id, s.ev, params),
       }
     })
@@ -138,7 +147,8 @@ function createCameraActions(set: CameraSetter, get: () => CameraData) {
         const cur = PHONE_RECIPE_MAP[s.phoneRecipeId]
         if (cur.canModify) return s
         const target = PHONE_RECIPE_MAP[cur.stockId]
-        return { phoneRecipeId: target.id, hudLayout: target.tier === 'pro' ? 'pro' : s.hudLayout, opticalFilter: computeFilter(target.id, s.ev, s) }
+        const hudLayout: HudLayout = target.tier === 'pro' ? 'pro' : s.hudLayout
+        return { phoneRecipeId: target.id, hudLayout, dialAngle: nextDialAngle(s.dialAngle, target.id, getPins(s, hudLayout)), opticalFilter: computeFilter(target.id, s.ev, s) }
       }),
     selectLens: (lens: LensMm) => set((s) => ({ lens, focusKey: s.focusKey + 1 })),
     toggleCameraPosition: () => {
@@ -152,13 +162,13 @@ function createCameraActions(set: CameraSetter, get: () => CameraData) {
       }),
     setDr: (dr: DrMode) => patchRecipe({ dr }),
     cycleHudDr: () => patchRecipe((s) => ({ dr: cycle(HUD_DR_MODES, s.dr) })),
-    setAspect: (aspect: AspectId) => set({ aspect }),
-    cycleAspect: () => set((s) => ({ aspect: cycle(ORDERS.aspect, s.aspect) })),
+    setAspect: (aspect: AspectId) => set((s) => ({ aspect, hudLayout: aspect === 'xpan' ? 'pro' : s.hudLayout })),
+    cycleAspect: () => set((s) => { const aspect = cycle(ORDERS.aspect, s.aspect); return { aspect, hudLayout: aspect === 'xpan' ? 'pro' : s.hudLayout } }),
     setGrain: (g: GrainLevel) => patchRecipe({ qGrain: toQGrain(g) }),
     cycleQGrain: () => patchRecipe((s) => ({ qGrain: cycle(ORDERS.qGrain, s.qGrain) })),
     cycleColorChrome: () => patchRecipe((s) => ({ colorChrome: cycle(ORDERS.cc, s.colorChrome) })),
-    toggleHalation: () => patchRecipe((s) => ({ halationLevel: s.halationLevel === 'off' ? 'weak' : 'off' })),
-    cycleHalationLevel: () => patchRecipe((s) => ({ halationLevel: cycle(ORDERS.halation, s.halationLevel) })),
+    toggleHalation: () => patchRecipe((s) => ({ halationLevel: s.halationLevel === 'off' ? 'weak' : 'off' }), (p) => p.halationLevel !== 'off'),
+    cycleHalationLevel: () => patchRecipe((s) => ({ halationLevel: cycle(ORDERS.halation, s.halationLevel) }), (p) => p.halationLevel !== 'off'),
     cycleMonoFilter: () => patchRecipe((s) => ({ monoFilter: cycle(ORDERS.mono, s.monoFilter) })),
     setShutterSpeed: (shutterSpeed: ShutterStop) => set({ shutterSpeed }),
     setIso: (iso: IsoStop) => set({ iso }),
@@ -178,9 +188,9 @@ function createCameraActions(set: CameraSetter, get: () => CameraData) {
     toggleDialPin: (id: PhoneRecipeId) =>
       set((s) => {
         if (s.hudLayout === 'free' && PHONE_RECIPE_MAP[id].tier === 'pro') return s
-        const cur = s.customPinsByLayout[s.hudLayout] ?? DEFAULT_PINS[s.hudLayout]
+        const cur = getPins(s)
         const next = cur.includes(id) ? (cur.length > 1 ? cur.filter((x) => x !== id) : cur) : cur.length < 10 ? [...cur, id] : cur
-        return next === cur ? s : { customPinsByLayout: { ...s.customPinsByLayout, [s.hudLayout]: next } }
+        return next === cur ? s : { customPinsByLayout: { ...s.customPinsByLayout, [s.hudLayout]: next }, dialAngle: nextDialAngle(s.dialAngle, s.phoneRecipeId, next) }
       }),
     setRawScene: (isRawScene: boolean) => set((s) => (s.isRawScene === isRawScene ? s : { isRawScene })),
     toggleRawCompare: () => set((s) => ({ rawCompareOverride: !(s.rawCompareOverride ?? s.isRawScene) })),
@@ -192,21 +202,23 @@ function createCameraActions(set: CameraSetter, get: () => CameraData) {
     setRawSplit: (val: number) => {
       const rawSplit = clamp(Math.round(val), 8, 92, 46)
       rawSplitMv.set(rawSplit)
-      set((s) => ({ rawCompareOverride: s.rawCompareOverride ?? true, rawSplit }))
+      set({ rawCompareOverride: true, rawSplit })
     },
     selectFilmForRaw: (id: FilmId) => {
       const f = RECIPE_MAP[id]
-      set((s) => ({ rawCompareOverride: s.rawCompareOverride ?? true }))
-      applyRecipe(id, { dr: f.defaultDr, qGrain: toQGrain(f.defaultGrain), halationLevel: f.defaultHalation ? 'weak' : 'off' })
+      applyRecipe(id, { dr: f.defaultDr, qGrain: toQGrain(f.defaultGrain), halationLevel: f.defaultHalation ? 'weak' : 'off' }, { rawCompareOverride: true })
     },
     setHudLayout: (hudLayout: HudLayout) =>
       set((s) => {
-        const dropPro = hudLayout === 'free' && PHONE_RECIPE_MAP[s.phoneRecipeId].tier === 'pro'
+        const toFree = hudLayout === 'free'
+        const dropPro = toFree && PHONE_RECIPE_MAP[s.phoneRecipeId].tier === 'pro'
         const phoneRecipeId: PhoneRecipeId = dropPro ? 'std' : s.phoneRecipeId
         return {
-          ...(dropPro ? NEUTRAL_RECIPE_PARAMS : {}),
+          ...(dropPro ? NEUTRAL_RECIPE_PARAMS : toFree ? { halationLevel: 'off' as HalationLevel } : {}),
           phoneRecipeId, hudLayout,
-          rawCompareOverride: hudLayout === 'free' && !s.isRawScene ? null : s.rawCompareOverride,
+          aspect: toFree && s.aspect === 'xpan' ? '4:3' : s.aspect,
+          dialAngle: nextDialAngle(s.dialAngle, phoneRecipeId, getPins(s, hudLayout)),
+          rawCompareOverride: toFree && !s.isRawScene ? null : s.rawCompareOverride,
           overlay: null as PhoneOverlay, freeExposureOpen: false,
           opticalFilter: dropPro ? computeFilter('std', s.ev, NEUTRAL_RECIPE_PARAMS) : s.opticalFilter,
         }

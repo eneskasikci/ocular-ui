@@ -2,45 +2,25 @@ import { useCallback, useState, useSyncExternalStore } from 'react'
 import { RAW_SCENE_INDEX, SCENE_INDEX_MAP, SCENES } from '../config'
 import { useCameraStore } from './useCameraState'
 
-const COOLDOWN_MS = 280
-const IDLE_MS = 100
-const MIN_GAP_MS = 180
-const REV_MS = 120
-const DECAY_MS = 140
-const STOP_EPS = 3
-
 export type GestureState =
   | { readonly phase: 'idle'; readonly accumDir: -1 | 0 | 1; readonly accumDelta: number }
-  | {
-      readonly phase: 'locked'
-      readonly dir: -1 | 1
-      readonly lockUntil: number
-      readonly peakDelta: number
-      readonly trailingMin: number
-      readonly surgeAccum: number
-      readonly holdAccum: number
-      readonly revAccum: number
-    }
+  | { readonly phase: 'locked'; readonly dir: -1 | 1; readonly lockUntil: number; readonly peakDelta: number; readonly trailingMin: number; readonly surgeAccum: number; readonly holdAccum: number; readonly revAccum: number }
 
 const IDLE: GestureState = { phase: 'idle', accumDir: 0, accumDelta: 0 }
+const KEY_DIR: Record<string, -1 | 1> = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }
 
 export const getStepFromHash = (hash = typeof window !== 'undefined' ? window.location.hash : ''): number | null =>
   SCENE_INDEX_MAP.get(hash.startsWith('#') ? hash.slice(1) : hash) ?? null
 
-const clampStep = (target: number) =>
-  Number.isFinite(target) ? Math.max(0, Math.min(SCENES.length - 1, Math.round(target))) : 0
-
+const clampStep = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(SCENES.length - 1, Math.round(n))) : 0)
+const snapY = (top: number) => { if (typeof window !== 'undefined' && Math.abs(top - window.scrollY) > 3) window.scrollTo({ top, behavior: 'instant' }) }
 const syncHash = (step: number) => {
   if (typeof window === 'undefined') return
   const hash = step === 0 ? '' : `#${SCENES[step].id}`
   if (window.location.hash !== hash) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`)
 }
 
-const snapY = (top: number) => {
-  if (typeof window !== 'undefined' && Math.abs(top - window.scrollY) > STOP_EPS) window.scrollTo({ top, behavior: 'instant' })
-}
-
-function measureStops(): number[] | null {
+const measureStops = (): number[] | null => {
   const tops: number[] = []
   for (const s of SCENES) {
     const el = document.getElementById(s.id)
@@ -51,10 +31,9 @@ function measureStops(): number[] | null {
 }
 
 /** O(1) check against `[data-deck-scroll]` containers — zero `getComputedStyle` on 120Hz wheel. */
-function canScrollInside(target: EventTarget | null, dir: -1 | 1): boolean {
+const canScrollInside = (target: EventTarget | null, dir: -1 | 1): boolean => {
   const el = target instanceof Element ? target.closest<HTMLElement>('[data-deck-scroll]') : null
-  if (!el || el.scrollHeight <= el.clientHeight) return false
-  return dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0
+  return Boolean(el && el.scrollHeight > el.clientHeight && (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0))
 }
 
 function createDeckNavStore() {
@@ -68,14 +47,13 @@ function createDeckNavStore() {
   let lastStepDir: -1 | 0 | 1 = 0
   const listeners = new Set<() => void>()
 
+  const getStops = () => stops ?? (stops = measureStops())
   const setStep = (next: number) => {
     if (next === step) return
     step = next
     useCameraStore.getState().setRawScene(step === RAW_SCENE_INDEX)
     for (const fn of listeners) fn()
   }
-
-  const getStops = () => stops ?? (stops = measureStops())
 
   const goToStep = (target: number) => {
     const clamped = clampStep(target)
@@ -86,13 +64,11 @@ function createDeckNavStore() {
   }
 
   const stepAndLock = (dir: -1 | 1, now: number, absDelta: number) => {
-    if (document.activeElement instanceof HTMLElement && document.activeElement.classList.contains('feature-tab')) {
-      document.activeElement.blur()
-    }
+    if (document.activeElement instanceof HTMLElement && document.activeElement.classList.contains('feature-tab')) document.activeElement.blur()
     goToStep(step + dir)
     lastStepTime = now
     lastStepDir = dir
-    gesture = { phase: 'locked', dir, lockUntil: now + COOLDOWN_MS, peakDelta: absDelta, trailingMin: Infinity, surgeAccum: 0, holdAccum: 0, revAccum: 0 }
+    gesture = { phase: 'locked', dir, lockUntil: now + 280, peakDelta: absDelta, trailingMin: Infinity, surgeAccum: 0, holdAccum: 0, revAccum: 0 }
   }
 
   const subscribe = (enabled: boolean, onStoreChange: () => void): (() => void) => {
@@ -100,8 +76,7 @@ function createDeckNavStore() {
     const onHashChange = () => { const next = getStepFromHash(); if (next !== null) (enabled ? goToStep : setStep)(next) }
     window.addEventListener('hashchange', onHashChange)
     if (!enabled) {
-      stops = null
-      gesture = IDLE
+      stops = null; gesture = IDLE
       return () => { listeners.delete(onStoreChange); window.removeEventListener('hashchange', onHashChange) }
     }
 
@@ -111,17 +86,12 @@ function createDeckNavStore() {
     syncHash(step)
 
     let resizeRaf = 0
-    const onResize = () => {
-      if (resizeRaf) return
-      resizeRaf = window.requestAnimationFrame(() => { resizeRaf = 0; stops = measureStops(); if (stops) snapY(stops[step]) })
-    }
-
+    const onResize = () => { if (!resizeRaf) resizeRaf = window.requestAnimationFrame(() => { resizeRaf = 0; stops = measureStops(); if (stops) snapY(stops[step]) }) }
     const onScroll = () => {
       const s = getStops()
       if (!s) return
-      const y = window.scrollY
       let best = 0
-      for (let i = 1; i < s.length; i++) if (Math.abs(s[i] - y) < Math.abs(s[best] - y)) best = i
+      for (let i = 1; i < s.length; i++) if (Math.abs(s[i] - window.scrollY) < Math.abs(s[best] - window.scrollY)) best = i
       if (best !== step) { syncHash(best); setStep(best) }
     }
 
@@ -140,44 +110,38 @@ function createDeckNavStore() {
       lastEventTime = now
       lastAbsDelta = absDelta
 
-      if (gesture.phase === 'locked' && gap >= IDLE_MS) gesture = IDLE
-
-      if (gesture.phase === 'locked') {
-        if (dir === gesture.dir) {
-          const isDiscrete = e.deltaMode !== 0 || (absDelta >= 48 && gap >= 50 && Math.abs(absDelta - prevAbsDelta) <= 2)
-          if (isDiscrete && now >= gesture.lockUntil) return stepAndLock(dir, now, absDelta)
-
-          let { peakDelta, trailingMin, surgeAccum, holdAccum } = gesture
-          if (now < gesture.lockUntil && absDelta > peakDelta && (trailingMin === Infinity || trailingMin >= peakDelta * 0.5)) {
-            peakDelta = absDelta; trailingMin = Infinity
-          } else if (now >= lastStepTime + DECAY_MS) {
-            trailingMin = Math.min(trailingMin, absDelta)
-          }
-
-          if (now >= gesture.lockUntil) {
-            holdAccum += absDelta
-            if (holdAccum >= 160) return stepAndLock(dir, now, absDelta)
-            if (trailingMin < Infinity) {
-              if (absDelta >= trailingMin * 2 + 4) {
-                surgeAccum += absDelta
-                if (surgeAccum >= 12) return stepAndLock(dir, now, absDelta)
-              } else if (absDelta <= trailingMin + 2) surgeAccum = 0
-            }
-          }
-          gesture = { ...gesture, peakDelta, trailingMin, surgeAccum, holdAccum, revAccum: 0 }
-          return
-        }
-        if (now < lastStepTime + REV_MS) return
+      if (gesture.phase === 'locked' && gap >= 100) gesture = IDLE
+      if (gesture.phase === 'idle') {
+        if (now < lastStepTime + (dir === lastStepDir ? 180 : 120)) return
+        const accumDelta = (gap >= 100 || gesture.accumDir !== dir ? 0 : gesture.accumDelta) + absDelta
+        if (accumDelta >= 8) return stepAndLock(dir, now, absDelta)
+        gesture = { phase: 'idle', accumDir: dir, accumDelta }
+        return
+      }
+      if (dir !== gesture.dir) {
+        if (now < lastStepTime + 120) return
         const revAccum = gesture.revAccum + absDelta
         if (revAccum >= 12) return stepAndLock(dir, now, absDelta)
         gesture = { ...gesture, revAccum }
         return
       }
 
-      if (now < lastStepTime + (dir === lastStepDir ? MIN_GAP_MS : REV_MS)) return
-      const accumDelta = (gap >= IDLE_MS || gesture.accumDir !== dir ? 0 : gesture.accumDelta) + absDelta
-      if (accumDelta >= 8) return stepAndLock(dir, now, absDelta)
-      gesture = { phase: 'idle', accumDir: dir, accumDelta }
+      const isDiscrete = e.deltaMode !== 0 || (absDelta >= 48 && gap >= 50 && Math.abs(absDelta - prevAbsDelta) <= 2)
+      if (isDiscrete && now >= gesture.lockUntil) return stepAndLock(dir, now, absDelta)
+
+      const risePeak = now < gesture.lockUntil && absDelta > gesture.peakDelta && (gesture.trailingMin === Infinity || gesture.trailingMin >= gesture.peakDelta * 0.5)
+      const peakDelta = risePeak ? absDelta : gesture.peakDelta
+      const trailingMin = risePeak ? Infinity : now >= lastStepTime + 140 ? Math.min(gesture.trailingMin, absDelta) : gesture.trailingMin
+      let { surgeAccum, holdAccum } = gesture
+      if (now >= gesture.lockUntil) {
+        holdAccum += absDelta
+        if (holdAccum >= 160) return stepAndLock(dir, now, absDelta)
+        if (trailingMin < Infinity && absDelta >= trailingMin * 2 + 4) {
+          surgeAccum += absDelta
+          if (surgeAccum >= 12) return stepAndLock(dir, now, absDelta)
+        } else if (absDelta <= trailingMin + 2) surgeAccum = 0
+      }
+      gesture = { ...gesture, peakDelta, trailingMin, surgeAccum, holdAccum, revAccum: 0 }
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -186,9 +150,7 @@ function createDeckNavStore() {
       if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.closest('[role="slider"]'))) return
       if (e.key === ' ' && el && (el.tagName === 'BUTTON' || el.tagName === 'A')) return
       if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); return goToStep(e.key === 'Home' ? 0 : SCENES.length - 1) }
-      const dir: -1 | 0 | 1 =
-        e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey) ? 1
-          : e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey) ? -1 : 0
+      const dir = KEY_DIR[e.key] ?? (e.key === ' ' ? (e.shiftKey ? -1 : 1) : 0)
       if (!dir || step + dir < 0 || step + dir >= SCENES.length) return
       e.preventDefault()
       const now = performance.now()
@@ -218,6 +180,5 @@ const getServerSnapshot = () => 0
 export function useDesktopDeckNav({ enabled }: { enabled: boolean }) {
   const [store] = useState(createDeckNavStore)
   const subscribe = useCallback((onChange: () => void) => store.subscribe(enabled, onChange), [store, enabled])
-  const step = useSyncExternalStore(subscribe, store.getSnapshot, getServerSnapshot)
-  return { step, goToStep: store.goToStep }
+  return { step: useSyncExternalStore(subscribe, store.getSnapshot, getServerSnapshot), goToStep: store.goToStep }
 }

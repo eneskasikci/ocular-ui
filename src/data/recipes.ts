@@ -81,30 +81,16 @@ export const RECIPES = (Object.keys(FEATURED_META) as FilmId[]).map((id) => {
 export const RECIPE_MAP = Object.fromEntries(RECIPES.map((r) => [r.id, r])) as Record<FilmId, (typeof RECIPES)[number]>
 
 export const NEUTRAL_RECIPE_PARAMS = {
-  dr: 'AUTO' as DrMode,
-  qGrain: 'off' as QGrainLevel,
-  colorChrome: 'OFF' as ColorChromeLevel,
-  wbMode: 'auto' as WbModeId,
-  wbKelvin: 5600,
-  wbRed: 0,
-  wbBlue: 0,
-  highlightTone: 0,
-  shadowTone: 0,
-  colorSat: 0,
-  sharpness: 0,
-  noiseReduction: 0,
-  clarity: 0,
-  halationLevel: 'off' as HalationLevel,
-  monoFilter: 'STD' as MonochromeFilter,
+  dr: 'AUTO' as DrMode, qGrain: 'off' as QGrainLevel, colorChrome: 'OFF' as ColorChromeLevel,
+  wbMode: 'auto' as WbModeId, wbKelvin: 5600, wbRed: 0, wbBlue: 0,
+  highlightTone: 0, shadowTone: 0, colorSat: 0, sharpness: 0, noiseReduction: 0, clarity: 0,
+  halationLevel: 'off' as HalationLevel, monoFilter: 'STD' as MonochromeFilter,
 }
 export type RecipeSettings = typeof NEUTRAL_RECIPE_PARAMS
 
-const buildPhoneRecipe = (
-  meta: { id: PhoneRecipeId; slotCode: string; name: string; stockId: AllStockId; tier: 'free' | 'pro'; params: RecipeSettings },
-  kind: 'stock' | 'camera' | 'curated',
-) => {
-  const stock = STOCK_MAP[meta.stockId]
-  const base = { ...STOCK_VISUALS[meta.stockId], ...meta, isMonochrome: stock.isMonochrome, subtitle: stock.subtitle }
+const buildPhoneRecipe = (meta: { id: PhoneRecipeId; slotCode: string; name: string; stockId: AllStockId; tier: 'free' | 'pro'; params: RecipeSettings }, kind: 'stock' | 'camera' | 'curated') => {
+  const { isMonochrome, subtitle } = STOCK_MAP[meta.stockId]
+  const base = { ...STOCK_VISUALS[meta.stockId], ...meta, isMonochrome, subtitle }
   return kind === 'curated' ? ({ ...base, kind, canModify: false } as const) : ({ ...base, kind, canModify: true } as const)
 }
 
@@ -114,25 +100,15 @@ export const ALL_STOCK_RECIPES: readonly PhoneRecipe[] = OCULAR_FILM_STOCKS.map(
   buildPhoneRecipe({ id: s.id, slotCode: s.code, name: s.name, stockId: s.id, tier: s.tier, params: NEUTRAL_RECIPE_PARAMS }, 'stock'),
 )
 
-export const CURATED_PHONE_RECIPES: readonly PhoneRecipe[] = [
-  OCULAR_CURATED_RECIPES.plainCamera,
-  ...OCULAR_CURATED_RECIPES.curatedPresets,
-].map((p) =>
-  buildPhoneRecipe(
-    {
-      id: p.id,
-      slotCode: p.slotCode,
-      name: p.name,
-      stockId: p.stockId,
-      tier: 'free',
-      params: {
-        dr: p.dynamicRange, qGrain: p.grain, colorChrome: p.colorChrome, wbMode: p.wbMode, wbKelvin: p.wbKelvin,
-        wbRed: p.wbRed, wbBlue: p.wbBlue, highlightTone: p.highlightTone, shadowTone: p.shadowTone, colorSat: p.color,
-        sharpness: p.sharpness, noiseReduction: p.noiseReduction, clarity: p.clarity, halationLevel: p.halation, monoFilter: p.monoFilter,
-      },
+export const CURATED_PHONE_RECIPES: readonly PhoneRecipe[] = [OCULAR_CURATED_RECIPES.plainCamera, ...OCULAR_CURATED_RECIPES.curatedPresets].map((p) =>
+  buildPhoneRecipe({
+    id: p.id, slotCode: p.slotCode, name: p.name, stockId: p.stockId, tier: 'free',
+    params: {
+      dr: p.dynamicRange, qGrain: p.grain, colorChrome: p.colorChrome, wbMode: p.wbMode, wbKelvin: p.wbKelvin,
+      wbRed: p.wbRed, wbBlue: p.wbBlue, highlightTone: p.highlightTone, shadowTone: p.shadowTone, colorSat: p.color,
+      sharpness: p.sharpness, noiseReduction: p.noiseReduction, clarity: p.clarity, halationLevel: p.halation, monoFilter: p.monoFilter,
     },
-    p.isBuiltInPreset ? 'curated' : 'camera',
-  ),
+  }, p.isBuiltInPreset ? 'curated' : 'camera'),
 )
 
 export const PHONE_RECIPE_MAP = Object.fromEntries(
@@ -144,7 +120,6 @@ export const PRIMARY_LENSES: readonly LensMm[] = OCULAR_HUD_SPEC.primaryLenses
 export const LENS_SCALE: Record<LensMm, number> = { 13: 1.0, 24: 1.12, 28: 1.24, 35: 1.42, 50: 1.7, 77: 2.08 }
 
 export const HUD_DR_MODES: readonly DrMode[] = OCULAR_HUD_SPEC.drModes
-export const DR_MODES: readonly DrMode[] = ['DR100', 'DR200', 'DR400']
 export const ASPECT_RATIOS = OCULAR_HUD_SPEC.aspectRatios
 export const ASPECT_MAP = Object.fromEntries(ASPECT_RATIOS.map((r) => [r.id, r])) as Record<AspectId, (typeof ASPECT_RATIOS)[number]>
 export const WB_MODE_MAP = Object.fromEntries(OCULAR_HUD_SPEC.wbModes.map((m) => [m.id, m])) as Record<WbModeId, (typeof OCULAR_HUD_SPEC.wbModes)[number]>
@@ -154,12 +129,9 @@ export const Q_GRAIN_OPACITY: Record<QGrainLevel, number> = { off: 0, weakSmall:
 export const Q_GRAIN_CODE: Record<QGrainLevel, string> = { off: 'OFF', weakSmall: 'W-S', weakLarge: 'W-L', strongSmall: 'S-S', strongLarge: 'S-L' }
 
 export const TONE_BOUNDS = {
-  highlightTone: { min: -2, max: 4, step: 0.5 },
-  shadowTone: { min: -2, max: 4, step: 0.5 },
-  colorSat: { min: -4, max: 4, step: 1 },
-  sharpness: { min: -4, max: 4, step: 1 },
-  noiseReduction: { min: -4, max: 4, step: 1 },
-  clarity: { min: -5, max: 5, step: 1 },
+  highlightTone: { min: -2, max: 4, step: 0.5 }, shadowTone: { min: -2, max: 4, step: 0.5 },
+  colorSat: { min: -4, max: 4, step: 1 }, sharpness: { min: -4, max: 4, step: 1 },
+  noiseReduction: { min: -4, max: 4, step: 1 }, clarity: { min: -5, max: 5, step: 1 },
 } as const
 export type ToneKey = keyof typeof TONE_BOUNDS
 

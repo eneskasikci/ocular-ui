@@ -13,6 +13,7 @@ function createActiveSceneStore() {
         if (active !== 0) active = 0
         return () => {}
       }
+      useCameraStore.getState().setRawScene(active === RAW_SCENE_INDEX)
       const io = new IntersectionObserver(
         (entries) => {
           for (const e of entries) {
