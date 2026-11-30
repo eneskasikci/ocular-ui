@@ -77,7 +77,7 @@ Every custom slot (`C1` on Free; `C1–C7` on Ocular Pro) saves a complete analo
 | **Non-Destructive RAW Darkroom Re-Develop** | — | Included |
 | **Optical Halation & 65:24 Panoramic Ratio** | — | Included |
 | **Customizable `F1–F4` Pro HUD & Film Dial Pinning** | — | Included |
-| **Pricing Options** | Free forever | Monthly, Annual (3-day free trial), or one-time Lifetime unlock |
+| **Pricing Options** | Free forever | Monthly, Annual (7-day free trial), or one-time Lifetime unlock |
 
 *(Note: If an Ocular Pro trial or subscription ends, custom recipes in slots `C2–C7` are never deleted; they stay safely stored on the device while `C1` remains active.)*
 
