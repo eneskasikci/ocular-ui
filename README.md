@@ -31,7 +31,7 @@ Deploy with the local `./deploy.sh` (git-ignored) from a Mac that has the source
 
 ## App Store link
 
-Single source of truth: `APP_STORE_URL` in `src/config.ts` (replace the placeholder `TODO` once the production App Store ID is live).
+Single source of truth: `APP_STORE_URL` in `src/config.ts`.
 
 ## Structure
 
