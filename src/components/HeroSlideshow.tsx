@@ -119,9 +119,8 @@ export const HeroSlideshow = memo(function HeroSlideshow({ onExplore, paused, in
       id={isDeck ? undefined : 'top'}
       aria-labelledby="h-hero"
       className={cn(
-        'relative overflow-hidden bg-obsidian',
+        'relative h-svh min-h-[580px] overflow-hidden bg-obsidian',
         isPaused && 'is-paused',
-        isDeck ? 'h-svh min-h-[580px]' : 'h-[86svh] min-h-[580px] max-h-[780px] deck:h-svh deck:min-h-[580px] deck:max-h-none',
       )}
     >
       <section className="absolute inset-0 z-1 overflow-hidden" aria-label={t('a11y.choosePhoto')}>

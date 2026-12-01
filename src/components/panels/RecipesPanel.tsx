@@ -33,7 +33,7 @@ export const RecipesPanel = memo(function RecipesPanel({ headingId }: { headingI
             <ToggleGroup.Item
               key={r.id}
               value={r.id}
-              className="group relative flex flex-col justify-between gap-1.5 w-full min-h-[68px] pl-3.5 pr-2.5 py-2.5 text-left bg-deep/78 border-y border-r border-hair cursor-pointer transition-[background-color,border-color] duration-180 ease-ocular hover:bg-graphite/60 hover:border-hair-strong active:scale-[0.98]"
+              className="group relative flex flex-col justify-between gap-1.5 w-full min-h-[68px] pl-3.5 pr-2.5 py-2.5 text-left rounded-[14px] overflow-hidden bg-deep/78 border border-hair cursor-pointer transition-[background-color,border-color] duration-180 ease-ocular hover:bg-graphite/60 hover:border-hair-strong active:scale-[0.98]"
             >
               {/* 35mm film canister emulsion stripe along left rail */}
               <span className="pointer-events-none absolute inset-y-0 left-0 w-[3px] flex flex-col" aria-hidden="true">
@@ -41,7 +41,7 @@ export const RecipesPanel = memo(function RecipesPanel({ headingId }: { headingI
               </span>
               <span
                 aria-hidden="true"
-                className="absolute inset-0 border border-amber bg-amber/10 pointer-events-none opacity-0 transition-opacity duration-180 ease-ocular motion-reduce:transition-none group-data-[state=on]:opacity-100"
+                className="absolute inset-0 rounded-[14px] border border-amber bg-amber/10 pointer-events-none opacity-0 transition-opacity duration-180 ease-ocular motion-reduce:transition-none group-data-[state=on]:opacity-100"
               />
               <div className="flex items-center justify-between gap-1.5">
                 <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[0.76rem] leading-none tracking-[0.1em] text-silver group-data-[state=on]:text-amber">
@@ -64,7 +64,7 @@ export const RecipesPanel = memo(function RecipesPanel({ headingId }: { headingI
             <span>{t('recipes.customSlots')}</span>
           </div>
         </div>
-        <div className="mt-3 p-3 rounded-[8px] border border-amber/30 border-l-2 border-l-amber bg-[linear-gradient(108deg,rgba(122,28,46,0.34)_0%,rgba(14,15,20,0.88)_68%)] flex flex-col gap-2">
+        <div className="mt-3 p-3 rounded-[14px] border border-amber/30 bg-[linear-gradient(108deg,rgba(122,28,46,0.34)_0%,rgba(14,15,20,0.88)_68%)] flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[0.72rem] leading-none tracking-[0.12em] uppercase text-amber">
               <span className="w-1.5 h-1.5 rounded-full bg-amber shrink-0" aria-hidden="true" />

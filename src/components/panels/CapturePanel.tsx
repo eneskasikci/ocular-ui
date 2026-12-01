@@ -56,7 +56,7 @@ export const CapturePanel = memo(function CapturePanel({ headingId }: { headingI
             <SegmentedControl ariaLabel={t('a11y.filmGrainStrength')} value={grain} options={grainOptions} onChange={actions.setGrain} />
           </Field>
           <Field label={t('capture.analogOptics')}>
-            <Toggle.Root pressed={halation} onPressedChange={actions.toggleHalation} className="ocular-key w-full min-h-[42px] px-3.5 rounded-[10px] flex items-center justify-between gap-2 font-mono font-bold text-[0.74rem] leading-none tracking-[0.08em] text-silver cursor-pointer">
+            <Toggle.Root pressed={halation} onPressedChange={actions.toggleHalation} className="ocular-key w-full min-h-[42px] px-3.5 rounded-[12px] flex items-center justify-between gap-2 font-mono font-bold text-[0.74rem] leading-none tracking-[0.08em] text-silver cursor-pointer">
               <span className="inline-flex items-center gap-1.5">
                 <span className={cn('w-1.5 h-1.5 rounded-full shrink-0 transition-colors', halation ? 'bg-amber' : 'bg-silver/28')} aria-hidden="true" />
                 <span>{t('capture.halation')}</span>

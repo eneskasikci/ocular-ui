@@ -4,7 +4,7 @@ import { Slider, ToggleGroup } from 'radix-ui'
 import { cn } from '../../lib/cn'
 import { SPRING_DETENT } from '../../lib/motion'
 
-export const PANEL_CLS = 'ocular-plate p-4 pt-5 xs:px-6 xs:py-5 max-w-[520px]'
+export const PANEL_CLS = 'ocular-plate rounded-[24px] border-x border-hair p-4 pt-5 xs:px-6 xs:py-5 max-w-[520px]'
 export const LABEL_CLS = 'font-mono font-bold text-[0.72rem] leading-[1.2] tracking-[0.12em] uppercase text-ink-subtle'
 export const RESET_BTN_CLS =
   'ocular-key min-h-8 px-3 rounded-full font-mono font-bold text-[0.7rem] leading-none tracking-[0.1em] uppercase text-silver cursor-pointer'

@@ -114,10 +114,9 @@ strong { font-weight: 700; }
 /* ---------- Legacy page content (privacy, support, 404) ---------- */
 main > .container { padding-block: 32px 64px; }
 main > .container > * { max-width: var(--measure); }
-.eyebrow, .kicker { margin: 0 0 12px; font: 700 0.78rem/1.3 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); }
 .meta-line { color: var(--ink-subtle); font: 500 0.85rem var(--font-mono); margin: 12px 0 24px; }
 .lead { font-size: 1.15rem; color: var(--ink-muted); margin: 16px 0 24px; }
-.callout { margin: 0 0 40px; padding: 18px 20px; background: var(--emerald-bg); border: 1px solid var(--border); border-left: 2px solid var(--emerald); border-radius: var(--radius-sm); }
+.callout { margin: 0 0 40px; padding: 18px 20px; background: var(--emerald-bg); border: 1px solid color-mix(in srgb, var(--emerald) 45%, transparent); border-radius: var(--radius-sm); }
 .callout p:last-child { margin-bottom: 0; }
 .callout-title { font: 700 0.78rem/1.3 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--emerald-ink); margin: 0 0 8px; }
 .prose-section { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--border); }
@@ -130,7 +129,7 @@ main > .container > * { max-width: var(--measure); }
 .contact-card h2 { font-size: 1.25rem; margin-bottom: 10px; }
 .contact-card p { color: var(--ink-muted); }
 .contact-email { font: 600 1rem var(--font-mono); overflow-wrap: anywhere; margin: 0; }
-.faq-list { display: grid; gap: 0; margin-top: 20px; border-top: 1px solid var(--border); }
+.faq-list { display: grid; gap: 0; margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--border); }
 .faq-item { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; }
 .faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 14px 4px; font-weight: 650; cursor: pointer; list-style: none; }
 .faq-item summary::-webkit-details-marker { display: none; }

@@ -16,7 +16,7 @@ export const TiersStage = memo(function TiersStage({ headingId }: { headingId: s
       badge: t('recipes.freeBadge'),
       isPro: false,
       rows: messages['tiers.freeRows'],
-      colCls: 'bg-obsidian/45',
+      colCls: 'bg-obsidian',
       badgeCls: 'text-ink-subtle border-hair',
       valCls: '[&_b]:text-silver',
     },
@@ -26,7 +26,7 @@ export const TiersStage = memo(function TiersStage({ headingId }: { headingId: s
       badge: 'PRO',
       isPro: true,
       rows: messages['tiers.proRows'],
-      colCls: 'bg-[radial-gradient(120%_90%_at_100%_0%,rgba(122,28,46,0.34),rgba(8,9,11,0.58)_62%)]',
+      colCls: 'bg-[radial-gradient(120%_90%_at_100%_0%,rgba(122,28,46,0.34),rgba(8,9,11,0.96)_62%)]',
       badgeCls: 'text-amber border-amber/55 bg-amber/8',
       valCls: '[&_b]:text-emerald-ink',
     },
@@ -44,18 +44,16 @@ export const TiersStage = memo(function TiersStage({ headingId }: { headingId: s
         <p className="text-[clamp(0.98rem,2vw,1.08rem)] leading-[1.5] text-ink-muted max-w-[40ch] mt-2.5 mb-0 tracking-[-0.01em]">{t('tiers.lede')}</p>
       </div>
 
-      {/* Bespoke Ocular Optical Top-Plate Ledger */}
-      <div className="ocular-plate overflow-hidden">
-        <div className="h-[6px] w-full ocular-ruler opacity-60" aria-hidden="true" />
-        <div className="grid grid-cols-1 xs:grid-cols-2 divide-y xs:divide-y-0 xs:divide-x divide-hair">
+      {/* 35mm film strip: two frames (Free, Pro) between sprocket rows, edge-print frame numbers. */}
+      <div className="film-strip px-2.5 xs:px-3 py-1.5 flex flex-col gap-1.5">
+        <div className="grid grid-cols-2 px-1 font-mono font-bold text-[0.58rem] leading-none tracking-[0.18em] text-amber/70" aria-hidden="true">
+          <span>OCULAR 400</span>
+          <span className="text-right">135 · 36</span>
+        </div>
+        <div className="film-sprockets" aria-hidden="true" />
+        <div className="grid grid-cols-1 xs:grid-cols-2 gap-2.5">
           {tiers.map((tier) => (
-            <article key={tier.name} className={cn('relative px-5 py-6 xs:px-7 xs:py-7', tier.colCls)}>
-              {tier.isPro && (
-                <>
-                  <span className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-t border-r border-amber/75" aria-hidden="true" />
-                  <span className="pointer-events-none absolute bottom-3 right-3 w-3.5 h-3.5 border-b border-r border-amber/75" aria-hidden="true" />
-                </>
-              )}
+            <article key={tier.name} className={cn('relative rounded-[10px] px-5 py-6 xs:px-7 xs:py-7', tier.colCls)}>
               <header className="flex items-center justify-between gap-3 mb-4">
                 <div className="flex items-baseline gap-2.5">
                   <span className={cn('font-mono font-bold text-[0.72rem] tracking-[0.14em]', tier.isPro ? 'text-amber' : 'text-ink-subtle')}>
@@ -63,7 +61,7 @@ export const TiersStage = memo(function TiersStage({ headingId }: { headingId: s
                   </span>
                   <h3 className="font-display font-bold text-[1.35rem] leading-[1.05] tracking-(--display-tracking) text-silver">{tier.name}</h3>
                 </div>
-                <span className={cn('inline-flex items-center min-h-[24px] px-2 border font-mono font-bold text-[0.68rem] leading-none tracking-[0.12em] uppercase', tier.badgeCls)}>
+                <span className={cn('inline-flex items-center min-h-[24px] px-2 rounded-full border font-mono font-bold text-[0.68rem] leading-none tracking-[0.12em] uppercase', tier.badgeCls)}>
                   {tier.badge}
                 </span>
               </header>
@@ -72,6 +70,11 @@ export const TiersStage = memo(function TiersStage({ headingId }: { headingId: s
               </ul>
             </article>
           ))}
+        </div>
+        <div className="film-sprockets" aria-hidden="true" />
+        <div className="grid grid-cols-2 px-1 font-mono font-bold text-[0.58rem] leading-none tracking-[0.18em] text-amber/70" aria-hidden="true">
+          <span>▸ 01</span>
+          <span>▸ 02</span>
         </div>
       </div>
 

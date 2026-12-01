@@ -47,13 +47,13 @@ export const RawPanel = memo(function RawPanel({ headingId }: { headingId: strin
           value={filmId ?? ''}
           aria-label={t('a11y.redevelopWithStock')}
           onValueChange={(v) => { if (v) selectFilmForRaw(v as FilmId) }}
-          className="flex flex-wrap gap-1.5 mt-0.5"
+          className="ocular-well flex flex-wrap gap-0.5 p-[3px] mt-0.5 rounded-[14px]"
         >
           {RECIPES.map((r) => (
             <ToggleGroup.Item
               key={r.id}
               value={r.id}
-              className="ocular-key relative inline-flex items-center min-h-[36px] px-3.5 rounded-full font-mono font-bold text-[0.74rem] leading-none tracking-[0.08em] text-silver cursor-pointer z-1"
+              className="ocular-key relative flex-1 inline-flex items-center justify-center min-h-[34px] px-3 rounded-[11px] font-mono font-bold text-[0.74rem] leading-none tracking-[0.08em] text-silver cursor-pointer z-1"
             >
               {r.code}
             </ToggleGroup.Item>
