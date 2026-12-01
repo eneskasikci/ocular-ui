@@ -14,7 +14,7 @@ export function LanguageSwitcher() {
     <>
       <button
         type="button" popoverTarget={id} aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={t('a11y.selectLanguage')}
-        className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-full bg-obsidian/84 border border-hair text-silver font-mono font-bold text-[0.74rem] leading-none tracking-[0.06em] cursor-pointer transition-colors duration-180 ease-ocular hover:border-amber hover:text-amber"
+        className="ocular-key inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full text-silver font-mono font-bold text-[0.72rem] leading-none tracking-[0.08em] cursor-pointer hover:text-amber"
       >
         <Globe size={14} strokeWidth={1.9} aria-hidden="true" />
         <span>{LOCALE_META[locale].short}</span>
@@ -23,7 +23,7 @@ export function LanguageSwitcher() {
       <nav
         ref={popRef} id={id} popover="auto" aria-label={t('a11y.language')}
         onToggle={(e) => { const next = e.newState === 'open'; if (next) setHash(window.location.hash); setOpen(next) }}
-        className="lang-popover fixed top-[calc(var(--header)-6px)] right-(--gutter) left-auto bottom-auto m-0 min-w-[196px] p-1.5 rounded-2xl bg-[#0f1014]/96 border border-hair-strong shadow-[0_18px_48px_rgba(0,0,0,.6)] backdrop-blur-xs reduced-transparency:bg-graphite text-silver"
+        className="lang-popover fixed top-[calc(var(--header)-4px)] right-(--gutter) left-auto bottom-auto m-0 min-w-[196px] p-1 rounded-[3px] bg-obsidian/96 border border-hair-strong backdrop-blur-md reduced-transparency:bg-obsidian reduced-transparency:backdrop-blur-none text-silver"
       >
         {SUPPORTED_LOCALES.map((code) => {
           const active = code === locale
@@ -33,8 +33,8 @@ export function LanguageSwitcher() {
               key={code} href={`${localePath(code)}${hash}`} hrefLang={meta.hreflang} lang={meta.htmlLang} aria-current={active ? 'page' : undefined}
               onClick={() => popRef.current?.hidePopover()}
               className={cn(
-                'flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-[0.86rem] font-body font-medium no-underline outline-none transition-colors duration-150',
-                active ? 'text-amber bg-amber/14 font-semibold' : 'text-silver/90 hover:bg-graphite/80 hover:text-silver focus-visible:bg-graphite/80',
+                'flex items-center justify-between gap-3 px-2.5 py-2 rounded-[2px] text-[0.84rem] font-body font-medium no-underline outline-none transition-colors duration-150',
+                active ? 'text-amber bg-amber/10 font-semibold' : 'text-silver/88 hover:bg-silver/8 hover:text-silver focus-visible:bg-silver/8',
               )}
             >
               <span>{meta.label}</span>

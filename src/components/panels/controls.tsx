@@ -4,20 +4,33 @@ import { Slider, ToggleGroup } from 'radix-ui'
 import { cn } from '../../lib/cn'
 import { SPRING_DETENT } from '../../lib/motion'
 
-export const PANEL_CLS = 'p-4 xs:px-5 xs:py-[18px] rounded-[24px] bg-[linear-gradient(180deg,rgba(22,24,30,.94),rgba(11,12,14,.97))] border border-hair shadow-[0_24px_60px_rgba(0,0,0,.48),inset_0_1px_0_rgba(243,241,236,.08)] max-w-[520px] reduced-transparency:bg-graphite reduced-transparency:bg-none'
-export const LABEL_CLS = 'font-mono font-bold text-[0.75rem] leading-[1.2] tracking-[0.1em] uppercase text-ink-subtle'
-export const RESET_BTN_CLS = 'min-h-8 px-2.5 rounded-full bg-graphite/90 border border-hair-strong font-mono font-bold text-[0.72rem] leading-none tracking-[0.08em] text-silver cursor-pointer data-[state=on]:border-amber data-[state=on]:text-amber'
+export const PANEL_CLS = 'ocular-plate p-4 pt-5 xs:px-6 xs:py-5 max-w-[520px]'
+export const LABEL_CLS = 'font-mono font-bold text-[0.72rem] leading-[1.2] tracking-[0.12em] uppercase text-ink-subtle'
+export const RESET_BTN_CLS =
+  'ocular-key min-h-8 px-3 rounded-full font-mono font-bold text-[0.7rem] leading-none tracking-[0.1em] uppercase text-silver cursor-pointer'
 
 export const PanelHeader = ({ id, heading, lede }: { id: string; heading: string; lede: string }) => (
-  <div className="pool-scrim">
-    <h2 id={id} className="font-display font-bold text-[clamp(1.55rem,2.8vw,2.35rem)] leading-[1.03] tracking-[-0.025em] max-w-[18ch] [overflow-wrap:break-word]">{heading}</h2>
-    <p className="text-[clamp(.96rem,1.4vw,1.06rem)] leading-[1.5] text-ink-muted max-w-[40ch] mt-1.5 mb-0 tracking-[-0.01em]">{lede}</p>
+  <div className="max-w-[520px]">
+    <h2
+      id={id}
+      className="font-display font-bold text-[clamp(1.6rem,2.9vw,2.45rem)] leading-[0.98] tracking-(--display-tracking) text-silver max-w-[18ch] [overflow-wrap:break-word]"
+    >
+      {heading}
+    </h2>
+    <p className="text-[clamp(.95rem,1.4vw,1.04rem)] leading-[1.5] text-ink-muted max-w-[42ch] mt-2 mb-0 tracking-[-0.01em]">{lede}</p>
   </div>
 )
 
 export const Field = ({ label, labelId, right, children }: { label: string; labelId?: string; right?: ReactNode; children: ReactNode }) => (
   <div className="flex flex-col gap-1.5">
-    {right ? <div className="flex items-center justify-between gap-3"><span id={labelId} className={LABEL_CLS}>{label}</span>{right}</div> : <span id={labelId} className={LABEL_CLS}>{label}</span>}
+    {right ? (
+      <div className="flex items-center justify-between gap-3">
+        <span id={labelId} className={LABEL_CLS}>{label}</span>
+        {right}
+      </div>
+    ) : (
+      <span id={labelId} className={LABEL_CLS}>{label}</span>
+    )}
     {children}
   </div>
 )
@@ -36,10 +49,17 @@ export function RangeSlider({ value, min, max, step, onValueChange, onValueCommi
       onValueCommit={onValueCommit ? ([v]) => onValueCommit(v) : undefined}
       className={cn('relative flex w-full touch-none select-none items-center cursor-pointer', compact ? 'h-4' : 'h-8', className)}
     >
-      <Slider.Track className={cn('relative w-full grow rounded-full', compact ? 'h-1 bg-silver/20' : 'h-1.5 bg-silver/18 border border-silver/12')}>
-        <Slider.Range className={cn('absolute h-full rounded-full', compact ? 'bg-amber/55' : 'bg-amber/35')} />
+      <Slider.Track className={cn('relative w-full grow rounded-[1px]', compact ? 'h-[3px] bg-silver/22' : 'h-[2px] bg-silver/20')}>
+        <Slider.Range className={cn('absolute h-full rounded-[1px]', compact ? 'bg-amber/75' : 'bg-amber/70')} />
       </Slider.Track>
-      <Slider.Thumb aria-label={ariaLabel} aria-valuetext={ariaValueText} className={cn('block rounded-full bg-amber border-obsidian cursor-grab active:cursor-grabbing', compact ? 'w-3.5 h-3.5 border' : 'w-[22px] h-[22px] border-2 shadow-[0_2px_8px_rgba(0,0,0,.5)]')} />
+      <Slider.Thumb
+        aria-label={ariaLabel}
+        aria-valuetext={ariaValueText}
+        className={cn(
+          'block bg-amber border-obsidian cursor-grab active:cursor-grabbing',
+          compact ? 'w-3 h-3 rounded-full border' : 'w-3.5 h-5 rounded-[2px] border',
+        )}
+      />
     </Slider.Root>
   )
 }
@@ -54,16 +74,29 @@ function SegmentedControlBase<T extends string>({
     <ToggleGroup.Root
       type="single" value={value} aria-label={ariaLabel}
       onValueChange={(v) => { if (v) onChange(v as T) }}
-      className={cn('relative grid p-1 rounded-[14px] bg-graphite/68 border border-hair', className)}
+      className={cn('ocular-well relative grid p-[3px] rounded-[10px]', className)}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {activeIdx >= 0 && (
-        <m.span aria-hidden="true" className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-[10px] bg-amber/16 border border-amber/58" style={{ width: `calc((100% - 8px) / ${options.length})` }} initial={false} animate={{ x: `${activeIdx * 100}%` }} transition={SPRING_DETENT} />
+        <m.span
+          aria-hidden="true"
+          className="ocular-cap pointer-events-none absolute top-[3px] bottom-[3px] left-[3px] rounded-[7px] flex items-start justify-center"
+          style={{ width: `calc((100% - 6px) / ${options.length})` }}
+          initial={false}
+          animate={{ x: `${activeIdx * 100}%` }}
+          transition={SPRING_DETENT}
+        >
+          <span className="mt-[2px] w-3 h-[2px] rounded-full bg-amber" />
+        </m.span>
       )}
       {options.map((opt) => (
-        <ToggleGroup.Item key={opt.value} value={opt.value} className="relative z-1 min-h-[38px] px-1.5 border-0 rounded-[10px] bg-transparent inline-flex items-center justify-center gap-1 font-mono font-bold text-[0.75rem] leading-none tabular-nums tracking-[0.04em] text-ink-muted whitespace-nowrap cursor-pointer transition-colors hover:text-silver data-[state=on]:text-amber">
+        <ToggleGroup.Item
+          key={opt.value}
+          value={opt.value}
+          className="relative z-1 min-h-[36px] px-1.5 border-0 rounded-[7px] bg-transparent inline-flex items-center justify-center gap-1 font-mono font-bold text-[0.73rem] leading-none tabular-nums tracking-[0.05em] text-ink-subtle whitespace-nowrap cursor-pointer transition-colors hover:text-silver data-[state=on]:text-silver"
+        >
           <span>{opt.label}</span>
-          {opt.pro && <em className="not-italic text-[0.68rem] text-amber tracking-[0.06em]">PRO</em>}
+          {opt.pro && <em className="not-italic text-[0.63rem] text-amber tracking-[0.08em]">PRO</em>}
         </ToggleGroup.Item>
       ))}
     </ToggleGroup.Root>

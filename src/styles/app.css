@@ -2,10 +2,10 @@
 @custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
 
 @theme {
-  --color-obsidian: #111215; --color-deep: #0b0c0e; --color-graphite: #262930; --color-silver: #f3f1ec;
+  --color-obsidian: #08090b; --color-deep: #050608; --color-graphite: #262930; --color-silver: #f3f1ec;
   --color-burgundy: #7a1c2e; --color-amber: #e8832a; --color-emerald: #24a876; --color-emerald-ink: #a6f3d4;
-  --color-ink: #f3f1ec; --color-ink-muted: rgba(243, 241, 236, 0.84); --color-ink-subtle: rgba(243, 241, 236, 0.72);
-  --color-hair: rgba(243, 241, 236, 0.16); --color-hair-strong: rgba(243, 241, 236, 0.28);
+  --color-ink: #f3f1ec; --color-ink-muted: rgba(243, 241, 236, 0.82); --color-ink-subtle: rgba(243, 241, 236, 0.66);
+  --color-hair: rgba(243, 241, 236, 0.15); --color-hair-strong: rgba(243, 241, 236, 0.3);
   --font-wordmark: "Archivo Expanded", "Archivo Expanded Fallback", system-ui, -apple-system, Arial, sans-serif;
   --font-display: "Archivo SemiExpanded", "Archivo SemiExpanded Fallback", system-ui, -apple-system, Arial, sans-serif;
   --font-body: "Space Grotesk", "Space Grotesk Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
@@ -16,11 +16,12 @@
 }
 
 @layer base {
-  :root { color-scheme: dark; --gutter: 16px; --header: 64px; }
+  :root { color-scheme: dark; --gutter: 16px; --header: 64px; --display-tracking: -0.032em; --wide-tracking: 0.12em; }
+  :lang(ja), :lang(ko), :lang(zh-Hans) { --display-tracking: -0.004em; --wide-tracking: 0.04em; }
   @media (min-width: 720px) { :root { --gutter: 32px; --header: 72px; } }
   html {
     scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: var(--header);
-    font-synthesis: none; scrollbar-color: rgba(243, 241, 236, 0.26) var(--color-deep); scrollbar-width: thin;
+    font-synthesis: none; scrollbar-color: rgba(243, 241, 236, 0.24) var(--color-deep); scrollbar-width: thin;
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body {
@@ -32,42 +33,141 @@
   p { margin: 0 0 1em; text-wrap: pretty; }
   h1, h2, h3 { margin: 0; text-wrap: balance; }
   button { font: inherit; color: inherit; }
-  :focus-visible { outline: 3px solid var(--color-amber); outline-offset: 3px; border-radius: 8px; }
+  :focus-visible { outline: 2px solid var(--color-amber); outline-offset: 3px; border-radius: 3px; }
 }
 
-@keyframes drift { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(3vw, 2vh, 0); } }
-@keyframes ember { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
 @keyframes slideshow-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes cue { 0% { transform: scaleY(0); opacity: 0; } 40% { opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 
-.backdrop-blob { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
-.backdrop-blob-shape {
-  position: absolute; width: var(--w); height: var(--w); left: calc(var(--w) / -2); top: calc(var(--w) / -2);
-  border-radius: 50%; transform: rotate(var(--r)) scale(var(--sx), var(--sy));
-}
 .bg-grain { background-image: url("/grain.webp"); background-size: 128px 128px; }
-.pool-scrim { position: relative; isolation: isolate; }
-.pool-scrim::before {
-  content: ""; position: absolute; inset: -16px -18px; z-index: -1; pointer-events: none; border-radius: 32px;
-  background: radial-gradient(closest-side, rgba(11, 12, 14, 0.74), rgba(11, 12, 14, 0.38) 65%, rgba(11, 12, 14, 0));
+
+/* Fractal Haze fluted-glass refraction ribs (pure CSS compositor, 60fps). */
+.fractal-ribs {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(243, 241, 236, 0.065) 0px,
+    rgba(243, 241, 236, 0.065) 1px,
+    rgba(8, 9, 11, 0.34) 1px,
+    rgba(8, 9, 11, 0.34) 4px,
+    rgba(243, 241, 236, 0.025) 4px,
+    rgba(243, 241, 236, 0.025) 10px,
+    rgba(8, 9, 11, 0.16) 10px,
+    rgba(8, 9, 11, 0.16) 13px
+  );
+}
+
+/* Soft-dissolve photography seam matching Ocular editorial carousels & App Store Header Variant C. */
+.soft-dissolve-left {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 100%);
+}
+
+/* Bespoke Ocular Optical Top-Plate surface: open specular hairline rails, subtle fluted glass depth, zero basic box borders. */
+.ocular-plate {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(168deg, rgba(22, 24, 30, 0.74) 0%, rgba(8, 9, 11, 0.88) 100%);
+  border-top: 1px solid rgba(243, 241, 236, 0.24);
+  border-bottom: 1px solid rgba(243, 241, 236, 0.14);
+  backdrop-filter: blur(8px);
+}
+.ocular-plate::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(243, 241, 236, 0.42) 22%, rgba(232, 131, 42, 0.72) 50%, rgba(243, 241, 236, 0.42) 78%, transparent 100%);
+}
+.ocular-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.28;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(243, 241, 236, 0.05) 0px,
+    rgba(243, 241, 236, 0.05) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, transparent 55%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, transparent 55%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ocular-plate { background: var(--color-obsidian); backdrop-filter: none; }
+  .ocular-plate::after { display: none; }
+}
+
+/* Precision rangefinder calibration tick scale along top edges */
+.ocular-ruler {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(243, 241, 236, 0.28) 0px,
+    rgba(243, 241, 236, 0.28) 1px,
+    transparent 1px,
+    transparent 10px
+  );
+}
+
+/* Tactile machined camera hardware controls: recessed well, elevated anodized sliding cap, and physical keys */
+.ocular-well {
+  background: linear-gradient(180deg, rgba(6, 7, 9, 0.94) 0%, rgba(14, 15, 19, 0.88) 100%);
+  border: 1px solid rgba(243, 241, 236, 0.14);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(243, 241, 236, 0.06);
+}
+.ocular-cap {
+  background: linear-gradient(180deg, #2d313b 0%, #1a1d24 100%);
+  border: 1px solid rgba(243, 241, 236, 0.24);
+  box-shadow: inset 0 1px 0 rgba(243, 241, 236, 0.24), 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+.ocular-cap-amber {
+  background: linear-gradient(180deg, rgba(232, 131, 42, 0.24) 0%, rgba(42, 27, 16, 0.94) 100%);
+  border: 1px solid rgba(232, 131, 42, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 196, 140, 0.28), 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+.ocular-key {
+  background: linear-gradient(180deg, #262932 0%, #14161c 100%);
+  border: 1px solid rgba(243, 241, 236, 0.18);
+  box-shadow: inset 0 1px 0 rgba(243, 241, 236, 0.16), 0 2px 6px rgba(0, 0, 0, 0.52);
+  transition: border-color 180ms var(--ease-ocular), color 180ms var(--ease-ocular), transform 140ms var(--ease-ocular);
+}
+.ocular-key:hover {
+  background: linear-gradient(180deg, #303440 0%, #1a1d24 100%);
+  border-color: rgba(232, 131, 42, 0.68);
+  color: var(--color-silver);
+}
+.ocular-key:active {
+  transform: scale(0.95);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.72);
+}
+.ocular-key[data-state="on"] {
+  background: linear-gradient(180deg, rgba(232, 131, 42, 0.22) 0%, rgba(38, 24, 14, 0.94) 100%);
+  border-color: rgba(232, 131, 42, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 196, 140, 0.26), 0 2px 8px rgba(0, 0, 0, 0.55);
+  color: var(--color-amber);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ocular-well { background: var(--color-deep); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .lang-popover {
-    opacity: 0; transform: translateY(-4px) scale(0.97);
+    opacity: 0; transform: translateY(-4px) scale(0.98);
     transition: opacity 0.18s var(--ease-ocular), transform 0.18s var(--ease-ocular), display 0.18s allow-discrete, overlay 0.18s allow-discrete;
   }
-  .lang-popover:popover-open { opacity: 1; transform: none; @starting-style { opacity: 0; transform: translateY(-4px) scale(0.97); } }
-  .backdrop-layer.is-active .backdrop-drift { animation: drift 26s ease-in-out infinite; }
-  .backdrop-layer.is-active .backdrop-blob--ember .backdrop-blob-shape { animation: ember 5s ease-in-out infinite; }
-  .backdrop-layer.is-still .backdrop-drift, .backdrop-layer.is-still .backdrop-blob-shape { animation-play-state: paused; }
+  .lang-popover:popover-open { opacity: 1; transform: none; @starting-style { opacity: 0; transform: translateY(-4px) scale(0.98); } }
   .hero-in { animation: rise 0.45s var(--ease-ocular) both; animation-delay: calc(var(--i, 0) * 50ms + 60ms); }
   .scroll-cue-line { animation: cue 2.4s var(--ease-ocular) 0.9s infinite; }
   .slideshow-track-drift { animation: slideshow-drift 64s linear infinite; }
-  .is-paused .scroll-cue-line, .slideshow-track-drift.is-paused, .slideshow-track-drift:focus-within { animation-play-state: paused; }
+  .is-paused .scroll-cue-line, .slideshow-track-drift.is-paused, .slideshow-track-drift:has(:focus-visible) { animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ocular-key { transition: none; }
+  .ocular-key:active { transform: none; }
   .slideshow-track-drift { animation: none; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
 }
 @media (max-height: 760px) and (min-width: 900px) {

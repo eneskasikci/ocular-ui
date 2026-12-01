@@ -50,7 +50,7 @@ export default {
   "scenes.capture": "Capture",
   "scenes.raw": "Darkroom",
   "scenes.tiers": "Free & Pro",
-  "scenes.privacy": "Get it",
+  "scenes.download": "Get it",
   "cta.getApp": "Try Free on iOS",
   "cta.downloadAppStore": "Download on the App Store",
   "hero.headline": "Live film recipes & RAW camera for iPhone.",

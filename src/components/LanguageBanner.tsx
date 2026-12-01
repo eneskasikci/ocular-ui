@@ -23,7 +23,7 @@ export function LanguageBanner() {
         <m.aside
           key={suggested} aria-label={meta.label}
           initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={SPRING_SHEET}
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2*var(--gutter))] flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-full bg-[#0f1014]/94 border border-hair-strong shadow-[0_14px_36px_rgba(0,0,0,.55)] backdrop-blur-xs reduced-transparency:bg-graphite"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2*var(--gutter))] flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-[2px] bg-obsidian/94 border border-hair-strong backdrop-blur-md reduced-transparency:bg-obsidian reduced-transparency:backdrop-blur-none"
         >
           <a
             href={href} hrefLang={meta.hreflang} lang={meta.htmlLang}
@@ -35,7 +35,7 @@ export function LanguageBanner() {
           <button
             type="button" aria-label="Dismiss language suggestion"
             onClick={() => { try { window.localStorage.setItem(BANNER_DISMISSED_KEY, '1') } catch { /* ignore */ } setSuggested(null) }}
-            className="inline-flex items-center justify-center w-7 h-7 rounded-full text-ink-subtle hover:text-silver hover:bg-graphite/80 cursor-pointer transition-colors duration-150"
+            className="inline-flex items-center justify-center w-7 h-7 rounded-[2px] text-ink-subtle hover:text-silver hover:bg-silver/10 cursor-pointer transition-colors duration-150"
           >
             <X size={13} strokeWidth={2} aria-hidden="true" />
           </button>

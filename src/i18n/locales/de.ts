@@ -52,7 +52,7 @@ export default {
   "scenes.capture": "Aufnehmen",
   "scenes.raw": "Dunkelkammer",
   "scenes.tiers": "Kostenlos & Pro",
-  "scenes.privacy": "Holen",
+  "scenes.download": "Holen",
   "cta.getApp": "Kostenlos für iOS",
   "cta.downloadAppStore": "Im App Store laden",
   "hero.headline": "Live-Filmrezepte & RAW-Kamera fürs iPhone.",

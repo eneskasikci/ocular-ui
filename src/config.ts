@@ -4,7 +4,7 @@ export const SUPPORT_EMAIL = 'ocular.camera@icloud.com'
 export const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
 
 export type BackdropId = 'silk' | 'prism' | 'crescent' | 'horizon' | 'meridian' | 'reel' | 'aperture'
-export type SceneId = 'top' | 'camera' | 'recipes' | 'capture' | 'raw' | 'tiers' | 'privacy'
+export type SceneId = 'top' | 'camera' | 'recipes' | 'capture' | 'raw' | 'tiers' | 'download'
 
 export interface SceneMeta {
   readonly id: SceneId
@@ -20,7 +20,7 @@ export const SCENES = [
   { id: 'capture', label: 'Capture', backdrop: 'prism' },
   { id: 'raw', label: 'Darkroom', backdrop: 'horizon' },
   { id: 'tiers', label: 'Free & Pro', backdrop: 'silk' },
-  { id: 'privacy', label: 'Get it', backdrop: 'meridian' },
+  { id: 'download', label: 'Get it', backdrop: 'meridian' },
 ] as const satisfies readonly SceneMeta[]
 
 export const SCENE_INDEX_MAP: ReadonlyMap<string, number> = new Map(SCENES.map((s, i) => [s.id, i]))

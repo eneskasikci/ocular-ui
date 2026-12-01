@@ -52,7 +52,7 @@ export default {
   "scenes.capture": "Capturar",
   "scenes.raw": "Sala oscura",
   "scenes.tiers": "Gratis y Pro",
-  "scenes.privacy": "Obtener",
+  "scenes.download": "Obtener",
   "cta.getApp": "Prueba gratis en iOS",
   "cta.downloadAppStore": "Descargar en el App Store",
   "hero.headline": "Recetas de película en vivo y cámara RAW para iPhone.",

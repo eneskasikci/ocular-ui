@@ -52,7 +52,7 @@ export default {
   "scenes.capture": "Scatta",
   "scenes.raw": "Camera oscura",
   "scenes.tiers": "Gratuito e Pro",
-  "scenes.privacy": "Ottieni",
+  "scenes.download": "Ottieni",
   "cta.getApp": "Prova gratis su iOS",
   "cta.downloadAppStore": "Scarica su App Store",
   "hero.headline": "Ricette pellicola dal vivo e fotocamera RAW per iPhone.",

@@ -52,7 +52,7 @@ export default {
   "scenes.capture": "拍摄",
   "scenes.raw": "暗房",
   "scenes.tiers": "免费与 Pro",
-  "scenes.privacy": "获取",
+  "scenes.download": "获取",
   "cta.getApp": "iOS 免费试用",
   "cta.downloadAppStore": "在 App Store 下载",
   "hero.headline": "专为 iPhone 打造的实时胶片配方与 RAW 相机。",

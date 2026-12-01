@@ -1,40 +1,70 @@
-import { memo, type CSSProperties } from 'react'
-import { AnimatePresence, useIsPresent } from 'motion/react'
+import { memo } from 'react'
+import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
-import type { BackdropId } from '../config'
-import { OCULAR_GRADIENT_BASE, OCULAR_GRADIENT_BLOBS } from '../generated/ocularSpec'
+import type { SceneId } from '../config'
+import { VIEWFINDER_SIZES } from '../data/photos'
+import { selectPhoto, useCameraStore } from '../hooks/useCameraState'
 import { cn } from '../lib/cn'
 import { EASE_OCULAR } from '../lib/motion'
 
-type BlobSpec = { readonly x: string; readonly y: string; readonly w: string; readonly r?: string; readonly sx?: number; readonly sy?: number; readonly fill: string; readonly ember?: boolean }
-
-function BackdropLayer({ active, still }: { active: BackdropId; still: boolean }) {
-  const isPresent = useIsPresent()
-  return (
-    <m.div
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.55, ease: EASE_OCULAR }}
-      className={cn('backdrop-layer is-active absolute inset-0 overflow-hidden [contain:strict]', (still || !isPresent) && 'is-still')}
-      style={{ background: OCULAR_GRADIENT_BASE[active] }}
-    >
-      <div className="backdrop-drift absolute inset-0">
-        {(OCULAR_GRADIENT_BLOBS[active] as readonly BlobSpec[]).map((b, i) => (
-          <div key={i} className={cn('backdrop-blob', b.ember && 'backdrop-blob--ember')} style={{ '--x': b.x, '--y': b.y, '--w': b.w } as CSSProperties}>
-            <div className="backdrop-blob-shape" style={{ background: b.fill, '--r': b.r ?? '0deg', '--sx': b.sx ?? 1, '--sy': b.sy ?? 1 } as CSSProperties} />
-          </div>
-        ))}
-      </div>
-    </m.div>
-  )
+const VEIL_BY_SCENE: Record<SceneId, string> = {
+  top: 'bg-obsidian',
+  camera: 'bg-[linear-gradient(180deg,rgba(8,9,11,0.58)_0%,rgba(8,9,11,0.42)_45%,rgba(8,9,11,0.74)_100%)]',
+  recipes: 'bg-[linear-gradient(90deg,rgba(8,9,11,0.52)_0%,rgba(8,9,11,0.68)_42%,rgba(8,9,11,0.86)_100%)]',
+  capture: 'bg-[linear-gradient(90deg,rgba(8,9,11,0.54)_0%,rgba(8,9,11,0.7)_42%,rgba(8,9,11,0.88)_100%)]',
+  raw: 'bg-[linear-gradient(90deg,rgba(8,9,11,0.58)_0%,rgba(8,9,11,0.72)_42%,rgba(8,9,11,0.9)_100%)]',
+  tiers: 'bg-[linear-gradient(180deg,rgba(8,9,11,0.82)_0%,rgba(38,41,48,0.44)_36%,rgba(122,28,46,0.38)_72%,rgba(8,9,11,0.92)_100%)]',
+  download: 'bg-[linear-gradient(180deg,rgba(8,9,11,0.8)_0%,rgba(15,44,36,0.34)_40%,rgba(122,28,46,0.38)_76%,rgba(8,9,11,0.94)_100%)]',
 }
 
-export const Backdrop = memo(function Backdrop({ active, still = false }: { active: BackdropId; still?: boolean }) {
+export const Backdrop = memo(function Backdrop({ scene }: { scene: SceneId }) {
+  const photo = useCameraStore(selectPhoto)
+  const isHero = scene === 'top'
+  const isBreather = scene === 'tiers' || scene === 'download'
+
   return (
     <>
       <div className="fixed inset-0 -z-3 bg-obsidian overflow-hidden [contain:strict]" aria-hidden="true">
-        <div className="absolute inset-x-0 top-0 -bottom-[10vh]"><AnimatePresence initial={false}><BackdropLayer key={active} active={active} still={still} /></AnimatePresence></div>
+        {!isHero && (
+          <div className="absolute inset-0 reduced-transparency:hidden">
+            <AnimatePresence initial={false}>
+              <m.div
+                key={photo.id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.65, ease: EASE_OCULAR }}
+                className="absolute inset-0 overflow-hidden"
+              >
+                <picture>
+                  <source type="image/avif" srcSet={photo.avifSrcSet} sizes={VIEWFINDER_SIZES} />
+                  <img
+                    src={photo.src}
+                    srcSet={photo.webpSrcSet}
+                    sizes={VIEWFINDER_SIZES}
+                    alt=""
+                    decoding="async"
+                    className={cn(
+                      'absolute inset-0 w-full h-full object-cover select-none blur-[24px] brightness-[0.42] saturate-[0.88] transition-transform duration-700 ease-ocular motion-reduce:transition-none',
+                      isBreather ? 'scale-[1.14]' : 'scale-x-[1.42] scale-y-[1.08]',
+                    )}
+                    style={{ objectPosition: photo.objectPosition }}
+                  />
+                </picture>
+              </m.div>
+            </AnimatePresence>
+            {!isBreather && <div className="absolute inset-0 fractal-ribs opacity-90" />}
+          </div>
+        )}
       </div>
-      <div className="fixed inset-0 -z-2 pointer-events-none bg-[linear-gradient(180deg,rgba(11,12,14,.42),rgba(11,12,14,.3)_45%,rgba(11,12,14,.55))]" aria-hidden="true" />
-      <div className="fixed inset-0 -z-1 pointer-events-none opacity-[0.045] bg-grain" aria-hidden="true" />
+      <div
+        className={cn(
+          'fixed inset-0 -z-2 pointer-events-none transition-colors duration-500 ease-ocular reduced-transparency:bg-obsidian reduced-transparency:bg-none',
+          VEIL_BY_SCENE[scene],
+        )}
+        aria-hidden="true"
+      />
+      <div className="fixed inset-0 -z-1 pointer-events-none opacity-[0.06] mix-blend-overlay bg-grain reduced-transparency:hidden" aria-hidden="true" />
     </>
   )
 })

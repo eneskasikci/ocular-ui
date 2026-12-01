@@ -52,7 +52,7 @@ export default {
   "scenes.capture": "Capture",
   "scenes.raw": "Laboratoire",
   "scenes.tiers": "Gratuit & Pro",
-  "scenes.privacy": "Obtenir",
+  "scenes.download": "Obtenir",
   "cta.getApp": "Essai gratuit iOS",
   "cta.downloadAppStore": "Télécharger dans l’App Store",
   "hero.headline": "Recettes argentiques en direct & appareil RAW pour iPhone.",

@@ -52,7 +52,7 @@ export default {
   "scenes.capture": "Çek",
   "scenes.raw": "Karanlık Oda",
   "scenes.tiers": "Ücretsiz ve Pro",
-  "scenes.privacy": "Edin",
+  "scenes.download": "Edin",
   "cta.getApp": "iOS’ta Ücretsiz Dene",
   "cta.downloadAppStore": "App Store'dan İndir",
   "hero.headline": "iPhone için canlı film tarifleri ve RAW kamera.",

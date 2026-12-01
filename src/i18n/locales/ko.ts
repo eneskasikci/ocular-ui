@@ -52,7 +52,7 @@ export default {
   "scenes.capture": "촬영",
   "scenes.raw": "다크룸",
   "scenes.tiers": "무료 & Pro",
-  "scenes.privacy": "받기",
+  "scenes.download": "받기",
   "cta.getApp": "iOS 무료 체험",
   "cta.downloadAppStore": "App Store에서 다운로드",
   "hero.headline": "iPhone용 실시간 필름 레시피 & RAW 카메라.",

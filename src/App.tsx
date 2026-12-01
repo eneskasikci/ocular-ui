@@ -34,7 +34,7 @@ function HomePage() {
   const goTop = useCallback(() => goToStep(0), [goToStep])
   return (
     <>
-      <Backdrop active={SCENES[active].backdrop} still={isDesktop ? active <= 1 : active === 0} />
+      <Backdrop scene={SCENES[active].id} />
       <a className="fixed left-(--gutter) -top-[100px] focus:top-2 z-100 px-4 py-3 bg-silver text-obsidian rounded-lg font-bold" href="#main">{t('a11y.skipToContent')}</a>
       <Header active={active} onGoTop={isDesktop ? goTop : undefined} />
       <main id="main"><CameraExperience isDesktop={isDesktop} step={step} goToStep={goToStep} /></main>

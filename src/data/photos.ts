@@ -52,8 +52,8 @@ const ROWS: readonly PhotoRow[] = [
   ['twilight', 'twilight-promenade-halation', 768, 'Frosty Twilight', 'Halation', 'CC · 24mm · Halation', '50% 50%', 'Snow-dusted waterfront promenade under glowing streetlamp halation at blue hour, shot on iPhone with Ocular Calm Chrome at 24mm.'],
 ]
 
-/** Matches the hero card widths: w-[78vw] below xs (35rem), clamp(280px,32vw,460px) above. */
-export const HERO_SIZES = '(min-width: 1438px) 460px, (min-width: 875px) 32vw, (min-width: 560px) 280px, 78vw'
+/** Matches the hero card widths: w-[86vw] below xs (35rem), clamp(320px,36vw,520px) above. */
+export const HERO_SIZES = '(min-width: 1445px) 520px, (min-width: 889px) 36vw, (min-width: 560px) 320px, 86vw'
 export const VIEWFINDER_SIZES = '308px'
 
 export const PHOTOS: readonly PhotoAsset[] = ROWS.map(

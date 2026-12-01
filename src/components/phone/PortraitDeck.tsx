@@ -9,11 +9,11 @@ import { OCULAR_HUD_SPEC } from '../../generated/ocularSpec'
 import { selectPhoneRecipe, selectPhoto, selectPinnedDialIds, useCameraStore, type ActiveExposureControl } from '../../hooks/useCameraState'
 import { useI18n } from '../../i18n'
 import { cn } from '../../lib/cn'
-import { EASE_OUT, SPRING_DETENT, SPRING_SHEET } from '../../lib/motion'
+import { EASE_OCULAR, EASE_OUT, SPRING_DETENT, SPRING_SHEET } from '../../lib/motion'
 import { GuideLabel, PhotoPicture } from './shared'
 
 const ExposurePopovers = lazy(() => import('./PhoneOverlays').then((mod) => ({ default: mod.ExposurePopovers })))
-const ROW_MOTION = { initial: { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 4 }, transition: { duration: 0.16, ease: EASE_OUT } }
+const ROW_MOTION = { initial: { opacity: 0, y: 3 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -3 }, transition: { duration: 0.14, ease: EASE_OUT } }
 const FN_BASE = 'fn-tile relative flex-1 min-w-0 h-[38px] rounded-[10px] flex flex-col items-center justify-center gap-0.5 px-0.5 cursor-pointer border active:scale-95'
 const FN_ON = "active bg-[linear-gradient(180deg,rgba(232,131,42,.18),rgba(17,18,21,.74))] border-amber/68 after:content-[''] after:absolute after:top-1 after:right-1 after:w-1 after:h-1 after:rounded-full after:bg-amber"
 const SIMPLE_TILE = 'simple-pill h-[32px] px-2 rounded-[10px] border inline-flex items-center justify-center gap-1 font-mono font-bold text-[8.5px] leading-none whitespace-nowrap shrink-0 cursor-pointer transition-colors active:scale-95'
@@ -98,7 +98,7 @@ export function PortraitDeck({ chromeOpacity, disablePointer = false }: { chrome
 
   return (
     <m.div className="absolute inset-0 pointer-events-none z-18" style={chromeOpacity ? { opacity: chromeOpacity } : undefined}>
-      <m.div className="bottom-scrim absolute inset-x-0 bottom-0 h-[210px] bg-[linear-gradient(180deg,rgba(11,12,14,0)_0%,rgba(11,12,14,.38)_32%,rgba(11,12,14,.88)_70%,#050608_100%)] origin-bottom pointer-events-none" initial={false} animate={{ opacity: qOpen ? 0 : 1, scaleY: isFree && !showExposure ? 0.78 : 1 }} transition={SPRING_SHEET} aria-hidden="true" />
+      <m.div className="bottom-scrim absolute inset-x-0 bottom-0 h-[210px] bg-[linear-gradient(180deg,rgba(11,12,14,0)_0%,rgba(11,12,14,.38)_32%,rgba(11,12,14,.88)_70%,#050608_100%)] origin-bottom pointer-events-none" initial={false} animate={{ opacity: qOpen ? 0 : 1, scaleY: isFree && !showExposure ? 0.78 : 1 }} transition={{ duration: 0.2, ease: EASE_OCULAR }} aria-hidden="true" />
       <m.div className="portrait-deck absolute inset-x-0 bottom-3.5 px-[9px] flex flex-col gap-[5px]" initial={false} animate={{ opacity: qOpen ? 0 : 1 }} transition={SPRING_SHEET} style={{ pointerEvents: disablePointer || qOpen ? 'none' : 'auto' }} aria-hidden={qOpen || undefined}>
         <Suspense fallback={null}><AnimatePresence mode="wait">{activeControl && <ExposurePopovers key={activeControl} activeControl={activeControl} onClose={() => act.setOverlay(null)} />}</AnimatePresence></Suspense>
         {activeControl === null && (
@@ -129,53 +129,67 @@ export function PortraitDeck({ chromeOpacity, disablePointer = false }: { chrome
                 </div>
               )}
             </div>
-            <AnimatePresence mode="wait" initial={false}>
-              <m.fieldset key={isFree ? 'free-row' : 'pro-row'} className={cn('border-0 m-0 p-0 flex items-center', isFree ? 'simple-row justify-center gap-1.5' : 'gap-1')} aria-label={t(isFree ? 'a11y.cameraSimpleControls' : 'a11y.cameraFnTiles')} {...ROW_MOTION}>
-                <button type="button" onClick={act.cycleFlashMode} aria-label={`${st.isFrontCamera ? 'Screen Flash' : t('a11y.toggleFlash')}: ${st.flashMode}`} title={`${st.isFrontCamera ? 'Screen Flash' : 'Flash'}: ${st.flashMode}`} className={cn('relative w-7 h-7 rounded-full flex items-center justify-center border shrink-0 p-0 cursor-pointer transition-colors active:scale-95', st.flashMode !== 'OFF' ? 'bg-amber/18 border-amber/72 text-amber' : 'bg-obsidian/72 border-silver/20 text-silver/82')}>
-                  {st.flashMode === 'OFF' ? <ZapOff className="w-3 h-3" aria-hidden="true" /> : <Zap className="w-3 h-3" aria-hidden="true" />}
-                  {st.flashMode === 'AUTO' && <span className="absolute right-0.5 bottom-0 font-mono font-black text-[6px] leading-none">A</span>}
-                </button>
-                <div className="w-px h-[22px] bg-silver/22 shrink-0" aria-hidden="true" />
-                {!isFree ? (
-                  <>
-                    {OCULAR_HUD_SPEC.proFunctionButtons.map((btn) => {
-                      const [val, on, fn] = shortcuts[btn.id]
-                      return (
-                        <button key={btn.slot} type="button" onClick={() => !locked && fn()} className={cn(FN_BASE, on ? FN_ON : 'bg-obsidian/74 border-silver/18')}>
-                          <span className="inline-flex items-center gap-0.5 font-mono font-bold text-[6.8px] leading-none text-silver/68 whitespace-nowrap"><span>{btn.slot} {btn.label}</span>{locked && <Lock className="w-1.5 h-1.5" aria-hidden="true" />}</span>
-                          <span className={cn('font-mono font-extrabold text-[8.8px] leading-none whitespace-nowrap', on ? 'text-amber' : 'text-silver')}>{val}</span>
-                        </button>
-                      )
-                    })}
-                    <button type="button" onClick={() => act.toggleMenu('q')} aria-pressed={qOpen} aria-label={t('a11y.openQMenu')} className={cn('q-tile w-[34px] h-[38px] rounded-[10px] flex items-center justify-center font-mono font-extrabold text-[13px] leading-none text-amber shrink-0 p-0 cursor-pointer border active:scale-95', qOpen ? 'bg-amber/24 border-amber' : 'bg-obsidian/74 border-silver/22')}>Q</button>
-                  </>
-                ) : (
-                  <>
-                    <button type="button" onClick={act.toggleFreeExposure} aria-pressed={st.freeExposureOpen} className={cn(SIMPLE_TILE, st.freeExposureOpen || manualExp ? PILL_ON : PILL_OFF)}>
-                      <span className="text-amber font-bold" aria-hidden="true">±</span><span>{t('phone.exposure')}</span>
-                      {manualExp && <span className="px-1 py-[1px] rounded-[4px] bg-amber/22 text-amber font-mono font-extrabold text-[7px] leading-none">M</span>}
-                    </button>
-                    <button type="button" aria-pressed={qOpen} onClick={() => act.toggleMenu('q')} className={cn(SIMPLE_TILE, qOpen ? PILL_ON : PILL_OFF)}>
-                      <span className="text-amber font-mono font-extrabold text-[10px] leading-none" aria-hidden="true">Q</span><span>{t('phone.film')}</span>
-                    </button>
-                  </>
-                )}
-              </m.fieldset>
-            </AnimatePresence>
+            <div className="relative h-[38px] grid items-center">
+              <AnimatePresence initial={false}>
+                <m.fieldset
+                  key={isFree ? 'free-row' : 'pro-row'}
+                  className={cn('col-start-1 row-start-1 border-0 m-0 p-0 flex items-center min-w-0', isFree ? 'simple-row justify-center gap-1.5' : 'gap-1')}
+                  aria-label={t(isFree ? 'a11y.cameraSimpleControls' : 'a11y.cameraFnTiles')}
+                  {...ROW_MOTION}
+                >
+                  <button type="button" onClick={act.cycleFlashMode} aria-label={`${st.isFrontCamera ? 'Screen Flash' : t('a11y.toggleFlash')}: ${st.flashMode}`} title={`${st.isFrontCamera ? 'Screen Flash' : 'Flash'}: ${st.flashMode}`} className={cn('relative w-7 h-7 rounded-full flex items-center justify-center border shrink-0 p-0 cursor-pointer transition-colors active:scale-95', st.flashMode !== 'OFF' ? 'bg-amber/18 border-amber/72 text-amber' : 'bg-obsidian/72 border-silver/20 text-silver/82')}>
+                    {st.flashMode === 'OFF' ? <ZapOff className="w-3 h-3" aria-hidden="true" /> : <Zap className="w-3 h-3" aria-hidden="true" />}
+                    {st.flashMode === 'AUTO' && <span className="absolute right-0.5 bottom-0 font-mono font-black text-[6px] leading-none">A</span>}
+                  </button>
+                  <div className="w-px h-[22px] bg-silver/22 shrink-0" aria-hidden="true" />
+                  {!isFree ? (
+                    <>
+                      {OCULAR_HUD_SPEC.proFunctionButtons.map((btn) => {
+                        const [val, on, fn] = shortcuts[btn.id]
+                        return (
+                          <button key={btn.slot} type="button" onClick={() => !locked && fn()} className={cn(FN_BASE, on ? FN_ON : 'bg-obsidian/74 border-silver/18')}>
+                            <span className="inline-flex items-center gap-0.5 font-mono font-bold text-[6.8px] leading-none text-silver/68 whitespace-nowrap"><span>{btn.slot} {btn.label}</span>{locked && <Lock className="w-1.5 h-1.5" aria-hidden="true" />}</span>
+                            <span className={cn('font-mono font-extrabold text-[8.8px] leading-none whitespace-nowrap', on ? 'text-amber' : 'text-silver')}>{val}</span>
+                          </button>
+                        )
+                      })}
+                      <button type="button" onClick={() => act.toggleMenu('q')} aria-pressed={qOpen} aria-label={t('a11y.openQMenu')} className={cn('q-tile w-[34px] h-[38px] rounded-[10px] flex items-center justify-center font-mono font-extrabold text-[13px] leading-none text-amber shrink-0 p-0 cursor-pointer border active:scale-95', qOpen ? 'bg-amber/24 border-amber' : 'bg-obsidian/74 border-silver/22')}>Q</button>
+                    </>
+                  ) : (
+                    <>
+                      <button type="button" onClick={act.toggleFreeExposure} aria-pressed={st.freeExposureOpen} className={cn(SIMPLE_TILE, st.freeExposureOpen || manualExp ? PILL_ON : PILL_OFF)}>
+                        <span className="text-amber font-bold" aria-hidden="true">±</span><span>{t('phone.exposure')}</span>
+                        {manualExp && <span className="px-1 py-[1px] rounded-[4px] bg-amber/22 text-amber font-mono font-extrabold text-[7px] leading-none">M</span>}
+                      </button>
+                      <button type="button" aria-pressed={qOpen} onClick={() => act.toggleMenu('q')} className={cn(SIMPLE_TILE, qOpen ? PILL_ON : PILL_OFF)}>
+                        <span className="text-amber font-mono font-extrabold text-[10px] leading-none" aria-hidden="true">Q</span><span>{t('phone.film')}</span>
+                      </button>
+                    </>
+                  )}
+                </m.fieldset>
+              </AnimatePresence>
+            </div>
           </>
         )}
-        <AnimatePresence initial={false}>
-          {showExposure && (
-            <m.div key="exposure-capsule" className="exposure-capsule grid grid-cols-4 gap-[3px] p-1 rounded-[14px] bg-obsidian/84 border border-silver/20" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={SPRING_SHEET}>
+        <div
+          className={cn(
+            'grid transition-[grid-template-rows,opacity,margin] duration-200 ease-ocular motion-reduce:transition-none',
+            showExposure ? 'grid-rows-[1fr] opacity-100 mt-0' : 'grid-rows-[0fr] opacity-0 -mt-[5px] pointer-events-none',
+          )}
+          aria-hidden={!showExposure || undefined}
+          inert={!showExposure || undefined}
+        >
+          <div className="overflow-hidden">
+            <div className={cn('exposure-capsule grid grid-cols-4 gap-[3px] p-1 rounded-[14px] bg-obsidian/84 border border-silver/20 transition-transform duration-200 ease-ocular motion-reduce:transition-none', showExposure ? 'translate-y-0' : 'translate-y-1')}>
               {exposureCells.map(([id, key, val, manual]) => (
                 <button key={id} type="button" aria-expanded={activeControl === id} onClick={() => act.toggleExposureControl(id)} className={cn('flex flex-col items-center justify-center gap-0.5 px-0.5 py-1 rounded-[10px] border cursor-pointer transition-colors', activeControl === id ? 'bg-amber/22 border-amber' : manual ? 'bg-amber/14 border-transparent' : 'bg-transparent border-transparent hover:bg-silver/6')}>
                   <span className={cn('font-mono font-bold text-[7px] leading-none tracking-[0.04em] whitespace-nowrap', activeControl === id ? 'text-amber' : 'text-silver/58')}>{key}</span>
                   <span className={cn('font-mono font-extrabold text-[9px] leading-none tabular-nums whitespace-nowrap', activeControl === id || manual ? 'text-amber' : 'text-silver')}>{val}</span>
                 </button>
               ))}
-            </m.div>
-          )}
-        </AnimatePresence>
+            </div>
+          </div>
+        </div>
         <ShutterDeck />
       </m.div>
     </m.div>

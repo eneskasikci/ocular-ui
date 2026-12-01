@@ -52,7 +52,7 @@ export default {
   "scenes.capture": "撮影",
   "scenes.raw": "RAW現像",
   "scenes.tiers": "無料 & Pro",
-  "scenes.privacy": "入手",
+  "scenes.download": "入手",
   "cta.getApp": "iOSで無料体験",
   "cta.downloadAppStore": "App Storeでダウンロード",
   "hero.headline": "iPhone用ライブフィルムレシピ & RAWカメラ。",
