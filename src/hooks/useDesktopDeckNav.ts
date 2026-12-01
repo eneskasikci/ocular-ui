@@ -64,7 +64,6 @@ function createDeckNavStore() {
   }
 
   const stepAndLock = (dir: -1 | 1, now: number, absDelta: number) => {
-    if (document.activeElement instanceof HTMLElement && document.activeElement.classList.contains('feature-tab')) document.activeElement.blur()
     goToStep(step + dir)
     lastStepTime = now
     lastStepDir = dir
@@ -132,10 +131,13 @@ function createDeckNavStore() {
       const risePeak = now < gesture.lockUntil && absDelta > gesture.peakDelta && (gesture.trailingMin === Infinity || gesture.trailingMin >= gesture.peakDelta * 0.5)
       const peakDelta = risePeak ? absDelta : gesture.peakDelta
       const trailingMin = risePeak ? Infinity : now >= lastStepTime + 140 ? Math.min(gesture.trailingMin, absDelta) : gesture.trailingMin
+      // momentum decays monotonically; a held finger keeps producing rising deltas, so only rising frames count toward a hold step
       let { surgeAccum, holdAccum } = gesture
       if (now >= gesture.lockUntil) {
-        holdAccum += absDelta
-        if (holdAccum >= 160) return stepAndLock(dir, now, absDelta)
+        if (absDelta > prevAbsDelta && now >= lastStepTime + 450) {
+          holdAccum += absDelta
+          if (holdAccum >= 120) return stepAndLock(dir, now, absDelta)
+        }
         if (trailingMin < Infinity && absDelta >= trailingMin * 2 + 4) {
           surgeAccum += absDelta
           if (surgeAccum >= 12) return stepAndLock(dir, now, absDelta)

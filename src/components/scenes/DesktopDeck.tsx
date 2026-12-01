@@ -1,10 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { useScroll, useSpring, useTransform, useWillChange } from 'motion/react'
 import * as m from 'motion/react-m'
-import { Tabs } from 'radix-ui'
 import { SCENES } from '../../config'
-import { useI18n } from '../../i18n'
-import { SPRING_DETENT, SPRING_SHEET } from '../../lib/motion'
+import { SPRING_SHEET } from '../../lib/motion'
 import { Footer } from '../Footer'
 import { HeroSlideshow } from '../HeroSlideshow'
 import { CapturePanel } from '../panels/CapturePanel'
@@ -16,10 +14,10 @@ import { HudLayoutSwitch, PhotoStepper } from './SimControls'
 import { TiersStage } from './Tiers'
 
 const MAX_STEP = SCENES.length - 1
-const FEATURE_TABS = [
-  { id: 'recipes', step: 2, num: '01', Panel: RecipesPanel },
-  { id: 'capture', step: 3, num: '02', Panel: CapturePanel },
-  { id: 'raw', step: 4, num: '03', Panel: RawPanel },
+const FEATURE_PANELS = [
+  { id: 'recipes', step: 2, Panel: RecipesPanel },
+  { id: 'capture', step: 3, Panel: CapturePanel },
+  { id: 'raw', step: 4, Panel: RawPanel },
 ] as const
 
 const DEFAULT_VP = { w: 1280, h: 800 }
@@ -39,7 +37,6 @@ const subVp = (cb: () => void) => {
 const stageAttrs = (visible: boolean) => ({ 'aria-hidden': !visible, inert: !visible || undefined })
 
 export function DesktopDeck({ step, goToStep }: { step: number; goToStep: (target: number) => void }) {
-  const { t } = useI18n()
   const stageRef = useRef<HTMLDivElement>(null)
   const vp = useSyncExternalStore(subVp, getVp, () => DEFAULT_VP)
   const k = Math.min(1.16, Math.max(0.92, 0.94 + Math.max(0, Math.min(vp.w / 1440, vp.h / 900) - 1) * 0.28))
@@ -76,8 +73,6 @@ export function DesktopDeck({ step, goToStep }: { step: number; goToStep: (targe
   const isHero = step === 0
   const phoneVis = step >= 1 && step <= 4
   const featVis = step >= 2 && step <= 4
-  const activeFeature = step <= 2 ? 'recipes' : step === 3 ? 'capture' : 'raw'
-  const activeTabIdx = activeFeature === 'recipes' ? 0 : activeFeature === 'capture' ? 1 : 2
   const scaleStyle = k === 1 ? undefined : `scale(${k})`
 
   return (
@@ -95,46 +90,19 @@ export function DesktopDeck({ step, goToStep }: { step: number; goToStep: (targe
           <div style={{ width: innerW, transform: scaleStyle }} className="relative z-22 shrink-0 origin-center px-[var(--gutter)] pt-[calc(var(--header)-10px)] grid grid-cols-[316px_minmax(0,1fr)] gap-x-[clamp(56px,6.5vw,108px)] items-center pointer-events-none">
             <div aria-hidden="true" />
             <m.div className="feature-column" style={{ x: featureX, opacity: featureOpacity, pointerEvents: featVis ? 'auto' : 'none' }} {...stageAttrs(featVis)}>
-              <Tabs.Root value={activeFeature} onValueChange={(v) => { const tab = FEATURE_TABS.find((x) => x.id === v); if (tab) goToStep(tab.step) }} className="flex flex-col gap-3.5 min-w-0">
-                <div className="flex flex-col gap-2 max-w-[520px]">
-                  <Tabs.List aria-label={t('a11y.cameraFeatures')} className="ocular-well relative self-start grid grid-cols-3 p-1 rounded-full">
-                    <m.span
-                      aria-hidden="true"
-                      className="ocular-cap pointer-events-none absolute top-1 bottom-1 left-1 rounded-full flex items-start justify-center"
-                      style={{ width: 'calc((100% - 8px) / 3)' }}
-                      initial={false}
-                      animate={{ x: `${activeTabIdx * 100}%` }}
-                      transition={SPRING_DETENT}
-                    >
-                      <span className="mt-[3px] w-4 h-[2px] rounded-full bg-amber" />
-                    </m.span>
-                    {FEATURE_TABS.map((tab) => (
-                      <Tabs.Trigger
-                        key={tab.id}
-                        value={tab.id}
-                        onClick={(e) => { if (e.detail > 0) e.currentTarget.blur() }}
-                        className="feature-tab group relative z-1 min-h-10 px-4 border-0 rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-amber focus-visible:outline-offset-[-2px] inline-flex items-center justify-center gap-1.5 font-mono font-bold text-[0.74rem] leading-none tracking-[0.08em] uppercase text-ink-subtle cursor-pointer whitespace-nowrap transition-colors duration-180 hover:text-silver data-[state=active]:text-silver"
-                      >
-                        <span className="text-ink-subtle group-data-[state=active]:text-amber transition-colors">{tab.num}</span>
-                        <span>{t(`scenes.${tab.id}`)}</span>
-                      </Tabs.Trigger>
-                    ))}
-                  </Tabs.List>
-                  <div className="flex flex-wrap items-center justify-between gap-x-3.5 gap-y-2.5"><PhotoStepper /><HudLayoutSwitch /></div>
-                </div>
+              <div className="flex flex-col gap-3.5 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-x-3.5 gap-y-2.5 max-w-[520px]"><PhotoStepper /><HudLayoutSwitch /></div>
                 <div className="grid items-start">
-                  {FEATURE_TABS.map(({ id, step: targetStep, Panel }) => {
+                  {FEATURE_PANELS.map(({ id, step: targetStep, Panel }) => {
                     const isActive = step === targetStep || (step > 4 && targetStep === 4)
                     return (
-                      <Tabs.Content key={id} value={id} forceMount asChild>
-                        <m.div className="feature-slot col-start-1 row-start-1 min-w-0" initial={false} animate={isActive ? { opacity: 1, y: 0, visibility: 'visible' } : { opacity: 0, y: step > targetStep ? -18 : 18, transitionEnd: { visibility: 'hidden' } }} transition={SPRING_SHEET} style={{ pointerEvents: isActive ? 'auto' : 'none' }} {...stageAttrs(isActive)}>
-                          <Panel headingId={`h-${id}`} />
-                        </m.div>
-                      </Tabs.Content>
+                      <m.div key={id} className="feature-slot col-start-1 row-start-1 min-w-0" initial={false} animate={isActive ? { opacity: 1, y: 0, visibility: 'visible' } : { opacity: 0, y: step > targetStep ? -18 : 18, transitionEnd: { visibility: 'hidden' } }} transition={SPRING_SHEET} style={{ pointerEvents: isActive ? 'auto' : 'none' }} {...stageAttrs(isActive)}>
+                        <Panel headingId={`h-${id}`} />
+                      </m.div>
                     )
                   })}
                 </div>
-              </Tabs.Root>
+              </div>
             </m.div>
           </div>
           <m.section className="absolute inset-0 z-26 flex items-center justify-center pt-[calc(var(--header)+12px)] pb-5" style={{ opacity: tiersOpacity, y: tiersY, visibility: tiersVis, pointerEvents: step === 5 ? 'auto' : 'none' }} aria-labelledby="h-tiers" {...stageAttrs(step === 5)}>
