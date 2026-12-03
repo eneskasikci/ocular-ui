@@ -1,75 +1,90 @@
-# Ocular site
+# Ocular Camera site
 
-Marketing site for **Ocular**, a film-recipe RAW camera for iPhone and iPad. Features an interactive 7-step camera experience—from a continuous photo gallery hero and full-bleed iPhone 18 Pro Max entrance to a live viewfinder simulator with **Free / Pro HUD layout switching**, 12 film simulations, hardware capture workbench, RAW darkroom comparison wipe, Free & Pro tier breakdown, and on-device privacy—plus dedicated `/privacy` and `/support` pages.
+Marketing site for Ocular Camera, a film-recipe and RAW rangefinder camera app for iPhone and iPad. The production build runs at [ocularcamera.com](https://ocularcamera.com).
+
+The site presents an interactive 7-scene camera simulator. Visitors start at a continuous photo gallery hero, move through an iPhone 18 Pro Max viewfinder with Free and Pro HUD switching, test 12 film looks and hardware capture controls, drag a RAW darkroom comparison wipe, and read Free and Pro tier details. Dedicated `/privacy/` and `/support/` pages ship as static HTML alongside 10 localized landing pages.
 
 ## Stack
 
-- **Framework:** Vite 8, React 19, TypeScript (strict)
-- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) with Ocular `@theme` tokens and self-hosted fonts (Archivo and Space Grotesk, SIL OFL 1.1)
-- **UI Primitives:** [Radix UI](https://www.radix-ui.com) (`radix-ui` — `Tabs`, `ToggleGroup`, `Toggle`, `Slider`, `Dialog`, `Accordion`)
-- **Animation:** [Motion](https://motion.dev) (`motion/react` with `LazyMotion` and `domMax`)
-- **Linting:** Oxlint
-- **Hosting:** Cloudflare Pages
+- Framework. Vite 8, React 19, TypeScript (strict), and Zustand.
+- Styling. Tailwind CSS v4 (`@tailwindcss/vite`) with Ocular `@theme` tokens and self-hosted Archivo and Space Grotesk fonts (SIL OFL 1.1).
+- UI controls. [Radix UI](https://www.radix-ui.com) (`radix-ui`).
+- Motion. [Motion](https://motion.dev) (`motion/react` with `LazyMotion` and `domMax`).
+- Quality. Vitest and Oxlint, enforced on push and pull request in `.github/workflows/ci.yml`.
+- Hosting. Cloudflare Pages with strict CSP, `Permissions-Policy`, and `HSTS`.
 
 ## Develop
+
+Run the commands below from the repository root:
 
 ```sh
 npm install
 npm run dev      # http://localhost:5173
-npm run lint     # oxlint
-npm run build    # type-check + production build into dist/
+npm test         # Vitest unit and i18n parity tests
+npm run lint     # Oxlint
+npm run build    # type-check and production build into dist/
 npm run preview  # serve dist/ locally
 ```
 
-## Deploy (Cloudflare Pages)
+## Static i18n and SEO
 
-Deploy with the local `./deploy.sh` (git-ignored) from a Mac that has the source photos in `photos-src/`. Don't connect Cloudflare Pages to the git repo: `photos-src/` and `public/photos/` are git-ignored, so a build from git ships without photos.
+`scripts/vite-i18n-static.ts` runs during `vite build` to emit static HTML shells for 10 locales (`en`, `tr`, `de`, `fr`, `es`, `it`, `ja`, `ko`, `zh-Hans`, and `pt-BR`), bidirectional `hreflang` links, per-locale JSON-LD, `<noscript>` fallbacks, and `dist/sitemap.xml`. `src/i18n/context.test.ts` checks key parity, placeholder parity, and emitted sitemap output across all 10 locales.
 
-`deploy.sh` builds the AVIF/WebP photo variants (needs `cwebp` and `avifenc`), checks that every photo URL in `src/data/photos.ts` exists, runs lint and `npm run build`, then uploads `dist/` with `wrangler pages deploy`. No environment variables or secrets.
+## Deploy on Cloudflare Pages
 
-`public/` is copied as is (`privacy/`, `support/`, `404.html`, `_headers`, `fonts/`, icons, and metadata files), while `/privacy` and `/support` are also served in-app via the client router.
+Deployment runs locally via `./deploy.sh` (git-ignored) from a Mac that holds the source photography in `photos-src/`. Keep automatic git builds off in Cloudflare Pages because `photos-src/` and `public/photos/` are git-ignored.
+
+`deploy.sh` runs `scripts/build-photos.sh` (requiring `cwebp` and `avifenc`), checks that every photo path in `src/data/photos.ts` exists on disk, runs `npm run lint` and `npm run build`, and uploads `dist/` with `wrangler pages deploy`. The site uses zero environment variables and zero backend functions.
 
 ## App Store link
 
-Single source of truth: `APP_STORE_URL` in `src/config.ts`.
+The single source of truth for the App Store URL is `APP_STORE_URL` in `src/config.ts`.
 
 ## Structure
 
 ```text
+scripts/
+	build-photos.sh           generates responsive AVIF and WebP variants from photos-src/
+	vite-i18n-static.ts       emits 10 localized HTML shells, hreflang tags, JSON-LD, and sitemap.xml
 src/
-  config.ts                 App Store URL, support/legal constants, 7-scene list
-  data/
-    gradients.ts            onboarding backdrop gradients (Silk, Prism, Crescent, Horizon, Meridian)
-    photos.ts               sample photographs and framing metadata
-    recipes.ts              film recipes, optical filters, lenses, DR, ratios, grain
-  hooks/
-    useActiveScene.ts       IntersectionObserver scene tracker for mobile/static flow
-    useCameraState.ts       camera simulator state and actions (CameraController)
-    useDesktopDeckNav.ts    1-step desktop wheel momentum absorber and keyboard navigation
-  context/                  lightweight client router for /, /privacy, and /support
-  components/
-    phone/                  CameraPhone, ViewfinderCanvas, PortraitDeck, ShutterDeck, QuickMenuDialog
-    panels/                 RecipesPanel, CapturePanel, RawPanel, shared Radix RangeSlider & SegmentedControl
-    scenes/                 CameraExperience, DesktopDeck, StaticCameraFlow, SimControls, Tiers, Privacy
-    pages/                  SubpageLayout, PrivacyPage, SupportPage (Radix Accordion FAQs)
-    Backdrop.tsx            crossfading full-bleed onboarding gradient canvas + film grain
-    Header.tsx              brand lockup, top-center Get the app CTA, and scene counter
-    HeroSlideshow.tsx       full-viewport drifting photo gallery hero
-    Footer.tsx              site footer and legal/support navigation
-  styles/
-    fonts.css               @font-face declarations and metric-matched fallbacks
-    app.css                 Tailwind CSS v4 @theme tokens, base layer, keyframes, and grain textures
-public/                     static /privacy and /support HTML, fonts, icons, _headers, robots, sitemap
+	config.ts                 site URL, App Store link, support email, EULA link, and 7-scene list
+	data/
+		photos.ts               sample photographs and responsive srcset metadata
+		recipes.ts              CSS film-look approximations and HUD parameter types
+	generated/
+		ocularSpec.ts           UI knob metadata synced from the iOS app
+	hooks/
+		useActiveScene.ts       IntersectionObserver scene tracker for vertical flow
+		useCameraState.ts       Zustand store for viewfinder simulator state and actions
+		useDesktopDeckNav.ts    1-step desktop wheel momentum absorber and keyboard navigation
+	i18n/
+		I18nProvider.tsx        locale context and message formatting
+		context.test.ts         Vitest suite for locale matching, key parity, and sitemap output
+		locales/                translation bundles for all 10 locales
+	components/
+		phone/                  CameraPhone, ViewfinderCanvas, PortraitDeck, PhoneOverlays, shared
+		panels/                 RecipesPanel, CapturePanel, RawPanel, and Radix slider and segmented controls
+		scenes/                 CameraExperience, DesktopDeck, StaticCameraFlow, SimControls, Tiers, Privacy
+		Backdrop.tsx            crossfading full-bleed backdrop canvas and film grain
+		Header.tsx              brand lockup, Get the app CTA, and scene counter
+		HeroSlideshow.tsx       full-viewport drifting photo gallery hero
+		LanguageBanner.tsx      dismissible locale suggestion banner
+		LanguageSwitcher.tsx    locale selector menu
+		Footer.tsx              footer navigation and legal links
+	styles/
+		fonts.css               @font-face rules and metric-matched fallbacks
+		app.css                 Tailwind CSS v4 @theme tokens, base layer, keyframes, and grain masks
+public/                     static /privacy/ and /support/ HTML, 404.html, _headers, _redirects, robots.txt, llms.txt, llms-full.txt, fonts, and icons
 ```
 
 ## Design notes
 
-1. **Onboarding gradients:** Five full-bleed app backdrops (`Silk`, `Prism`, `Crescent`, `Horizon`, `Meridian`) crossfade across steps beneath a subtle SVG film-grain overlay.
-2. **Typography:** Matches the iOS app—`Archivo Expanded` for the `OCULAR` wordmark, `Archivo SemiExpanded` for display headings, `Space Grotesk` for body copy, and system monospace for camera telemetry.
-3. **One-job color palette:** Obsidian (`#111215`) and Graphite (`#262930`) surfaces, Silver Halide (`#f3f1ec`) ink, Burgundy (`#7a1c2e`) brand accents, Amber (`#e8832a`) for active/touched controls and primary CTAs, and Emerald (`#24a876`) for granted/on-device states.
-4. **Interactive iPhone 18 Pro Max simulator:** Supports toggling between **Pro HUD** (`F1 DR`, `F2 TONE`, `F3 GRN`, `F4 HAL`, `Q`, 4-cell Exposure Capsule, `RAW` darkroom split) and **Free HUD** (`± Exposure`, `Q Film`, `✦ Pro`, collapsible Exposure Capsule, `RANGE` guides), with a rotating knurled film dial and non-modal Radix `Dialog` Q-Menu.
-5. **7-step desktop deck & responsive mobile flow:** Desktop (`>= 900px`) uses a 1-step hard-detent stationary stage so trackpad momentum never skips chapters; mobile, tablet, and `prefers-reduced-motion` fall back to a natural vertical flow with inline viewfinder monitors.
-6. **Accessibility & motion preferences:** Transform and opacity animations only; respects `prefers-reduced-motion` and falls back to opaque Graphite surfaces under `prefers-reduced-transparency`.
+1. Five backdrop gradients (`Silk`, `Prism`, `Crescent`, `Horizon`, and `Meridian`) crossfade across scenes under a film-grain overlay.
+2. Typography matches the iOS app with `Archivo Expanded` for the `OCULAR` wordmark, `Archivo SemiExpanded` for display headings, `Space Grotesk` for body copy, and system monospace for camera telemetry.
+3. The color system assigns one role per color: Obsidian (`#111215`) and Graphite (`#262930`) for surfaces, Silver Halide (`#f3f1ec`) for ink, Burgundy (`#7a1c2e`) for brand accents, Amber (`#e8832a`) for active controls and primary CTAs, and Emerald (`#24a876`) for on-device states.
+4. The iPhone 18 Pro Max simulator switches between Pro HUD (`F1 DR`, `F2 TONE`, `F3 GRN`, `F4 HAL`, `Q`, 4-cell exposure capsule, and `RAW` darkroom split) and Free HUD (exposure control, `Q Film`, `Pro`, collapsible exposure capsule, and `RANGE` guides), with a rotating film dial and Radix `Dialog` Q-Menu.
+5. Desktop viewports at `900px` and wider use a 1-step stationary stage so trackpad momentum does not skip scenes. Smaller viewports and `prefers-reduced-motion` switch to a vertical flow with inline viewfinder monitors.
+6. Animations use `transform` and `opacity` only, respect `prefers-reduced-motion`, and fall back to opaque Graphite surfaces under `prefers-reduced-transparency`.
 
 ## Licence
 
