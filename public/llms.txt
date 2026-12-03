@@ -6,7 +6,7 @@
 - Support & FAQ: https://ocularcamera.com/support
 - Privacy Policy: https://ocularcamera.com/privacy
 - Full LLM specification: https://ocularcamera.com/llms-full.txt
-- Contact: mailto:ocular.camera@icloud.com
+- Contact: mailto:support@ocularcamera.com
 - Platform: iOS and iPadOS (iPhone and iPad)
 - Category: Photography / Camera / Film Recipe & ProRAW Rangefinder
 
