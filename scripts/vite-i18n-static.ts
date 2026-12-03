@@ -13,8 +13,8 @@ import zhHans from '../src/i18n/locales/zh-Hans.ts'
 import { LOCALE_META, localePath, localeUrl, SUPPORTED_LOCALES, type Locale, type Messages } from '../src/i18n/types.ts'
 
 const MESSAGES: Record<Locale, Messages> = { en, tr, de, fr, es, it, ja, ko, 'zh-Hans': zhHans, 'pt-BR': ptBR }
-const STATIC_URLS = [['/support/', '0.8'], ['/privacy/', '0.6'], ['/compare/ocular-vs-mood-camera/', '0.7'], ['/llms.txt', '0.7'], ['/llms-full.txt', '0.7']] as const
-const STATIC_SUBPAGES = 'privacy|support|compare\\/ocular-vs-mood-camera'
+const STATIC_URLS = [['/support/', '0.8'], ['/privacy/', '0.6'], ['/llms.txt', '0.7'], ['/llms-full.txt', '0.7']] as const
+const STATIC_SUBPAGES = 'privacy|support'
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (ch) => ESC[ch])
 

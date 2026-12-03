@@ -45,13 +45,15 @@ describe('renderLocaleHtml & plugin (I22a/I22b)', () => {
   it('does not interpret $& / $$ replacement patterns in translated strings', () => {
     expect(renderLocaleHtml(baseHtml, 'en', { ...en, 'meta.title': 'Ocular $& $$ $1 Camera' })).toContain('<title>Ocular $&amp; $$ $1 Camera</title>')
   })
-  it('emits all 10 locales + sitemap with /compare/ocular-vs-mood-camera/', () => {
+  it('emits all 10 locales + sitemap with static endpoints only', () => {
     const emitted: Record<string, string> = {}
     const bundle = { 'index.html': { type: 'asset' as const, source: baseHtml } }
     const plugin = ocularStaticI18n()
     const hook = typeof plugin.generateBundle === 'function' ? plugin.generateBundle : plugin.generateBundle?.handler
     hook?.call({ emitFile: (f: { fileName: string; source: string }) => { emitted[f.fileName] = f.source }, error: (m: string) => { throw new Error(m) } } as never, {} as never, bundle as never, false)
-    expect(emitted['sitemap.xml']).toContain('/compare/ocular-vs-mood-camera/')
+    expect(emitted['sitemap.xml']).toContain('/support/')
+    expect(emitted['sitemap.xml']).toContain('/privacy/')
+    expect(emitted['sitemap.xml']).not.toContain('/compare/ocular-vs-mood-camera/')
     expect(Object.keys(emitted).filter((k) => k.endsWith('/index.html'))).toHaveLength(9)
     expect(bundle['index.html'].source).toContain('hreflang="x-default"')
   })
