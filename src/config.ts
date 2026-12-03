@@ -1,5 +1,5 @@
 export const SITE_URL = 'https://ocularcamera.com'
-export const APP_STORE_URL = 'https://apps.apple.com/app/film-camera-recipes-ocular/id6838634493'
+export const APP_STORE_URL = 'https://apps.apple.com/app/apple-store/id6838634493?pt=129860012&ct=site-hero&mt=8'
 export const SUPPORT_EMAIL = 'support@ocularcamera.com'
 export const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
 
