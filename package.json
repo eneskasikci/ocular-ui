@@ -15,10 +15,8 @@
   "dependencies": {
     "lucide-react": "^1.84.0",
     "motion": "^14.14.0",
-    "radix-ui": "^1.8.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "zustand": "^5.1.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

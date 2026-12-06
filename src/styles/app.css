@@ -1,6 +1,13 @@
+@font-face{font-family:"Archivo Expanded";font-weight:700;font-style:normal;font-display:swap;src:url(/fonts/ArchivoExpanded-Bold.woff2) format("woff2")}
+@font-face{font-family:"Archivo SemiExpanded";font-weight:600;font-style:normal;font-display:swap;src:url(/fonts/ArchivoSemiExpanded-SemiBold.woff2) format("woff2")}
+@font-face{font-family:"Archivo SemiExpanded";font-weight:700;font-style:normal;font-display:swap;src:url(/fonts/ArchivoSemiExpanded-Bold.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:400 500;font-style:normal;font-display:swap;src:url(/fonts/SpaceGrotesk-Medium.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:600 800;font-style:normal;font-display:swap;src:url(/fonts/SpaceGrotesk-Bold.woff2) format("woff2")}
+@font-face{font-family:"Archivo Expanded Fallback";src:local("Arial Bold"),local("Arial");font-weight:700;size-adjust:134.5%;ascent-override:65.3%;descent-override:15.6%;line-gap-override:0%}
+@font-face{font-family:"Archivo SemiExpanded Fallback";src:local("Arial Bold"),local("Arial");font-weight:600 700;size-adjust:120.6%;ascent-override:72.8%;descent-override:17.4%;line-gap-override:0%}
+@font-face{font-family:"Space Grotesk Fallback";src:local("Arial");font-weight:400 800;size-adjust:102.3%;ascent-override:96.2%;descent-override:28.6%;line-gap-override:0%}
 @import "tailwindcss";
 @custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
-
 @theme {
   --color-obsidian: #08090b; --color-deep: #050608; --color-graphite: #262930; --color-silver: #f3f1ec;
   --color-burgundy: #7a1c2e; --color-amber: #e8832a; --color-emerald: #24a876; --color-emerald-ink: #a6f3d4;
@@ -10,136 +17,32 @@
   --font-display: "Archivo SemiExpanded", "Archivo SemiExpanded Fallback", system-ui, -apple-system, Arial, sans-serif;
   --font-body: "Space Grotesk", "Space Grotesk Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-  --ease-ocular: cubic-bezier(0.2, 0, 0, 1);
-  --breakpoint-xs: 35rem; --breakpoint-tablet: 45rem; --breakpoint-deck: 56.25rem; --breakpoint-rail: 73.75rem;
+  --ease-ocular: cubic-bezier(0.2, 0, 0, 1); --breakpoint-xs: 35rem; --breakpoint-tablet: 45rem;
 }
-
 @layer base {
-  :root { color-scheme: dark; --gutter: 16px; --header: 64px; --display-tracking: -0.032em; --wide-tracking: 0.12em; }
-  :lang(ja), :lang(ko), :lang(zh-Hans) { --display-tracking: -0.004em; --wide-tracking: 0.04em; }
+  :root { color-scheme: dark; --gutter: 16px; --header: 64px; --display-tracking: -0.032em; }
+  :lang(ja), :lang(ko), :lang(zh-Hans) { --display-tracking: -0.004em; }
   @media (min-width: 720px) { :root { --gutter: 32px; --header: 72px; } }
-  html {
-    scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: var(--header);
-    font-synthesis: none; scrollbar-color: rgba(243, 241, 236, 0.24) var(--color-deep); scrollbar-width: thin;
-  }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: var(--header); font-synthesis: none; scrollbar-color: rgba(243, 241, 236, 0.24) var(--color-deep); scrollbar-width: thin; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body {
-    margin: 0; background: var(--color-obsidian); color: var(--color-ink); font: 400 1rem/1.55 var(--font-body);
-    overflow-x: clip; -webkit-font-smoothing: antialiased; caret-color: var(--color-amber);
-  }
+  body { margin: 0; background: var(--color-obsidian); color: var(--color-ink); font: 400 1rem/1.55 var(--font-body); overflow-x: clip; -webkit-font-smoothing: antialiased; caret-color: var(--color-amber); }
   ::selection { background: var(--color-amber); color: var(--color-obsidian); }
-  a { color: var(--color-amber); text-underline-offset: 3px; }
-  p { margin: 0 0 1em; text-wrap: pretty; }
-  h1, h2, h3 { margin: 0; text-wrap: balance; }
-  button { font: inherit; color: inherit; }
+  a { color: var(--color-amber); text-underline-offset: 3px; } p { margin: 0 0 1em; text-wrap: pretty; } h1, h2, h3 { margin: 0; text-wrap: balance; } button { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--color-amber); outline-offset: 3px; border-radius: 3px; }
 }
-
 @keyframes slideshow-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes cue { 0% { transform: scaleY(0); opacity: 0; } 40% { opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
-
-.bg-grain { background-image: url("/grain.webp"); background-size: 128px 128px; }
-
-/* Fractal Haze fluted-glass refraction ribs (pure CSS compositor, 60fps). */
-.fractal-ribs {
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(243, 241, 236, 0.065) 0px,
-    rgba(243, 241, 236, 0.065) 1px,
-    rgba(8, 9, 11, 0.34) 1px,
-    rgba(8, 9, 11, 0.34) 4px,
-    rgba(243, 241, 236, 0.025) 4px,
-    rgba(243, 241, 236, 0.025) 10px,
-    rgba(8, 9, 11, 0.16) 10px,
-    rgba(8, 9, 11, 0.16) 13px
-  );
-}
-
-/* Soft-dissolve photography seam matching Ocular editorial carousels & App Store Header Variant C. */
-.soft-dissolve-left {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 100%);
-}
-
-/* Bespoke Ocular Optical Top-Plate surface: open specular hairline rails, subtle fluted glass depth, zero basic box borders. */
-.ocular-plate {
-  position: relative;
-  isolation: isolate;
-  background: linear-gradient(168deg, rgba(22, 24, 30, 0.74) 0%, rgba(8, 9, 11, 0.88) 100%);
-  border-top: 1px solid rgba(243, 241, 236, 0.24);
-  border-bottom: 1px solid rgba(243, 241, 236, 0.14);
-  backdrop-filter: blur(8px);
-}
-.ocular-plate::before {
-  content: "";
-  position: absolute;
-  inset: -1px 0 auto 0;
-  height: 1px;
-  pointer-events: none;
-  border-radius: inherit;
-  background: linear-gradient(90deg, transparent 0%, rgba(243, 241, 236, 0.42) 22%, rgba(232, 131, 42, 0.72) 50%, rgba(243, 241, 236, 0.42) 78%, transparent 100%);
-}
-.ocular-plate::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.28;
-  border-radius: inherit;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(243, 241, 236, 0.05) 0px,
-    rgba(243, 241, 236, 0.05) 1px,
-    transparent 1px,
-    transparent 14px
-  );
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, transparent 55%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, transparent 55%);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .ocular-plate { background: var(--color-obsidian); backdrop-filter: none; }
-  .ocular-plate::after { display: none; }
-}
-
-/* 35mm film strip: amber-tinted base with backlit sprocket holes drawn via mask. */
+.fractal-ribs { background-image: repeating-linear-gradient(90deg, rgba(243, 241, 236, 0.065) 0 1px, rgba(8, 9, 11, 0.34) 1px 4px, rgba(243, 241, 236, 0.025) 4px 10px, rgba(8, 9, 11, 0.16) 10px 13px); }
+.soft-dissolve-left { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 100%); }
 .film-strip { background: linear-gradient(180deg, #1c1611 0%, #120e0b 100%); border-radius: 6px; }
-.film-sprockets {
-  height: 14px;
-  background: rgba(243, 241, 236, 0.2);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='14'%3E%3Cpath d='M8 3h6a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") 0 0 / 22px 14px repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='14'%3E%3Cpath d='M8 3h6a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") 0 0 / 22px 14px repeat-x;
-}
-
-/* Seamless controls: one quiet track, items sit flush inside it, selection is a soft fill not a raised key. */
-.ocular-well {
-  background: rgba(243, 241, 236, 0.045);
-  border: 1px solid rgba(243, 241, 236, 0.09);
-}
-.ocular-cap { background: rgba(243, 241, 236, 0.11); }
-.ocular-cap-amber { background: rgba(232, 131, 42, 0.16); }
-.ocular-key {
-  background: rgba(243, 241, 236, 0.045);
-  border: 1px solid rgba(243, 241, 236, 0.09);
-  transition: background-color 180ms var(--ease-ocular), border-color 180ms var(--ease-ocular), color 180ms var(--ease-ocular), transform 140ms var(--ease-ocular);
-}
+.film-sprockets { height: 14px; background: rgba(243, 241, 236, 0.2); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='14'%3E%3Cpath d='M8 3h6a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") 0 0 / 22px 14px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='14'%3E%3Cpath d='M8 3h6a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") 0 0 / 22px 14px repeat-x; }
+.ocular-key { background: rgba(243, 241, 236, 0.045); border: 1px solid rgba(243, 241, 236, 0.09); transition: background-color 180ms var(--ease-ocular), border-color 180ms var(--ease-ocular), color 180ms var(--ease-ocular), transform 140ms var(--ease-ocular); }
 .ocular-key:hover { background: rgba(243, 241, 236, 0.09); color: var(--color-silver); }
 .ocular-key:active { transform: scale(0.97); }
 .ocular-key[data-state="on"] { background: rgba(232, 131, 42, 0.14); border-color: rgba(232, 131, 42, 0.38); color: var(--color-amber); }
-.ocular-well .ocular-key { background: transparent; border-color: transparent; }
-.ocular-well .ocular-key:hover { background: rgba(243, 241, 236, 0.08); }
-.ocular-well .ocular-key[data-state="on"] { background: rgba(232, 131, 42, 0.14); }
-@media (prefers-reduced-transparency: reduce) {
-  .ocular-well { background: var(--color-deep); }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .lang-popover {
-    opacity: 0; transform: translateY(-4px) scale(0.98);
-    transition: opacity 0.18s var(--ease-ocular), transform 0.18s var(--ease-ocular), display 0.18s allow-discrete, overlay 0.18s allow-discrete;
-  }
+  .lang-popover { opacity: 0; transform: translateY(-4px) scale(0.98); transition: opacity 0.18s var(--ease-ocular), transform 0.18s var(--ease-ocular), display 0.18s allow-discrete, overlay 0.18s allow-discrete; }
   .lang-popover:popover-open { opacity: 1; transform: none; @starting-style { opacity: 0; transform: translateY(-4px) scale(0.98); } }
   .hero-in { animation: rise 0.45s var(--ease-ocular) both; animation-delay: calc(var(--i, 0) * 50ms + 60ms); }
   .scroll-cue-line { animation: cue 2.4s var(--ease-ocular) 0.9s infinite; }
@@ -147,7 +50,6 @@
   .is-paused .scroll-cue-line, .slideshow-track-drift.is-paused, .slideshow-track-drift:has(:focus-visible) { animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ocular-key { transition: none; }
-  .ocular-key:active { transform: none; }
+  .ocular-key { transition: none; } .ocular-key:active { transform: none; }
   .slideshow-track-drift { animation: none; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
 }
