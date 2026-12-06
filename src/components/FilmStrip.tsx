@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { memo, useCallback, useRef, useState, useSyncExternalStore } from 'react'
 import { LazyMotion, MotionConfig, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import * as m from 'motion/react-m'
-import { CANISTER_SETTLE_AT, cn, FRAME_CENTERS, SCENES, SCENE_INDEX_MAP } from '../config'
+import { CANISTER_SETTLE_AT, cn, FRAME_CENTERS, SCENES } from '../config'
 import { OCULAR_FILM_STOCKS } from '../generated/ocularSpec'
 import { I18nProvider, useI18n, type Locale } from '../i18n'
 import { CornerBrackets, Footer, GetItButton, Header, LanguageBanner, MeniscusMark } from './Chrome'
@@ -19,7 +19,13 @@ const STOCK_BY_ID = Object.fromEntries(OCULAR_FILM_STOCKS.map((s) => [s.id, s]))
 const PROOF_STOCKS = (Object.keys(PROOF_ACCENT) as ProofStockId[]).map((id) => ({ ...STOCK_BY_ID[id], id, accent: PROOF_ACCENT[id], src: `/photos/stock-proof-${id}.webp` }))
 const CANISTER_STAGE_VARS = { '--canister-w': 'min(92vw, 900px, 92svh)', '--strip-w': 'calc(var(--canister-w) * 0.68)' } as CSSProperties
 const PHONE_FRAME = 'mx-auto w-full max-w-[126px] aspect-[1320/2868] rounded-[16px] border bg-obsidian'
-const SECTION_CLS = 'min-h-[100svh] max-w-[1100px] mx-auto px-[var(--gutter)] py-20 flex flex-col items-center justify-center border-t border-hair/40'
+const SECTION_CLS = 'min-h-[100svh] max-w-[1100px] mx-auto px-[var(--gutter)] py-20 flex flex-col items-center justify-center border-t border-hair/40 snap-start snap-always'
+const PAGE_IDS = [...SCENES.map((s) => s.id), 'tiers', 'download'] as const
+const PAGE_INDEX = new Map<string, number>(PAGE_IDS.map((id, i) => [id, i]))
+const syncHash = (idx: number) => {
+  const hash = idx === 0 ? '' : `#${PAGE_IDS[idx]}`
+  if (window.location.hash !== hash) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`)
+}
 const TIER_LIST_CLS = 'list-none m-0 p-0 [&_li]:flex [&_li]:items-baseline [&_li]:justify-between [&_li]:gap-4 [&_li]:py-2.5 [&_li]:border-t [&_li]:border-hair [&_li]:text-[0.92rem] [&_span]:text-ink-muted [&_b]:font-mono [&_b]:font-bold [&_b]:text-[0.78rem] [&_b]:leading-[1.2] [&_b]:tracking-[0.04em] [&_b]:text-right'
 const SPROCKET_TILE_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect x='7' y='9' width='14' height='10' rx='2' fill='%23050608' stroke='rgba(243,241,236,0.22)' stroke-width='1'/%3E%3Cline x1='8' y1='20' x2='20' y2='20' stroke='rgba(243,241,236,0.14)' stroke-width='1'/%3E%3C/svg%3E")`
 
@@ -180,21 +186,27 @@ function HomePage() {
   const canisterOpacity = useTransform(smoothProgress, [0.02, 0.08], [0, 1]), canisterScale = useTransform(smoothProgress, [0.02, CANISTER_SETTLE_AT], [1.5, 1.0]), canisterY = useTransform(smoothProgress, [0.02, CANISTER_SETTLE_AT], ['22vh', '0vh'])
   const stripY = useTransform(smoothProgress, [CANISTER_SETTLE_AT, ...FRAME_CENTERS.slice(1)], ['-100%', '-80%', '-60%', '-40%', '-20%', '0%'])
 
-  useMotionValueEvent(smoothProgress, 'change', (v) => {
-    progress.set(v)
-    if (!interactive3d) return
-    let best = 0
-    for (let i = 1; i < FRAME_CENTERS.length; i += 1) if (Math.abs(v - FRAME_CENTERS[i]) < Math.abs(v - FRAME_CENTERS[best])) best = i
-    if (best !== activeFrame) setActiveFrame(best)
-  })
+  useMotionValueEvent(smoothProgress, 'change', (v) => progress.set(v))
 
-  const bindMobileObserver = useCallback((el: HTMLElement | null) => {
-    stageRef.current = el
-    if (!el || interactive3d) return
+  const bindPageObserver = useCallback((mainEl: HTMLElement | null) => {
+    if (!mainEl) return
+    if (interactive3d && stageRef.current) {
+      const initIdx = PAGE_INDEX.get(window.location.hash.slice(1))
+      if (initIdx !== undefined && initIdx > 0 && initIdx < FRAME_CENTERS.length) {
+        const s = stageRef.current
+        window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY + Math.max(1, s.offsetHeight - window.innerHeight) * FRAME_CENTERS[initIdx], behavior: 'instant' })
+      }
+    }
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { const idx = SCENE_INDEX_MAP.get(e.target.id); if (idx !== undefined) setActiveFrame(idx) }
-    }, { rootMargin: '-40% 0px -45% 0px' })
-    for (const s of SCENES) { const node = document.getElementById(s.id); if (node) io.observe(node) }
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        const el = e.target as HTMLElement
+        const idx = PAGE_INDEX.get(el.dataset.page ?? el.id)
+        if (idx !== undefined) { setActiveFrame(idx); syncHash(idx) }
+      }
+    }, { rootMargin: '-45% 0px -45% 0px' })
+    const sel = interactive3d ? '[data-page], #tiers, #download' : PAGE_IDS.map((id) => `#${id}`).join(', ')
+    mainEl.querySelectorAll<HTMLElement>(sel).forEach((node) => io.observe(node))
     return () => io.disconnect()
   }, [interactive3d])
 
@@ -205,6 +217,7 @@ function HomePage() {
       window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY + Math.max(1, s.offsetHeight - window.innerHeight) * FRAME_CENTERS[idx], behavior: 'instant' })
     } else document.getElementById(SCENES[idx].id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
     setActiveFrame(idx)
+    syncHash(idx)
   }, [interactive3d, reduce])
   const onExplore = useCallback(() => onJumpFrame(1), [onJumpFrame])
 
@@ -254,9 +267,12 @@ function HomePage() {
       <div className="fixed inset-0 -z-2 pointer-events-none bg-[radial-gradient(80%_60%_at_50%_15%,rgba(122,28,46,0.16),rgba(8,9,11,0)_68%)] reduced-transparency:hidden" aria-hidden="true" />
       <a className="fixed left-(--gutter) -top-[100px] focus:top-2 z-100 px-4 py-3 bg-silver text-obsidian rounded-lg font-bold" href="#main">{t('a11y.skipToContent')}</a>
       <Header active={activeFrame} progress={progress} onJumpFrame={onJumpFrame} />
-      <main id="main">
+      <main id="main" ref={bindPageObserver}>
         {interactive3d ? (
-          <section ref={stageRef} className="relative h-[700vh]" aria-label={t('a11y.cameraFeatures')}>
+          <section ref={stageRef} className="relative h-[700svh]" aria-label={t('a11y.cameraFeatures')}>
+            {FRAME_CENTERS.map((c, i) => (
+              <div key={SCENES[i].id} data-page={SCENES[i].id} aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-[100svh] snap-start snap-always" style={{ top: `calc((100% - 100svh) * ${c})` }} />
+            ))}
             <div className="sticky top-0 h-[100svh] overflow-hidden">
               <m.div style={{ y: heroY, opacity: heroOpacity, pointerEvents: activeFrame === 0 ? 'auto' : 'none' }} className={activeFrame >= 2 ? 'absolute inset-0 z-40 invisible pointer-events-none' : 'absolute inset-0 z-40 will-change-transform'}><HeroSlideshow paused={activeFrame > 0} onExplore={onExplore} /></m.div>
               <div style={CANISTER_STAGE_VARS} className="relative z-20 h-full pt-[calc(var(--header)+4px)] px-[var(--gutter)] flex flex-col items-center justify-start">
@@ -271,7 +287,7 @@ function HomePage() {
         ) : (
           <>
             <HeroSlideshow id="start" onExplore={onExplore} />
-            <section ref={bindMobileObserver} className="relative w-full max-w-[960px] mx-auto px-[var(--gutter)] pt-8 pb-12 flex flex-col items-center overflow-x-clip" aria-label={t('a11y.cameraFeatures')}>
+            <section className="relative w-full max-w-[960px] mx-auto px-[var(--gutter)] pt-8 pb-12 flex flex-col items-center overflow-x-clip" aria-label={t('a11y.cameraFeatures')}>
               <div className="relative z-30 flex flex-col items-center w-full pointer-events-none select-none" aria-hidden="true">{canisterVisual}</div>
               <div className="relative z-20 -mt-1.5 w-full flex flex-col gap-0"><div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-5 z-30 bg-gradient-to-b from-black/90 via-black/45 to-transparent" />{cards}</div>
             </section>

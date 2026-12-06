@@ -25,6 +25,7 @@
   @media (min-width: 720px) { :root { --gutter: 32px; --header: 72px; } }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: var(--header); font-synthesis: none; scrollbar-color: rgba(243, 241, 236, 0.24) var(--color-deep); scrollbar-width: thin; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) { html { scroll-snap-type: y mandatory; scroll-padding-top: 0; } }
   body { margin: 0; background: var(--color-obsidian); color: var(--color-ink); font: 400 1rem/1.55 var(--font-body); overflow-x: clip; -webkit-font-smoothing: antialiased; caret-color: var(--color-amber); }
   ::selection { background: var(--color-amber); color: var(--color-obsidian); }
   a { color: var(--color-amber); text-underline-offset: 3px; } p { margin: 0 0 1em; text-wrap: pretty; } h1, h2, h3 { margin: 0; text-wrap: balance; } button { font: inherit; color: inherit; }
