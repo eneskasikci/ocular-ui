@@ -1,27 +1,10 @@
 import { memo, useCallback, useState, type CSSProperties } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
-import { cn } from '../config'
+import { cn, HERO_SIZES, PHOTOS } from '../config'
 import { useI18n } from '../i18n'
 import { CornerBrackets, GetItButton, MeniscusMark } from './Chrome'
 
-const HERO_SIZES = '(min-width: 1445px) 520px, (min-width: 889px) 36vw, (min-width: 560px) 320px, 86vw'
-const srcSet = (slug: string, width: number, ext: 'avif' | 'webp') =>
-  [640, 960, 1280].filter((w) => w < width).concat(width).map((w) => `/photos/${slug}-${w}.${ext} ${w}w`).join(', ')
-const PHOTOS = ([
-  ['boulevard', 'golden-clouds-boulevard', 768, 'Golden Boulevard', 'CC · 50mm · Golden Skin', '50% 56%', 'Glowing warm dusk clouds over autumn trees lining a quiet boulevard, shot on iPhone with Ocular Calm Chrome at 50mm.'],
-  ['canal', 'autumn-canal-reflection', 1148, 'Autumn Canal', 'CN · 24mm · DR400', '50% 54%', 'Calm tree-lined canal reflecting autumn foliage and sunlit clouds, shot on iPhone with Ocular Color Negative at 24mm.'],
-  ['neon', 'rainy-night-neon-street', 1280, 'Rainy Neon', 'CN · 35mm · DR400', '50% 55%', 'Rain-slicked city street at night reflecting crimson signage and streetlamps, shot on iPhone with Ocular Amber Street at 35mm.'],
-  ['brick', 'waterfront-sunset-brick', 1280, 'Brick Sunset', 'CC · 24mm · Halation', '50% 48%', 'Red-brick Nordic waterfront buildings silhouetted beneath glowing sunset clouds, shot on iPhone with Ocular Calm Chrome and halation at 24mm.'],
-  ['warship', 'historic-timber-warship', 768, 'Timber Hull', 'CC · 24mm · −0.5 EV', '50% 52%', 'Carved oak hull and rigging of a historic wooden warship in dramatic low light, shot on iPhone with Ocular Calm Chrome at 24mm.'],
-  ['corner', 'blue-hour-street-corner', 665, 'Blue Hour Corner', 'CC · 24mm · DR400', '50% 54%', 'Quiet European stone street corner and wet crosswalk at blue hour, shot on iPhone with Ocular Calm Chrome at 24mm.'],
-  ['alley', 'rainy-alley-string-lights', 724, 'Lantern Alley', 'CN · 35mm · Amber Street', '50% 52%', 'Rainy cobblestone alley illuminated by warm overhead string lights at night, shot on iPhone with Ocular Amber Street at 35mm.'],
-  ['ferry', 'ferry-window-skyline', 768, 'Ferry Window', 'CC · 77mm · −1.9 EV', '46% 52%', 'City skyline and spire framed through a dark commuter ferry window at dusk, shot on iPhone with Ocular Calm Chrome at 77mm.'],
-  ['twilight', 'twilight-promenade-halation', 768, 'Frosty Twilight', 'CC · 24mm · Halation', '50% 50%', 'Snow-dusted waterfront promenade under glowing streetlamp halation at blue hour, shot on iPhone with Ocular Calm Chrome at 24mm.'],
-] as const).map(([id, slug, width, name, exif, objectPosition, alt]) => ({
-  id, name, exif, src: `/photos/${slug}-${Math.min(960, width)}.webp`,
-  avifSrcSet: srcSet(slug, width, 'avif'), webpSrcSet: srcSet(slug, width, 'webp'), objectPosition, alt,
-}))
 const stepDelay = (i: number) => ({ '--i': i } as CSSProperties)
 
 export const HeroSlideshow = memo(function HeroSlideshow({ id, onExplore, paused }: { id?: string; onExplore?: () => void; paused?: boolean }) {
