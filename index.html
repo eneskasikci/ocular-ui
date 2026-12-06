@@ -25,14 +25,13 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/ArchivoSemiExpanded-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/SpaceGrotesk-Medium.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- LCP: first hero card (PHOTOS[0]). Keep srcset/sizes in sync with src/data/photos.ts and HERO_SIZES. -->
+    <!-- LCP: initial Metal stock proof (Frame 01A). -->
     <link
       rel="preload"
       as="image"
-      type="image/avif"
+      type="image/webp"
       fetchpriority="high"
-      imagesrcset="/photos/golden-clouds-boulevard-640.avif 640w, /photos/golden-clouds-boulevard-768.avif 768w"
-      imagesizes="(min-width: 1445px) 520px, (min-width: 889px) 36vw, (min-width: 560px) 320px, 86vw"
+      href="/photos/stock-proof-std.webp"
     />
     <meta property="og:url" content="https://ocularcamera.com/" />
     <meta property="og:image" content="https://ocularcamera.com/og-image.jpg" />
@@ -80,7 +79,7 @@
             "description": "Ocular Camera is a film-recipe and RAW rangefinder camera app for iPhone and iPad. Preview 12 analog film looks live in the viewfinder before capture, customize film recipes (white balance Kelvin & Red/Blue shift, highlight/shadow tone curves, dynamic range DR100/DR200/DR400, 35mm film grain, and optical halation), shoot Bayer RAW (DNG) or Apple ProRAW, and non-destructively re-develop RAW photos in the built-in darkroom. Zero tracking and no account required.",
             "featureList": [
               "12 live viewfinder analog film looks (STD, CC, AC, CN, NN, RA, ET, VV, AS, PNH, PNS, SEP)",
-              "Custom film recipe builder with C1-C7 memory slots, Kelvin white balance, Red/Blue matrix shift, highlight/shadow tone curve, and DR100/DR200/DR400 dynamic range",
+              "Custom film recipe builder with C1-C7 memory slots inside the 35mm Film Roll, 14-parameter grouped Q-Menu (Kelvin WB, Red/Blue matrix shift, highlight/shadow tone curve, DR100/DR200/DR400), and Default pinning",
               "Organic 35mm film grain and optical red-orange highlight halation",
               "Bayer RAW (DNG) and Apple ProRAW capture with EXIF recipe metadata",
               "Non-destructive in-app RAW Darkroom to re-develop any RAW photo with a different film recipe after capture",

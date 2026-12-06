@@ -46,7 +46,7 @@ export const TiersStage = memo(function TiersStage({ headingId }: { headingId: s
 
       {/* 35mm film strip: two frames (Free, Pro) between sprocket rows, edge-print frame numbers. */}
       <div className="film-strip px-2.5 xs:px-3 py-1.5 flex flex-col gap-1.5">
-        <div className="grid grid-cols-2 px-1 font-mono font-bold text-[0.58rem] leading-none tracking-[0.18em] text-amber/70" aria-hidden="true">
+        <div className="grid grid-cols-2 px-1 font-mono font-bold text-[11px] leading-none tracking-[0.16em] text-amber" aria-hidden="true">
           <span>OCULAR 400</span>
           <span className="text-right">135 · 36</span>
         </div>
@@ -56,12 +56,12 @@ export const TiersStage = memo(function TiersStage({ headingId }: { headingId: s
             <article key={tier.name} className={cn('relative rounded-[10px] px-5 py-6 xs:px-7 xs:py-7', tier.colCls)}>
               <header className="flex items-center justify-between gap-3 mb-4">
                 <div className="flex items-baseline gap-2.5">
-                  <span className={cn('font-mono font-bold text-[0.72rem] tracking-[0.14em]', tier.isPro ? 'text-amber' : 'text-ink-subtle')}>
+                  <span className={cn('font-mono font-bold text-[11px] tracking-[0.14em]', tier.isPro ? 'text-amber' : 'text-ink-subtle')}>
                     {tier.index}
                   </span>
                   <h3 className="font-display font-bold text-[1.35rem] leading-[1.05] tracking-(--display-tracking) text-silver">{tier.name}</h3>
                 </div>
-                <span className={cn('inline-flex items-center min-h-[24px] px-2 rounded-full border font-mono font-bold text-[0.68rem] leading-none tracking-[0.12em] uppercase', tier.badgeCls)}>
+                <span className={cn('inline-flex items-center min-h-[24px] px-2 rounded-full border font-mono font-bold text-[11px] leading-none tracking-[0.12em] uppercase', tier.badgeCls)}>
                   {tier.badge}
                 </span>
               </header>
@@ -72,15 +72,15 @@ export const TiersStage = memo(function TiersStage({ headingId }: { headingId: s
           ))}
         </div>
         <div className="film-sprockets" aria-hidden="true" />
-        <div className="grid grid-cols-2 px-1 font-mono font-bold text-[0.58rem] leading-none tracking-[0.18em] text-amber/70" aria-hidden="true">
+        <div className="grid grid-cols-2 px-1 font-mono font-bold text-[11px] leading-none tracking-[0.16em] text-amber" aria-hidden="true">
           <span>▸ 01</span>
           <span>▸ 02</span>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
-        <div className="relative flex-1 basis-[320px] flex flex-wrap items-center gap-x-3.5 gap-y-2 px-4 py-3 border-l-2 border-emerald bg-obsidian/72 backdrop-blur-sm text-ink text-[0.92rem] reduced-transparency:bg-obsidian reduced-transparency:backdrop-blur-none">
-          <span className="inline-flex items-center gap-2 font-mono font-bold text-[0.72rem] leading-none tracking-[0.12em] uppercase text-emerald-ink whitespace-nowrap">
+        <div className="relative flex-1 basis-[240px] flex flex-wrap items-center gap-x-3.5 gap-y-2 px-4 py-3 border-l-2 border-emerald bg-obsidian/72 backdrop-blur-sm text-ink text-[0.92rem] reduced-transparency:bg-obsidian reduced-transparency:backdrop-blur-none">
+          <span className="inline-flex items-center gap-2 font-mono font-bold text-[11px] leading-none tracking-[0.12em] uppercase text-emerald-ink whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald shrink-0" aria-hidden="true" />
             <b>{t('tiers.trialBadge')}</b>
           </span>
@@ -88,7 +88,7 @@ export const TiersStage = memo(function TiersStage({ headingId }: { headingId: s
         </div>
         <GetItButton className="shrink-0 w-full xs:w-auto" />
       </div>
-      <a className="self-start inline-flex items-center gap-1.5 min-h-[36px] font-mono text-[0.78rem] font-bold tracking-[0.08em] uppercase text-silver/85 no-underline hover:text-amber" href="/support/#faq-heading">
+      <a className="self-start inline-flex items-center gap-1.5 min-h-[44px] font-mono text-[0.78rem] font-bold tracking-[0.08em] uppercase text-silver/85 no-underline hover:text-amber" href="/support/#faq-heading">
         <span>{t('tiers.readFaq')}</span>
         <span aria-hidden="true">→</span>
       </a>

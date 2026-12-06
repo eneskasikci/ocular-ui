@@ -56,11 +56,6 @@ export const PrivacyStage = memo(function PrivacyStage({ headingId }: { headingI
       <span className={`${BRACKET} bottom-0 left-0 border-b border-l`} aria-hidden="true" />
       <span className={`${BRACKET} bottom-0 right-0 border-b border-r`} aria-hidden="true" />
 
-      <div className="inline-flex items-center gap-2.5">
-        <MeniscusMark className="w-9 h-9" />
-        <span className="font-wordmark font-bold text-[0.9rem] leading-none tracking-(--wide-tracking) text-silver/90">OCULAR</span>
-      </div>
-
       <h2
         id={headingId}
         className="font-display font-bold text-[clamp(2rem,5.4vw,3.3rem)] leading-[0.96] tracking-(--display-tracking) text-silver max-w-[16ch] [overflow-wrap:break-word] [text-shadow:0_4px_28px_rgba(0,0,0,0.5)]"
@@ -69,9 +64,8 @@ export const PrivacyStage = memo(function PrivacyStage({ headingId }: { headingI
       </h2>
       <p className="text-[clamp(1rem,2.1vw,1.1rem)] leading-[1.5] text-ink-muted max-w-[38ch] m-0 tracking-[-0.01em]">{t('privacy.lede')}</p>
 
-      {/* Recessed fluted-glass telemetry ribbon */}
+      {/* Recessed telemetry ribbon */}
       <div className="relative w-full border-y border-silver/18 bg-obsidian/48 backdrop-blur-sm reduced-transparency:bg-obsidian reduced-transparency:backdrop-blur-none">
-        <span className="pointer-events-none absolute inset-0 fractal-ribs opacity-45 reduced-transparency:hidden" aria-hidden="true" />
         <ul
           className="relative z-1 py-3 px-4 flex flex-wrap justify-center gap-x-5 gap-y-2 list-none m-0 font-mono font-bold text-[0.72rem] leading-none tracking-[0.12em] uppercase text-silver/92"
           aria-label={t('a11y.privacyGuarantees')}
@@ -85,10 +79,13 @@ export const PrivacyStage = memo(function PrivacyStage({ headingId }: { headingI
         </ul>
       </div>
 
-      <GetItButton className="mt-1.5" />
+      <div className="mt-1.5 flex flex-col items-center gap-3">
+        <GetItButton />
+        <MeniscusMark className="w-6 h-6 opacity-80" />
+      </div>
       <p className="m-0 font-mono font-medium text-[0.74rem] leading-[1.5] tracking-[0.08em] uppercase text-ink-subtle">{t('privacy.subline')}</p>
       <a
-        className="inline-flex items-center gap-1.5 min-h-[40px] font-mono text-[0.76rem] font-bold tracking-[0.08em] uppercase text-silver/85 no-underline hover:text-amber"
+        className="inline-flex items-center gap-1.5 min-h-[44px] font-mono text-[0.76rem] font-bold tracking-[0.08em] uppercase text-silver/85 no-underline hover:text-amber"
         href="/privacy/"
       >
         <span>{t('privacy.readPolicy')}</span>

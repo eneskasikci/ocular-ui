@@ -14,7 +14,7 @@ export function LanguageSwitcher() {
     <>
       <button
         type="button" popoverTarget={id} aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={t('a11y.selectLanguage')}
-        className="ocular-key inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-full text-silver font-mono font-bold text-[0.72rem] leading-none tracking-[0.08em] cursor-pointer hover:text-amber"
+        className="ocular-key inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-full text-silver font-mono font-bold text-[0.72rem] leading-none tracking-[0.08em] cursor-pointer hover:text-amber"
       >
         <Globe size={14} strokeWidth={1.9} aria-hidden="true" />
         <span>{LOCALE_META[locale].short}</span>

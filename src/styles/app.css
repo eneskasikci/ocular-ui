@@ -151,11 +151,3 @@
   .ocular-key:active { transform: none; }
   .slideshow-track-drift { animation: none; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
 }
-@media (max-height: 760px) and (min-width: 900px) {
-  .phone-static-compact .phone-shell { height: min(640px, calc(100svh - var(--header) - 96px)); width: auto; }
-  .phone-static-compact .portrait-deck { gap: 4px; bottom: 11px; }
-  .phone-static-compact .fn-tile, .phone-static-compact .q-tile { height: 34px; }
-  .phone-static-compact .shutter-outer { width: 46px; height: 46px; }
-  .phone-static-compact .shutter-inner { width: 34px; height: 34px; }
-  .phone-static-compact .film-dial-btn { width: 56px; height: 56px; }
-}

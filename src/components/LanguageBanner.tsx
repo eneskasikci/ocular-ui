@@ -35,7 +35,7 @@ export function LanguageBanner() {
           <button
             type="button" aria-label="Dismiss language suggestion"
             onClick={() => { try { window.localStorage.setItem(BANNER_DISMISSED_KEY, '1') } catch { /* ignore */ } setSuggested(null) }}
-            className="inline-flex items-center justify-center w-7 h-7 rounded-[2px] text-ink-subtle hover:text-silver hover:bg-silver/10 cursor-pointer transition-colors duration-150"
+            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[2px] text-ink-subtle hover:text-silver hover:bg-silver/10 cursor-pointer transition-colors duration-150"
           >
             <X size={13} strokeWidth={2} aria-hidden="true" />
           </button>

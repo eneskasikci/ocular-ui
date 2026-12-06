@@ -54,13 +54,13 @@ Every custom slot (`C1` on Free; `C1–C7` on Ocular Pro) saves a complete analo
 - **Focus & Exposure Lock**: Tap-to-focus with instant `AF/AE LOCK` indicator.
 - **Framing Aspect Ratios**: `4:3`, `3:2`, `1:1`, `16:9`, plus **`65:24` wide panoramic rangefinder framing** (Pro).
 - **Adaptive HUD Layouts**:
-  - **Simple / Free HUD**: Clean viewfinder with `± Exposure`, `Q Film` quick menu, and framing guides.
-  - **Pro Rangefinder HUD**: Customizable `F1–F4` hardware function buttons, 4-cell live Exposure Telemetry Capsule, Q-Menu workbench, and knurled thumb Film Dial.
+  - **Clean / Free HUD**: Uncluttered viewfinder with `.5 / 1x / 2 / 3` focal controls, `± Exposure`, and quick film canister access.
+  - **Pro Rangefinder HUD**: Customizable `F1–F4` function buttons, 4-cell live Exposure Telemetry (`SS`, `ISO`, `EV`, `WB`), 14-parameter grouped Q-Menu, interactive 35mm Film Roll (`Custom C1–C7`, `Curated R1–R3`, `12 Film Stocks`), and adaptive iPad trailing thumb rail.
 
 ### D. RAW Capture & Non-Destructive RAW Darkroom
 - **Capture Formats**: HEIF, JPEG, **Bayer RAW (DNG)**, **Apple ProRAW**, or **RAW + Developed Pair**.
 - **EXIF Recipe Preservation**: Ocular writes the active `Film Look` and recipe telemetry into photo EXIF metadata.
-- **In-App RAW Darkroom**: Open any captured RAW photo inside Ocular Camera, scrub a live split-screen wipe between flat sensor RAW and any film recipe, swap film looks or tweak exposure/white balance/grain/halation after the fact, and export a newly developed full-resolution photo to Apple Photos.
+- **In-App RAW Darkroom**: Open any captured RAW photo inside Ocular Camera, compare against the original via `ORIG` press-and-hold, swap film looks on the 35mm Darkroom strip or tune all 14 parameters after the fact, and export a full-resolution photo or Recipe Frame card to Apple Photos.
 
 ---
 
@@ -76,7 +76,7 @@ Every custom slot (`C1` on Free; `C1–C7` on Ocular Pro) saves a complete analo
 | **Bayer RAW (DNG) & Apple ProRAW** | — | Included |
 | **Non-Destructive RAW Darkroom Re-Develop** | — | Included |
 | **Optical Halation & 65:24 Panoramic Ratio** | — | Included |
-| **Customizable `F1–F4` Pro HUD & Film Dial Pinning** | — | Included |
+| **Customizable `F1–F4` Pro HUD & `★ Default` Pinning** | — | Included |
 | **Pricing Options** | Free forever | Monthly, Annual (7-day free trial), or one-time Lifetime unlock |
 
 *(Note: If an Ocular Pro trial or subscription ends, custom recipes in slots `C2–C7` are never deleted; they stay safely stored on the device while `C1` remains active.)*

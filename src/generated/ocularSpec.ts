@@ -12,202 +12,6 @@ export const OCULAR_COLORS = {
   "scrimInk": "#0b0c0e"
 } as const
 
-export const OCULAR_GRADIENT_BASE = {
-  "silk": "linear-gradient(135deg,#111215 0%,#262930 35%,#4f121f 68%,#111215 100%)",
-  "prism": "linear-gradient(180deg,#111215 0%,#262930 38%,#4a101d 75%,#111215 100%)",
-  "crescent": "linear-gradient(135deg,#111215 0%,#262930 28%,#7a1c2e 62%,#3b1019 88%,#111215 100%)",
-  "horizon": "linear-gradient(180deg,#0b0c0e 0%,#262930 28%,#581423 56%,#2c1820 80%,#111215 100%)",
-  "meridian": "linear-gradient(180deg,#0b0c0e 0%,#262930 26%,#0f3a2e 58%,#2a1a22 84%,#111215 100%)",
-  "reel": "linear-gradient(180deg,#111215 0%,#262930 30%,#3a1420 68%,#111215 100%)",
-  "aperture": "linear-gradient(135deg,#0b0c0e 0%,#262930 30%,#4f121f 62%,#111215 100%)"
-} as const
-
-export const OCULAR_GRADIENT_BLOBS = {
-  "silk": [
-    {
-      "x": "56%",
-      "y": "28%",
-      "w": "100vmax",
-      "fill": "radial-gradient(closest-side,#b52a44,#7a1c2e 42%,rgba(38,41,48,0))"
-    },
-    {
-      "x": "56%",
-      "y": "50%",
-      "w": "80vmax",
-      "fill": "radial-gradient(closest-side,rgba(243,241,236,.44),rgba(168,40,66,.82) 35%,rgba(38,41,48,.55) 75%,rgba(17,18,21,0))"
-    },
-    {
-      "x": "47%",
-      "y": "56%",
-      "w": "76vmax",
-      "fill": "radial-gradient(closest-side,rgba(36,168,118,.24),rgba(243,241,236,.12) 50%,rgba(36,168,118,0))"
-    },
-    {
-      "x": "43.5%",
-      "y": "81%",
-      "w": "105vmax",
-      "fill": "radial-gradient(closest-side,#99223a,#591322 55%,rgba(17,18,21,0))"
-    }
-  ],
-  "prism": [
-    {
-      "x": "50%",
-      "y": "26%",
-      "w": "71vmax",
-      "fill": "radial-gradient(closest-side,rgba(243,241,236,.44),rgba(36,168,118,.68) 42%,rgba(38,41,48,0))"
-    },
-    {
-      "x": "50%",
-      "y": "49%",
-      "w": "61vmax",
-      "fill": "radial-gradient(closest-side,#e8832a,rgba(243,241,236,.36) 45%,rgba(122,28,46,.55) 75%,rgba(17,18,21,0))"
-    },
-    {
-      "x": "50%",
-      "y": "79%",
-      "w": "102vmax",
-      "fill": "radial-gradient(closest-side,#a82640,#7a1c2e 55%,rgba(17,18,21,0))"
-    }
-  ],
-  "crescent": [
-    {
-      "x": "66%",
-      "y": "71%",
-      "w": "98vmax",
-      "fill": "radial-gradient(closest-side,rgba(36,168,118,.28),rgba(243,241,236,.16) 45%,rgba(17,18,21,0))"
-    },
-    {
-      "x": "48%",
-      "y": "49%",
-      "w": "80vmax",
-      "sx": 1.35,
-      "sy": 0.48,
-      "fill": "radial-gradient(closest-side,rgba(232,131,42,.92),rgba(232,131,42,.48) 48%,rgba(168,38,64,.18) 82%,rgba(232,131,42,0))"
-    },
-    {
-      "x": "48%",
-      "y": "44.8%",
-      "w": "76vmax",
-      "sx": 1.32,
-      "sy": 0.42,
-      "fill": "radial-gradient(closest-side,rgba(78,17,30,.96),rgba(122,28,46,.78) 45%,rgba(46,50,59,.34) 78%,rgba(38,41,48,0))"
-    }
-  ],
-  "horizon": [
-    {
-      "x": "48%",
-      "y": "54.3%",
-      "w": "83vmax",
-      "r": "-19deg",
-      "sx": 1.85,
-      "sy": 0.38,
-      "fill": "radial-gradient(closest-side,rgba(232,131,42,.9),rgba(243,241,236,.36) 38%,rgba(181,42,68,.22) 75%,rgba(232,131,42,0))"
-    },
-    {
-      "x": "52%",
-      "y": "58.2%",
-      "w": "80vmax",
-      "r": "-18deg",
-      "sx": 1.9,
-      "sy": 0.34,
-      "fill": "radial-gradient(closest-side,rgba(181,42,68,.92),rgba(122,28,46,.55) 45%,rgba(36,168,118,.14) 82%,rgba(122,28,46,0))"
-    },
-    {
-      "x": "61%",
-      "y": "79%",
-      "w": "91vmax",
-      "fill": "radial-gradient(closest-side,rgba(36,168,118,.42),rgba(122,28,46,.25) 55%,rgba(17,18,21,0))"
-    }
-  ],
-  "meridian": [
-    {
-      "x": "50%",
-      "y": "50.8%",
-      "w": "83vmax",
-      "r": "17deg",
-      "sx": 1.9,
-      "sy": 0.3,
-      "fill": "radial-gradient(closest-side,rgba(243,241,236,.55),rgba(36,168,118,.7) 30%,rgba(15,58,46,.25) 72%,rgba(36,168,118,0))"
-    },
-    {
-      "x": "54%",
-      "y": "54.9%",
-      "w": "80vmax",
-      "r": "15deg",
-      "sx": 1.95,
-      "sy": 0.34,
-      "fill": "radial-gradient(closest-side,rgba(28,127,91,.8),rgba(15,58,46,.55) 45%,rgba(232,131,42,.12) 82%,rgba(15,58,46,0))"
-    },
-    {
-      "x": "62%",
-      "y": "52.7%",
-      "w": "25vmax",
-      "fill": "radial-gradient(closest-side,rgba(232,131,42,.78),rgba(232,131,42,.22) 50%,rgba(232,131,42,0))",
-      "ember": true
-    },
-    {
-      "x": "40%",
-      "y": "84%",
-      "w": "95vmax",
-      "fill": "radial-gradient(closest-side,rgba(122,28,46,.45),rgba(17,18,21,0))"
-    }
-  ],
-  "reel": [
-    {
-      "x": "84%",
-      "y": "72%",
-      "w": "80vmax",
-      "fill": "radial-gradient(closest-side,rgba(36,168,118,.38),rgba(243,241,236,.1) 50%,rgba(243,241,236,0))"
-    },
-    {
-      "x": "18%",
-      "y": "86%",
-      "w": "87vmax",
-      "fill": "radial-gradient(closest-side,rgba(168,38,64,.85),rgba(122,28,46,.5) 54%,rgba(122,28,46,0))"
-    },
-    {
-      "x": "54%",
-      "y": "34%",
-      "w": "73vmax",
-      "sy": 0.16,
-      "fill": "radial-gradient(closest-side,rgba(122,28,46,.7),rgba(46,50,59,.3) 60%,rgba(46,50,59,0))"
-    },
-    {
-      "x": "50%",
-      "y": "30%",
-      "w": "80vmax",
-      "sy": 0.18,
-      "fill": "radial-gradient(closest-side,rgba(232,131,42,.85),rgba(243,241,236,.3) 36%,rgba(168,38,64,.22) 72%,rgba(168,38,64,0))"
-    }
-  ],
-  "aperture": [
-    {
-      "x": "28%",
-      "y": "92%",
-      "w": "102vmax",
-      "fill": "radial-gradient(closest-side,rgba(181,42,68,.8),rgba(89,19,34,.6) 54%,rgba(89,19,34,0))"
-    },
-    {
-      "x": "86%",
-      "y": "64%",
-      "w": "84vmax",
-      "fill": "radial-gradient(closest-side,rgba(36,168,118,.3),rgba(15,58,46,.25) 52%,rgba(15,58,46,0))"
-    },
-    {
-      "x": "80%",
-      "y": "9%",
-      "w": "44vmax",
-      "fill": "radial-gradient(closest-side,rgba(243,241,236,.5),rgba(232,131,42,.75) 33%,rgba(168,38,64,.35) 71%,rgba(168,38,64,0))"
-    },
-    {
-      "x": "70%",
-      "y": "14%",
-      "w": "109vmax",
-      "fill": "radial-gradient(closest-side,rgba(122,28,46,.95),rgba(78,17,30,.6) 57%,rgba(78,17,30,0))"
-    }
-  ]
-} as const
-
 export const OCULAR_FILM_STOCKS = [
   {
     "id": "std",
@@ -354,14 +158,14 @@ export const OCULAR_CURATED_RECIPES = {
       "colorChrome": "STRG",
       "wbMode": "auto",
       "wbKelvin": 5600,
-      "wbRed": 3,
-      "wbBlue": -4,
+      "wbRed": 6,
+      "wbBlue": -8,
       "highlightTone": -1.5,
-      "shadowTone": 1.0,
-      "color": 3,
+      "shadowTone": 2.0,
+      "color": 4,
       "sharpness": 0,
       "noiseReduction": -4,
-      "clarity": -3,
+      "clarity": -2,
       "halation": "weak",
       "monoFilter": "STD",
       "isBuiltInPreset": true,
@@ -538,17 +342,17 @@ export const OCULAR_HUD_SPEC = {
     {
       "id": "fluorescent1",
       "label": "Fluorescent 1",
-      "baseKelvin": 4200
+      "baseKelvin": 6500
     },
     {
       "id": "fluorescent2",
       "label": "Fluorescent 2",
-      "baseKelvin": 3600
+      "baseKelvin": 3200
     },
     {
       "id": "fluorescent3",
       "label": "Fluorescent 3",
-      "baseKelvin": 6500
+      "baseKelvin": 4200
     },
     {
       "id": "incandescent",
@@ -716,6 +520,5 @@ export const OCULAR_HUD_SPEC = {
 } as const
 
 export const OCULAR_SYNC_MANIFEST = {
-  "stockCount": 12,
-  "gradientCount": 7
+  "stockCount": 12
 } as const
