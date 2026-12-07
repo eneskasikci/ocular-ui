@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy Policy — Ocular Camera for iPhone &amp; iPad</title>
-  <meta name="description" content="Ocular Camera collects no personal data, requires no account, uses no third-party tracking, and keeps all photos, RAW files, and film recipes on your device.">
+  <meta name="description" content="Ocular Camera collects no personal data, requires no account, uses no third-party tracking, and keeps all photos and RAW files on your device (with optional iCloud sync for custom recipes).">
   <link rel="canonical" href="https://ocularcamera.com/privacy/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
@@ -31,25 +31,25 @@
   <main>
     <div class="container">
       <h1>Privacy Policy for Ocular</h1>
-      <p class="meta-line">Effective date: November 19, 2026</p>
+      <p class="meta-line">Effective date: December 7, 2026</p>
 
       <div class="callout" role="note" aria-label="Privacy summary">
         <p class="callout-title">Summary · Zero Data Collected</p>
-        <p><strong>No personal data collected. No accounts. No tracking.</strong> Your photos, RAW captures, EXIF notes, and custom film recipes stay strictly on your device.</p>
+        <p><strong>No account, no Ocular server; optional iCloud sync uses your own iCloud.</strong> Your photos, RAW captures, and EXIF notes stay on your device, and Ocular collects no personal data or tracking.</p>
       </div>
 
       <section class="prose-section" aria-labelledby="s1">
         <h2 id="s1">1. Data Collection</h2>
         <p>Ocular does not collect, transmit, store on external servers, sell, or share any personal information, usage analytics, crash telemetry, or advertising identifiers.</p>
-        <p>Ocular v1 has no user accounts, no login system, and no backend servers operated by the developer.</p>
+        <p>Ocular has no user accounts, no login system, and no backend servers operated by the developer.</p>
       </section>
 
       <section class="prose-section" aria-labelledby="s2">
-        <h2 id="s2">2. Camera, Photos &amp; Local Storage</h2>
+        <h2 id="s2">2. Camera, Photos &amp; iCloud Sync</h2>
         <p>All image processing happens locally on your iPhone or iPad:</p>
         <ul>
           <li><strong>Camera &amp; Captures:</strong> Live viewfinder frames and captured JPEG, HEIF, or RAW/DNG photos are processed entirely on your device and saved to your Apple Photos library. Ocular never uploads or accesses your photos off-device.</li>
-          <li><strong>Recipes &amp; Preferences:</strong> Your custom film recipes and camera preferences are stored locally in app storage (<code>UserDefaults</code>) on your device.</li>
+          <li><strong>Recipes &amp; Optional iCloud Sync:</strong> Your custom film recipes and camera preferences are stored locally on your device (<code>UserDefaults</code>). When you are signed in to iCloud and iCloud Sync is enabled in Ocular Settings, custom recipes (slots C1–C7) sync between your Apple devices through Apple's iCloud key-value storage (<code>NSUbiquitousKeyValueStore</code>) in your own iCloud account. The developer cannot access or read your iCloud data. Turning off iCloud Sync stops sync reads and writes immediately.</li>
           <li><strong>Location &amp; EXIF Metadata:</strong> Ocular records optical camera settings and optional film-look notes locally inside photo metadata. GPS location metadata is never written to photos unless you explicitly enable location tagging.</li>
         </ul>
       </section>
@@ -83,7 +83,7 @@
         <ul>
           <li>Delete individual photos anytime in the Apple Photos app.</li>
           <li>Reset camera preferences inside Ocular's Settings screen.</li>
-          <li>Uninstall Ocular from your device to permanently delete all locally stored custom recipes and app preferences.</li>
+          <li>Uninstall Ocular from your device to permanently delete all locally stored custom recipes and app preferences (if you use iCloud Sync, you can disable it in Ocular Settings beforehand).</li>
         </ul>
       </section>
 
@@ -94,7 +94,7 @@
 
       <section class="prose-section" aria-labelledby="s8">
         <h2 id="s8">8. Changes to This Policy</h2>
-        <p>If Ocular's functionality changes in a future update (for example, if optional cloud sync is ever introduced), this Privacy Policy will be updated at <code>https://ocularcamera.com/privacy/</code> with a new effective date before those changes take effect.</p>
+        <p>If Ocular's functionality or privacy practices change in a future update, this Privacy Policy will be updated at <code>https://ocularcamera.com/privacy/</code> with a new effective date before those changes take effect.</p>
       </section>
 
       <section class="prose-section" aria-labelledby="s9">
