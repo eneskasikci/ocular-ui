@@ -1,8 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
-  "meta.title": "Ocular Camera für iPhone & iPad — 35-mm-Filmrolle & RAW-Kamera",
-  "meta.description": "Ocular Camera ist eine taktile Filmrezept- und RAW-Messsucherkamera-App für iPhone und iPad. 12 analoge Film-Looks live vor dem Auslösen ansehen, C1–C7-Rezepte im 14-Parameter-Q-Menü abstimmen, Bayer RAW oder Apple ProRAW aufnehmen und in der Dunkelkammer neu entwickeln.",
+  "meta.title": "Ocular Camera: Filmrezept & RAW-Kamera für iPhone",
+  "meta.description": "Filmrezept und RAW-Kamera für iPhone und iPad. 12 Looks live, speichern, RAW/ProRAW schießen, kein Konto nötig.",
   "a11y.skipToContent": "Zum Inhalt springen",
   "a11y.backToTop": "Ocular, nach oben",
   "a11y.language": "Sprache",

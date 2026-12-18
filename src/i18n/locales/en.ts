@@ -1,6 +1,6 @@
 export default {
-  "meta.title": "Ocular Camera for iPhone & iPad — 35mm Film Roll & RAW Camera",
-  "meta.description": "Ocular Camera is a tactile 35mm film-recipe and RAW rangefinder camera for iPhone and iPad. Unroll 12 live analog film stocks, customize C1–C7 recipes in the 14-parameter Q-Menu, shoot Bayer RAW or Apple ProRAW, and re-develop non-destructively in the Darkroom. No account required.",
+  "meta.title": "Ocular Camera: Film Recipe & RAW Camera for iPhone",
+  "meta.description": "Film recipe and RAW camera for iPhone and iPad. Preview 12 film looks live, save custom recipes, shoot RAW and ProRAW, no account needed.",
   "a11y.skipToContent": "Skip to content",
   "a11y.backToTop": "Ocular, back to top",
   "a11y.language": "Language",

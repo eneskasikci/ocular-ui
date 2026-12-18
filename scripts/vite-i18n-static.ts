@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import type { Connect, Plugin } from 'vite'
 import { SITE_URL } from '../src/config.ts'
 import de from '../src/i18n/locales/de.ts'
@@ -13,7 +14,7 @@ import zhHans from '../src/i18n/locales/zh-Hans.ts'
 import { LOCALE_META, localePath, localeUrl, SUPPORTED_LOCALES, type Locale, type Messages } from '../src/i18n/types.ts'
 
 const MESSAGES: Record<Locale, Messages> = { en, tr, de, fr, es, it, ja, ko, 'zh-Hans': zhHans, 'pt-BR': ptBR }
-const STATIC_URLS = [['/support/', '0.8'], ['/privacy/', '0.6'], ['/llms.txt', '0.7'], ['/llms-full.txt', '0.7']] as const
+const STATIC_URLS: ReadonlyArray<readonly [string, string]> = [['/support/', '0.8'], ['/privacy/', '0.6'], ...(JSON.parse(readFileSync(new URL('./seo-urls.json', import.meta.url), 'utf8')) as Array<[string, string]>), ['/llms.txt', '0.7'], ['/llms-full.txt', '0.7']]
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const esc = (v: string) => v.replace(/[&<>"']/g, (ch) => ESC[ch])
 const hreflangTags = (tag: 'link' | 'xhtml:link') => [
@@ -83,6 +84,7 @@ export function renderLocaleHtml(baseHtml: string, locale: Locale, m: Messages, 
 /** Generates localized static HTML shells, bidirectional hreflang, JSON-LD, and sitemap.xml. */
 export function ocularStaticI18n(): Plugin {
   const slugs = SUPPORTED_LOCALES.map((c) => LOCALE_META[c].slug).filter(Boolean).join('|')
+  const pages = 'privacy|support|faq|(?:film|alternatives)(?:\\/[\\w-]+)?'
   const makeMw = (re: RegExp, isDev: boolean): Connect.NextHandleFunction => (req, res, next) => {
     if (isDev && req.url === '/sitemap.xml') { res.statusCode = 200; res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.end(renderSitemapXml()); return }
     const m = req.url?.match(re)
@@ -91,8 +93,8 @@ export function ocularStaticI18n(): Plugin {
   }
   return {
     name: 'ocular-static-i18n', enforce: 'post',
-    configureServer: (s) => { s.middlewares.use(makeMw(new RegExp(`^\\/(?:(privacy|support)|(?:${slugs}))\\/?(\\?.*)?$`, 'i'), true)) },
-    configurePreviewServer: (s) => { s.middlewares.use(makeMw(new RegExp(`^\\/(privacy|support|${slugs})\\/?(\\?.*)?$`, 'i'), false)) },
+    configureServer: (s) => { s.middlewares.use(makeMw(new RegExp(`^\\/(?:(${pages})|(?:${slugs}))\\/?(\\?.*)?$`, 'i'), true)) },
+    configurePreviewServer: (s) => { s.middlewares.use(makeMw(new RegExp(`^\\/(${pages}|${slugs})\\/?(\\?.*)?$`, 'i'), false)) },
     generateBundle(_options, bundle) {
       const indexAsset = bundle['index.html']
       if (!indexAsset || indexAsset.type !== 'asset') this.error('[ocular-static-i18n] Missing built index.html asset')

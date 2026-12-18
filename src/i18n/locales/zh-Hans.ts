@@ -1,8 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
-  "meta.title": "Ocular Camera（iPhone & iPad 版）— 35mm 胶卷与 RAW 相机",
-  "meta.description": "Ocular Camera 是专为 iPhone 和 iPad 打造的触感 35mm 胶片配方与 RAW 旁轴相机。实时拉出 12 款模拟胶片，在 14 项参数 Q 菜单中微调 C1–C7，拍摄 Bayer RAW 或 ProRAW 并在暗房无损重现。",
+  "meta.title": "Ocular Camera: 胶片预设与RAW相机 适用于iPhone",
+  "meta.description": "Ocular Camera提供iPhone和iPad的胶片预设与RAW相机。实时预览12种胶片外观，保存自定义预设，拍摄RAW和ProRAW，无需注册。",
   "a11y.skipToContent": "跳至正文",
   "a11y.backToTop": "Ocular，返回顶部",
   "a11y.language": "语言",

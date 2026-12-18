@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "seo": "node scripts/build-seo-pages.mjs",
+    "build": "node scripts/build-seo-pages.mjs && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "sync:ios": "python3 ../Ocular/scripts/sync-ocular-site.py --site-dir .",

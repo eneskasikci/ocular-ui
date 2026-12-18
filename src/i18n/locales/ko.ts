@@ -1,8 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
-  "meta.title": "iPhone 및 iPad용 Ocular Camera — 35mm 필름 롤 & RAW 카메라",
-  "meta.description": "Ocular Camera는 iPhone과 iPad를 위한 촉각적 35mm 필름 레시피 및 RAW 레인지파인더 카메라입니다. 12가지 아날로그 필름을 실시간으로 펼쳐 보고 14개 항목 Q 메뉴에서 C1–C7을 조율하며 Bayer RAW 또는 ProRAW로 촬영해 다크룸에서 다시 현상하세요.",
+  "meta.title": "Ocular Camera: 필름 레시피 & RAW 카메라 iPhone용",
+  "meta.description": "iPhone 및 iPad용 필름 레시피와 RAW 카메라. 12가지 필름 룩 미리보기, 맞춤 레시피 저장, RAW 및 ProRAW 촬영, 계정 불필요.",
   "a11y.skipToContent": "본문으로 건너뛰기",
   "a11y.backToTop": "Ocular, 맨 위로",
   "a11y.language": "언어",

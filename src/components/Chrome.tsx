@@ -99,7 +99,7 @@ export const Footer = memo(function Footer({ className }: { className?: string }
       <div className="max-w-[1180px] mx-auto px-(--gutter) pt-5 pb-4 flex flex-col gap-3.5 tablet:flex-row tablet:items-center tablet:justify-between">
         <div className="flex flex-col gap-1"><span className="font-mono text-[0.74rem] tracking-[0.1em] uppercase text-silver/80">{t('footer.tagline')}</span><small className="text-[0.76rem] leading-[1.45] text-ink-subtle">{t('footer.trademark')}</small></div>
         <nav aria-label={t('a11y.footerNav')} className="flex flex-wrap gap-x-5 gap-y-0 font-mono text-[0.74rem] tracking-[0.08em] uppercase [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-[40px] [&_a]:text-ink-muted [&_a]:no-underline [&_a]:[overflow-wrap:anywhere] [&_a:hover]:text-silver">
-          <a href="/privacy/">{t('footer.privacyPolicy')}</a><a href="/support/">{t('footer.support')}</a>
+          <a href="/privacy/">{t('footer.privacyPolicy')}</a><a href="/support/">{t('footer.support')}</a><a href="/film/" lang="en">Film looks</a><a href="/alternatives/" lang="en">Compare</a><a href="/faq/" lang="en">FAQ</a>
           <a href={EULA_URL} rel="noopener noreferrer">{t('footer.terms')}</a><a href={`mailto:${SUPPORT_EMAIL}`} className="normal-case tracking-[0.02em]">{SUPPORT_EMAIL}</a>
         </nav>
       </div>

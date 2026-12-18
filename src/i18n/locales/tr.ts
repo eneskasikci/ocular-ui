@@ -1,8 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
-  "meta.title": "iPhone ve iPad için Ocular Camera — 35 mm Film Rulosu ve RAW Kamera",
-  "meta.description": "Ocular Camera, iPhone ve iPad için dokunsal bir 35 mm film tarifi ve RAW telemetre kamerasıdır. 12 analog film stokunu canlı açın, 14 parametreli Q Menü ile C1–C7 tariflerini ayarlayın, Bayer RAW veya ProRAW çekin ve Karanlık Oda’da tahribatsız işleyin.",
+  "meta.title": "Ocular Camera: Film Tarifi & RAW Kamera iPhone için",
+  "meta.description": "iPhone ve iPad için film tarifleri ve RAW kamera. 12 film görünümü, özel tarifler, RAW ve ProRAW çekimi, hesap gerekmez.",
   "a11y.skipToContent": "İçeriğe geç",
   "a11y.backToTop": "Ocular, başa dön",
   "a11y.language": "Dil",

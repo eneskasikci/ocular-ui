@@ -1,8 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
-  "meta.title": "Ocular Camera para iPhone e iPad — Rolo 35mm e Câmera RAW",
-  "meta.description": "Ocular Camera é uma câmera telêmetro tátil de receitas de filme e RAW para iPhone e iPad. Desenrole 12 filmes analógicos ao vivo, ajuste C1–C7 no Q-Menu de 14 parâmetros, fotografe em Bayer RAW ou ProRAW e reprocesse no Laboratório.",
+  "meta.title": "Ocular Camera: Receita de Filme & Câmera RAW para iPhone",
+  "meta.description": "Receita de filme e câmera RAW para iPhone e iPad. Pré-visualize 12 looks, salve receitas, fotografe RAW e ProRAW. Sem conta.",
   "a11y.skipToContent": "Ir para o conteúdo",
   "a11y.backToTop": "Ocular, voltar ao topo",
   "a11y.language": "Idioma",
