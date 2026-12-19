@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/app.css'
-import { App } from './components/FilmStrip'
+import { App } from './components/App'
 import { applyDocumentMeta, getCachedMessages, loadMessages, redirectLegacyLangParam, resolveInitialLocale, type Locale, type Messages } from './i18n'
 
 const mount = (locale: Locale, messages: Messages) => {

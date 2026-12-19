@@ -58,12 +58,7 @@ export function Capture({
         className="w-full h-full object-contain block"
       />
       <Zoom label={alt}>
-        <img
-          src={src}
-          loading="lazy"
-          alt={alt}
-          className="max-w-[92vw] max-h-[88dvh] object-contain"
-        />
+        <img src={src} loading="lazy" alt={alt} className="max-w-[92vw] max-h-[88dvh] object-contain" />
       </Zoom>
     </div>
   )
@@ -85,19 +80,13 @@ export function Comparison({ raw = false }: { raw?: boolean }) {
       <img
         className="absolute inset-0 w-full h-full"
         loading="lazy"
-        src={
-          raw ? '/captures/ceiling-ocular.webp' : '/captures/01-viewfinder.webp'
-        }
+        src={raw ? '/captures/ceiling-ocular.webp' : '/captures/01-viewfinder.webp'}
         alt={raw ? t('film.ceiling') + ' · Ocular' : t('film.altHudPro')}
       />
       <img
         className="absolute inset-0 w-full h-full"
         loading="lazy"
-        src={
-          raw
-            ? '/captures/ceiling-dng.webp'
-            : '/captures/01-viewfinder-free.webp'
-        }
+        src={raw ? '/captures/ceiling-dng.webp' : '/captures/01-viewfinder-free.webp'}
         alt={raw ? t('film.ceiling') + ' · DNG' : t('film.altHudFree')}
         style={{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }}
       />
@@ -115,9 +104,7 @@ export function Comparison({ raw = false }: { raw?: boolean }) {
         value={split}
         onChange={(e) => setSplit(e.currentTarget.valueAsNumber)}
         aria-label={left + ' / ' + right}
-        aria-valuetext={
-          left + ' ' + split + '%, ' + right + ' ' + (100 - split) + '%'
-        }
+        aria-valuetext={left + ' ' + split + '%, ' + right + ' ' + (100 - split) + '%'}
         className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize touch-pan-y"
       />
     </div>

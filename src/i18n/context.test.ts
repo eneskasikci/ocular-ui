@@ -34,7 +34,7 @@ describe('locale parity & metadata (I20)', () => {
           : Array.isArray(val) && val.length === ref.length
         expect(ok, `${code}.${k}`).toBe(true)
       }
-      expect(msg['tiers.proRows'].map(([label]) => label), code).toEqual(msg['tiers.freeRows'].map(([label]) => label))
+      expect(msg['tiers.proRows'].map(([label]) => label)).toEqual(msg['tiers.freeRows'].map(([label]) => label))
       const { slug } = LOCALE_META[code]
       expect(slug ? localeFromPathname(`/${slug}/`) : code).toBe(code)
     }
