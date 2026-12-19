@@ -1,6 +1,19 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "photo.twilight": "Poste iluminando a orla coberta de neve",
+  "photo.ferry": "Silhueta da cidade ao anoitecer pela janela da balsa",
+  "photo.alley": "Cordões de luzes sobre uma viela de pedras na chuva",
+  "photo.corner": "Esquina e faixa de pedestres molhada ao anoitecer",
+  "photo.warship": "Casco de carvalho entalhado e cordame na penumbra",
+  "photo.brick": "Edifícios de tijolos à beira-mar ao pôr do sol",
+  "photo.neon": "Neon vermelho refletido em uma rua chuvosa à noite",
+  "photo.canal": "Folhas de outono e nuvens refletidas em um canal",
+  "photo.boulevard": "Nuvens douradas sobre uma avenida arborizada no outono",
+  "footer.compare": "Comparar",
+  "footer.looks": "Estilos de filme",
+  "a11y.dismiss": "Fechar sugestão de idioma",
+  "film.active": "Quadro ativo",
   "film.ceiling": "Teto pintado com molduras douradas e esculturas",
   "film.dngPreview": "Prévia DNG",
   "a11y.close": "Fechar",

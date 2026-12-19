@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { memo, type ReactNode } from 'react'
 import { CornerBrackets } from './Chrome'
 import { cn } from '../config'
@@ -48,6 +49,7 @@ export const FilmFrame = memo(function FilmFrame({
   isDesktop: boolean
   children: ReactNode
 }) {
+  const { t } = useI18n()
   return (
     <article
       inert={isDesktop && !active}
@@ -77,7 +79,7 @@ export const FilmFrame = memo(function FilmFrame({
           </div>
           <div className="relative min-w-0 overflow-visible">{children}</div>
         </div>
-        <EdgeBar code={code} brand={active ? 'ACTIVE FRAME' : 'OCULAR 135'} active={active} />
+        <EdgeBar code={code} brand={active ? t('film.active') : 'OCULAR 135'} active={active} />
       </div>
       <SprocketRail />
     </article>

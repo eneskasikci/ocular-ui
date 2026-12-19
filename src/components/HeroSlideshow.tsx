@@ -86,7 +86,7 @@ export const HeroSlideshow = memo(function HeroSlideshow({
                     src={photo.src}
                     srcSet={photo.webpSrcSet}
                     sizes={HERO_SIZES}
-                    alt={dup ? '' : photo.alt}
+                    alt={dup ? '' : t(`photo.${photo.id}`) + ' · ' + photo.exif}
                     className="absolute inset-0 w-full h-full object-cover block select-none [-webkit-user-drag:none]"
                     style={{ objectPosition: photo.objectPosition }}
                     fetchPriority={!dup && index === 0 ? 'high' : undefined}

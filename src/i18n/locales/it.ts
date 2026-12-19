@@ -1,6 +1,19 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "photo.twilight": "Lampione acceso sul lungomare innevato",
+  "photo.ferry": "Profilo della città al crepuscolo dal finestrino del traghetto",
+  "photo.alley": "Fili di luci sopra un vicolo lastricato sotto la pioggia",
+  "photo.corner": "Angolo di strada e strisce pedonali bagnate al crepuscolo",
+  "photo.warship": "Scafo in rovere intagliato e sartiame nella penombra",
+  "photo.brick": "Edifici in mattoni sul lungomare al tramonto",
+  "photo.neon": "Neon rosso riflesso su una strada di notte sotto la pioggia",
+  "photo.canal": "Foglie autunnali e nuvole riflesse in un canale",
+  "photo.boulevard": "Nuvole dorate su un viale alberato in autunno",
+  "footer.compare": "Confronta",
+  "footer.looks": "Stili pellicola",
+  "a11y.dismiss": "Chiudi il suggerimento della lingua",
+  "film.active": "Fotogramma attivo",
   "film.ceiling": "Soffitto dipinto con cornici dorate e sculture",
   "film.dngPreview": "Anteprima DNG",
   "a11y.close": "Chiudi",

@@ -23,11 +23,11 @@ export const Footer = memo(function Footer({ className }: { className?: string }
         >
           <a href="/privacy/">{t('footer.privacyPolicy')}</a>
           <a href="/support/">{t('footer.support')}</a>
-          <a href="/film/" lang="en">
-            Film looks
+          <a href="/film/" hrefLang="en">
+            {t('footer.looks')}
           </a>
-          <a href="/alternatives/" lang="en">
-            Compare
+          <a href="/alternatives/" hrefLang="en">
+            {t('footer.compare')}
           </a>
           <a href="/faq/" lang="en">
             FAQ

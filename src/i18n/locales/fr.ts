@@ -1,6 +1,19 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "photo.twilight": "Réverbère sur une promenade enneigée au bord de l’eau",
+  "photo.ferry": "Ville vue à travers un hublot du ferry au crépuscule",
+  "photo.alley": "Guirlandes lumineuses au-dessus d’une ruelle pavée sous la pluie",
+  "photo.corner": "Coin de rue et passage piéton mouillé au crépuscule",
+  "photo.warship": "Coque en chêne sculpté et gréement dans la pénombre",
+  "photo.brick": "Immeubles de briques au bord de l’eau au couchant",
+  "photo.neon": "Reflet de néons rouges sur une rue pluvieuse de nuit",
+  "photo.canal": "Feuillages d’automne et nuages reflétés dans un canal",
+  "photo.boulevard": "Nuages dorés au-dessus d’une avenue bordée d’arbres en automne",
+  "footer.compare": "Comparer",
+  "footer.looks": "Rendus argentiques",
+  "a11y.dismiss": "Fermer la suggestion de langue",
+  "film.active": "Vue active",
   "film.ceiling": "Plafond peint avec moulures dorées et sculptures",
   "film.dngPreview": "Aperçu DNG",
   "a11y.close": "Fermer",

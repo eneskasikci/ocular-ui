@@ -85,7 +85,7 @@ export function LanguageSwitcher() {
 }
 
 export function LanguageBanner() {
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const [suggested, setSuggested] = useState<Locale | null>(() => {
     if (locale !== 'en' || typeof window === 'undefined' || window.location.pathname !== '/') return null
     try {
@@ -127,7 +127,7 @@ export function LanguageBanner() {
           </a>
           <button
             type="button"
-            aria-label="Dismiss language suggestion"
+            aria-label={t('a11y.dismiss')}
             onClick={() => {
               try {
                 window.localStorage.setItem(BANNER_DISMISSED_KEY, '1')

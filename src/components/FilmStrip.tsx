@@ -63,8 +63,8 @@ export function HomePage() {
     <>
       <FilmFrame
         id="stocks"
-        code="01A · STOCKS"
-        brand="ON-DEVICE METAL"
+        code={`01A · ${t('scenes.stocks')}`}
+        brand="METAL"
         heading={t('film.stocksHeading')}
         lede={t('film.stocksLede')}
         active={activeFrame === 1}
@@ -75,8 +75,8 @@ export function HomePage() {
       </FilmFrame>
       <FilmFrame
         id="filmroll"
-        code="02A · FILM ROLL"
-        brand="C1–C7 · R1–R3 · 12 STOCKS"
+        code={`02A · ${t('scenes.filmroll')}`}
+        brand="C1–C7 · R1–R3"
         heading={t('film.rollHeading')}
         lede={t('film.rollLede')}
         active={activeFrame === 2}
@@ -90,8 +90,8 @@ export function HomePage() {
       </FilmFrame>
       <FilmFrame
         id="prohud"
-        code="03A · PRO HUD"
-        brand="FREE CALM · PRO RANGEFINDER"
+        code={`03A · ${t('scenes.prohud')}`}
+        brand="SS · ISO · EV · WB"
         heading={t('film.hudHeading')}
         lede={t('film.hudLede')}
         active={activeFrame === 3}
@@ -101,8 +101,8 @@ export function HomePage() {
       </FilmFrame>
       <FilmFrame
         id="darkroom"
-        code="04A · DARKROOM"
-        brand="BAYER RAW · PRORAW · RECIPE FRAME"
+        code={`04A · ${t('scenes.darkroom')}`}
+        brand="Bayer RAW · ProRAW"
         heading={t('film.darkroomHeading')}
         lede={t('film.darkroomLede')}
         active={activeFrame === 4}
@@ -124,8 +124,8 @@ export function HomePage() {
       </FilmFrame>
       <FilmFrame
         id="privacy"
-        code="05A · PRIVACY & PRO"
-        brand="IPAD RAIL · ZERO ACCOUNTS"
+        code={`05A · ${t('scenes.privacy')}`}
+        brand="iPhone · iPad"
         heading={t('film.privacyHeading')}
         lede={t('film.privacyLede')}
         active={activeFrame === 5}
