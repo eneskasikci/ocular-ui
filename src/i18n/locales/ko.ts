@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "film.ceiling": "금색 장식과 조각상이 있는 천장화",
+  "film.dngPreview": "DNG 미리보기",
   "a11y.close": "닫기",
   "a11y.enlarge": "확대",
   "meta.title": "Ocular Camera: 필름 레시피 & RAW 카메라 iPhone용",

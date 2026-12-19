@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "film.ceiling": "Plafond peint avec moulures dorées et sculptures",
+  "film.dngPreview": "Aperçu DNG",
   "a11y.close": "Fermer",
   "a11y.enlarge": "Agrandir",
   "meta.title": "Ocular Camera : Recette Film & Appareil RAW pour iPhone",

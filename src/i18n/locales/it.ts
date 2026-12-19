@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "film.ceiling": "Soffitto dipinto con cornici dorate e sculture",
+  "film.dngPreview": "Anteprima DNG",
   "a11y.close": "Chiudi",
   "a11y.enlarge": "Ingrandisci",
   "meta.title": "Ocular Camera: Ricetta Film & Fotocamera RAW per iPhone",

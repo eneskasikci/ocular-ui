@@ -19,9 +19,7 @@ function Zoom({ label, children }: { label: string; children: ReactNode }) {
         ref={dialog}
         aria-label={label}
         className="m-auto bg-transparent text-silver backdrop:bg-black/90"
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close()
-        }}
+        closedby="any"
       >
         {children}
         <button
@@ -71,24 +69,36 @@ export function Capture({
   )
 }
 
-export function HudComparison() {
+export function Comparison({ raw = false }: { raw?: boolean }) {
   const { t } = useI18n()
   const [split, setSplit] = useState(50)
-  const left = t('film.hudFreeLabel'),
-    right = t('film.hudProLabel')
+  const left = raw ? t('film.dngPreview') : t('film.hudFreeLabel'),
+    right = raw ? 'Ocular' : t('film.hudProLabel')
   const comparison = (
-    <div className="relative w-full aspect-[1320/2868] overflow-hidden rounded-2xl">
+    <div
+      className={
+        raw
+          ? 'relative w-full aspect-[3/4] overflow-hidden rounded'
+          : 'relative w-full aspect-[1320/2868] overflow-hidden rounded-2xl'
+      }
+    >
       <img
         className="absolute inset-0 w-full h-full"
         loading="lazy"
-        src="/captures/01-viewfinder.webp"
-        alt={t('film.altHudPro')}
+        src={
+          raw ? '/captures/ceiling-ocular.webp' : '/captures/01-viewfinder.webp'
+        }
+        alt={raw ? t('film.ceiling') + ' · Ocular' : t('film.altHudPro')}
       />
       <img
         className="absolute inset-0 w-full h-full"
         loading="lazy"
-        src="/captures/01-viewfinder-free.webp"
-        alt={t('film.altHudFree')}
+        src={
+          raw
+            ? '/captures/ceiling-dng.webp'
+            : '/captures/01-viewfinder-free.webp'
+        }
+        alt={raw ? t('film.ceiling') + ' · DNG' : t('film.altHudFree')}
         style={{ clipPath: 'inset(0 ' + (100 - split) + '% 0 0)' }}
       />
       <div
@@ -114,10 +124,20 @@ export function HudComparison() {
   )
   return (
     <figure className="m-0">
-      <div className="relative mx-auto w-full max-w-[164px] focus-within:ring-2 ring-amber rounded-2xl">
+      <div
+        className={
+          'relative mx-auto w-full focus-within:ring-2 ring-amber ' +
+          (raw ? 'max-w-[266px]' : 'max-w-[164px] rounded-2xl')
+        }
+      >
         {comparison}
-        <Zoom label={t('film.hudHeading')}>
-          <div className="w-[min(88vw,39dvh)] focus-within:ring-2 ring-amber rounded-2xl">
+        <Zoom label={t(raw ? 'film.darkroomHeading' : 'film.hudHeading')}>
+          <div
+            className={
+              'focus-within:ring-2 ring-amber ' +
+              (raw ? 'w-[min(88vw,63dvh)]' : 'w-[min(88vw,39dvh)] rounded-2xl')
+            }
+          >
             {comparison}
           </div>
         </Zoom>

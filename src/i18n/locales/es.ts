@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "film.ceiling": "Techo pintado con molduras doradas y esculturas",
+  "film.dngPreview": "Vista previa DNG",
   "a11y.close": "Cerrar",
   "a11y.enlarge": "Ampliar",
   "meta.title": "Ocular Camera: Receta de película y cámara RAW para iPhone",
