@@ -31,16 +31,15 @@ export const StockProofSwitcher = memo(function StockProofSwitcher({
   return (
     <section className="flex flex-col gap-2.5 w-full" aria-label={t('film.stocksRegion')}>
       <div className="relative aspect-[3/2] max-h-[260px] w-full overflow-hidden rounded-[4px] border border-hair bg-obsidian">
-        {PROOF_STOCKS.map((stock, idx) => (
+        {PROOF_STOCKS.map((stock) => (
           <img
             key={stock.id}
             src={stock.src}
             width={1200}
             height={800}
             alt={t('film.altStockProof', { name: stock.name, code: stock.code })}
-            loading={idx === 0 ? 'eager' : 'lazy'}
-            decoding={idx === 0 ? 'sync' : 'async'}
-            fetchPriority={idx === 0 ? 'high' : undefined}
+            loading="lazy"
+            decoding="async"
             className={cn(
               'absolute inset-0 w-full h-full object-cover select-none',
               !reducedMotion && 'transition-opacity duration-[220ms] ease-ocular',

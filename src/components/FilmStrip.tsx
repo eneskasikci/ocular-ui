@@ -52,9 +52,8 @@ export function HomePage() {
         width={830}
         height={348}
         alt=""
-        loading="eager"
-        decoding="sync"
-        fetchPriority="high"
+        loading="lazy"
+        decoding="async"
         className="w-full h-auto block"
       />
     </div>
