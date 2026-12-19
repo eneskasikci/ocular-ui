@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "a11y.close": "Kapat",
+  "a11y.enlarge": "Büyüt",
   "meta.title": "Ocular Camera: Film Tarifi & RAW Kamera iPhone için",
   "meta.description": "iPhone ve iPad için film tarifleri ve RAW kamera. 12 film görünümü, özel tarifler, RAW ve ProRAW çekimi, hesap gerekmez.",
   "a11y.skipToContent": "İçeriğe geç",

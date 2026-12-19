@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "a11y.close": "閉じる",
+  "a11y.enlarge": "拡大",
   "meta.title": "Ocular Camera: フィルムレシピとRAWカメラ iPhone向け",
   "meta.description": "iPhoneやiPad用のフィルムレシピとRAWカメラ。12のフィルムルックをプレビュー、カスタムレシピを保存。RAWやProRAW撮影が可能で、アカウント不要です。",
   "a11y.skipToContent": "コンテンツへスキップ",

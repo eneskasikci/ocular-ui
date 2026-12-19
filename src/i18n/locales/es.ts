@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "a11y.close": "Cerrar",
+  "a11y.enlarge": "Ampliar",
   "meta.title": "Ocular Camera: Receta de película y cámara RAW para iPhone",
   "meta.description": "Receta de película y cámara RAW para iPhone y iPad. Previsualiza 12 looks de película, guarda recetas, dispara RAW y ProRAW. Sin cuenta.",
   "a11y.skipToContent": "Ir al contenido",
