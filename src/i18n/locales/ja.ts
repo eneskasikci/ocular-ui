@@ -1,6 +1,19 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "photo.twilight": "雪の積もった水辺を照らす街灯",
+  "photo.ferry": "夕暮れのフェリーの窓から見た街並み",
+  "photo.alley": "雨の石畳の路地を照らす電飾",
+  "photo.corner": "夕暮れの街角と濡れた横断歩道",
+  "photo.warship": "薄暗い中に浮かぶ彫刻入りのオーク材の船体と索具",
+  "photo.brick": "夕暮れの水辺に並ぶレンガ造りの建物",
+  "photo.neon": "雨の夜道に反射する赤いネオン",
+  "photo.canal": "運河に映る紅葉と雲",
+  "photo.boulevard": "秋の並木道の上に広がる黄金色の雲",
+  "footer.compare": "比較",
+  "footer.looks": "フィルムルック",
+  "a11y.dismiss": "言語の提案を閉じる",
+  "film.active": "選択中のコマ",
   "film.ceiling": "金色の縁飾りと彫刻のある天井画",
   "film.dngPreview": "DNG プレビュー",
   "a11y.close": "閉じる",

@@ -1,6 +1,19 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "photo.twilight": "눈 쌓인 물가를 비추는 가로등",
+  "photo.ferry": "해 질 녘 여객선 창문 너머 도시의 윤곽",
+  "photo.alley": "비 내리는 돌길 골목 위의 줄 조명",
+  "photo.corner": "해 질 녘 길모퉁이와 젖은 횡단보도",
+  "photo.warship": "어둠 속 조각된 참나무 선체와 밧줄",
+  "photo.brick": "해 질 녘 물가의 벽돌 건물",
+  "photo.neon": "비 내리는 밤거리에 비친 붉은 네온",
+  "photo.canal": "운하에 비친 단풍과 구름",
+  "photo.boulevard": "가을 가로수길 위의 황금빛 구름",
+  "footer.compare": "비교",
+  "footer.looks": "필름 룩",
+  "a11y.dismiss": "언어 제안 닫기",
+  "film.active": "현재 프레임",
   "film.ceiling": "금색 장식과 조각상이 있는 천장화",
   "film.dngPreview": "DNG 미리보기",
   "a11y.close": "닫기",

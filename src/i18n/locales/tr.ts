@@ -1,6 +1,19 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "photo.twilight": "Karlı sahilde parlayan sokak lambası",
+  "photo.ferry": "Alacakaranlıkta vapur camından şehir silüeti",
+  "photo.alley": "Yağmurlu taş sokak üzerinde sıra ışıklar",
+  "photo.corner": "Alacakaranlıkta sokak köşesi ve ıslak yaya geçidi",
+  "photo.warship": "Loş ışıkta oymalı meşe gemi gövdesi ve halatlar",
+  "photo.brick": "Gün batımında kıyıdaki tuğla binalar",
+  "photo.neon": "Gece yağmurlu sokakta kırmızı neon yansımaları",
+  "photo.canal": "Sonbahar yapraklarının ve bulutların kanaldaki yansıması",
+  "photo.boulevard": "Sonbahar ağaçlarıyla çevrili bulvarın üzerinde altın rengi bulutlar",
+  "footer.compare": "Karşılaştır",
+  "footer.looks": "Film görünümleri",
+  "a11y.dismiss": "Dil önerisini kapat",
+  "film.active": "Aktif kare",
   "film.ceiling": "Yaldızlı süslemeler ve heykellerle bezeli tavan resmi",
   "film.dngPreview": "DNG önizleme",
   "a11y.close": "Kapat",

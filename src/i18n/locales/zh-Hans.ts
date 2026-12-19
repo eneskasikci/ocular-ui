@@ -1,6 +1,19 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "photo.twilight": "照亮积雪水岸的路灯",
+  "photo.ferry": "黄昏时透过渡轮舷窗看到的城市天际线",
+  "photo.alley": "雨中石板小巷上方的串灯",
+  "photo.corner": "黄昏时的街角和湿漉漉的斑马线",
+  "photo.warship": "暗光中的雕花橡木船体与索具",
+  "photo.brick": "夕阳下水边的砖楼",
+  "photo.neon": "雨夜街道上倒映的红色霓虹灯",
+  "photo.canal": "运河中倒映的秋叶和云朵",
+  "photo.boulevard": "秋日林荫大道上空的金色云朵",
+  "footer.compare": "对比",
+  "footer.looks": "胶片风格",
+  "a11y.dismiss": "关闭语言建议",
+  "film.active": "当前画面",
   "film.ceiling": "有镀金装饰和雕像的天顶画",
   "film.dngPreview": "DNG 预览",
   "a11y.close": "关闭",

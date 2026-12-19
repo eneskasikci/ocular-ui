@@ -1,6 +1,19 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "photo.twilight": "Leuchtende Laterne am verschneiten Ufer",
+  "photo.ferry": "Abendliche Skyline durch ein Fährfenster",
+  "photo.alley": "Lichterketten über einer verregneten Pflastergasse",
+  "photo.corner": "Straßenecke und nasser Zebrastreifen in der Dämmerung",
+  "photo.warship": "Geschnitzter Eichenrumpf und Takelage im Halbdunkel",
+  "photo.brick": "Backsteinhäuser am Wasser bei Sonnenuntergang",
+  "photo.neon": "Rotes Neonlicht auf regennasser Straße bei Nacht",
+  "photo.canal": "Herbstlaub und Wolken spiegeln sich im Kanal",
+  "photo.boulevard": "Goldene Wolken über einer herbstlichen Allee",
+  "footer.compare": "Vergleichen",
+  "footer.looks": "Filmlooks",
+  "a11y.dismiss": "Sprachvorschlag schließen",
+  "film.active": "Aktives Bild",
   "film.ceiling": "Deckenmalerei mit vergoldeten Leisten und Skulpturen",
   "film.dngPreview": "DNG-Vorschau",
   "a11y.close": "Schließen",
