@@ -9,7 +9,7 @@ import { CornerBrackets, Footer, GetItButton, Header, LanguageBanner, MeniscusMa
 import { HeroSlideshow } from './HeroSlideshow'
 
 const loadMotionFeatures = () => import('motion/react').then((mod) => mod.domAnimation)
-const desktopMql = typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)') : null
+const desktopMql = typeof window !== 'undefined' ? window.matchMedia('(min-width: 1100px) and (min-height: 850px)') : null
 const subscribeDesktop = (cb: () => void) => { desktopMql?.addEventListener('change', cb); return () => desktopMql?.removeEventListener('change', cb) }
 const getDesktopSnapshot = () => desktopMql?.matches ?? false
 
@@ -17,7 +17,7 @@ const PROOF_ACCENT = { std: '#24A876', cn: '#E8832A', vv: '#3B9B7B', ac: '#D8D5C
 type ProofStockId = keyof typeof PROOF_ACCENT
 const STOCK_BY_ID = Object.fromEntries(OCULAR_FILM_STOCKS.map((s) => [s.id, s]))
 const PROOF_STOCKS = (Object.keys(PROOF_ACCENT) as ProofStockId[]).map((id) => ({ ...STOCK_BY_ID[id], id, accent: PROOF_ACCENT[id], src: `/photos/stock-proof-${id}.webp` }))
-const CANISTER_STAGE_VARS = { '--canister-w': 'min(92vw, 900px, 92svh)', '--strip-w': 'calc(var(--canister-w) * 0.68)' } as CSSProperties
+const CANISTER_STAGE_VARS = { '--canister-w': 'min(66vw, 68svh, 720px)', '--strip-w': 'min(86vw, 880px)' } as CSSProperties
 const PHONE_FRAME = 'mx-auto w-full max-w-[126px] aspect-[1320/2868] rounded-[16px] border bg-obsidian'
 const SECTION_CLS = 'min-h-[100svh] max-w-[1100px] mx-auto px-[var(--gutter)] py-20 flex flex-col items-center justify-center border-t border-hair/40 snap-start snap-always'
 const PAGE_IDS = [...SCENES.map((s) => s.id), 'tiers', 'download'] as const
@@ -41,7 +41,7 @@ const StockProofSwitcher = memo(function StockProofSwitcher({ reducedMotion }: {
   }, [])
   return (
     <section className="flex flex-col gap-2.5 w-full" aria-label={t('film.stocksRegion')}>
-      <div className="relative aspect-[3/2] max-h-[215px] w-full overflow-hidden rounded-[4px] border border-hair bg-obsidian">
+      <div className="relative aspect-[3/2] max-h-[260px] w-full overflow-hidden rounded-[4px] border border-hair bg-obsidian">
         {PROOF_STOCKS.map((stock, idx) => (
           <img key={stock.id} src={stock.src} width={1200} height={800} alt={t('film.altStockProof', { name: stock.name, code: stock.code })} loading={idx === 0 ? 'eager' : 'lazy'} decoding={idx === 0 ? 'sync' : 'async'} fetchPriority={idx === 0 ? 'high' : undefined}
             className={cn('absolute inset-0 w-full h-full object-cover select-none', !reducedMotion && 'transition-opacity duration-[220ms] ease-ocular', stock.id === selected ? 'opacity-100 z-1' : 'opacity-0 z-0 pointer-events-none')} aria-hidden={stock.id !== selected} />
@@ -95,11 +95,11 @@ function CalloutLeader({ point, elbow, label, align = 'right', active, reducedMo
 const CaptureImg = ({ src, alt, width = 780, height = 1695 }: { src: string; alt: string; width?: number; height?: number }) => <img src={src} width={width} height={height} alt={alt} loading="lazy" decoding="async" className="w-full h-full object-cover block" />
 const FilmFrame = memo(function FilmFrame({ id, code, brand, heading, lede, active, isLast = false, isDesktop, children }: { id: string; code: string; brand: string; heading: string; lede: string; active: boolean; isLast?: boolean; isDesktop: boolean; children: ReactNode }) {
   return (
-    <article id={id} aria-labelledby={`h-${id}`} className={cn('relative flex items-stretch overflow-hidden border-x border-amber/22 bg-[linear-gradient(155deg,#1d1610_0%,#120e0a_52%,#0d0a08_100%)]', isDesktop ? 'w-full h-[min(51svh,460px)]' : 'w-full', isLast ? 'rounded-b-[6px]' : 'border-b border-amber/20')}>
+    <article id={id} aria-labelledby={`h-${id}`} className={cn('relative flex items-stretch overflow-hidden border-x border-amber/22 bg-[linear-gradient(155deg,#1d1610_0%,#120e0a_52%,#0d0a08_100%)]', isDesktop ? 'w-full h-[min(58svh,560px)]' : 'w-full', isLast ? 'rounded-b-[6px]' : 'border-b border-amber/20')}>
       <SprocketRail />
       <div className="relative flex-1 flex flex-col justify-between min-w-0">
         <EdgeBar code={code} brand={brand} active={active} />
-        <div className="relative flex-1 grid grid-cols-1 tablet:grid-cols-[minmax(190px,0.82fr)_minmax(240px,1.18fr)] items-center gap-4 px-4 py-3.5 tablet:px-5 tablet:py-4 overflow-hidden min-w-0">
+        <div className="relative flex-1 grid grid-cols-1 tablet:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] items-center gap-4 px-4 py-3.5 tablet:px-5 tablet:py-4 overflow-hidden min-w-0">
           <CornerBrackets className="w-3.5 h-3.5 border-silver/40 z-2" inset />
           <div className="flex flex-col gap-2 min-w-0"><h2 id={`h-${id}`} className="font-display font-bold text-[clamp(1.25rem,2.1vw,1.65rem)] leading-[1.04] tracking-(--display-tracking) text-silver">{heading}</h2><p className="text-[clamp(0.86rem,1.2vw,0.95rem)] leading-[1.42] text-ink-muted m-0 max-w-[34ch]">{lede}</p></div>
           <div className="relative min-w-0 overflow-visible">{children}</div>
@@ -190,8 +190,11 @@ function HomePage() {
 
   const bindPageObserver = useCallback((mainEl: HTMLElement | null) => {
     if (!mainEl) return
-    if (interactive3d && stageRef.current) {
-      const initIdx = PAGE_INDEX.get(window.location.hash.slice(1))
+    const target = window.location.hash.slice(1)
+    const initIdx = PAGE_INDEX.get(target)
+    if (initIdx !== undefined && (!interactive3d || initIdx >= FRAME_CENTERS.length)) {
+      document.getElementById(target)?.scrollIntoView({ behavior: 'instant' })
+    } else if (interactive3d && stageRef.current) {
       if (initIdx !== undefined && initIdx > 0 && initIdx < FRAME_CENTERS.length) {
         const s = stageRef.current
         window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY + Math.max(1, s.offsetHeight - window.innerHeight) * FRAME_CENTERS[initIdx], behavior: 'instant' })
