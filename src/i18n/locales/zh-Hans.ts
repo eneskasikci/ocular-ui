@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "a11y.close": "关闭",
+  "a11y.enlarge": "放大",
   "meta.title": "Ocular Camera: 胶片预设与RAW相机 适用于iPhone",
   "meta.description": "Ocular Camera提供iPhone和iPad的胶片预设与RAW相机。实时预览12种胶片外观，保存自定义预设，拍摄RAW和ProRAW，无需注册。",
   "a11y.skipToContent": "跳至正文",

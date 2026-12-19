@@ -6,6 +6,7 @@ import { CANISTER_SETTLE_AT, cn, FRAME_CENTERS, SCENES } from '../config'
 import { OCULAR_FILM_STOCKS } from '../generated/ocularSpec'
 import { I18nProvider, useI18n, type Locale } from '../i18n'
 import { CornerBrackets, Footer, GetItButton, Header, LanguageBanner, MeniscusMark } from './Chrome'
+import { Capture, HudComparison } from './Capture'
 import { HeroSlideshow } from './HeroSlideshow'
 
 const loadMotionFeatures = () => import('motion/react').then((mod) => mod.domAnimation)
@@ -18,7 +19,7 @@ type ProofStockId = keyof typeof PROOF_ACCENT
 const STOCK_BY_ID = Object.fromEntries(OCULAR_FILM_STOCKS.map((s) => [s.id, s]))
 const PROOF_STOCKS = (Object.keys(PROOF_ACCENT) as ProofStockId[]).map((id) => ({ ...STOCK_BY_ID[id], id, accent: PROOF_ACCENT[id], src: `/photos/stock-proof-${id}.webp` }))
 const CANISTER_STAGE_VARS = { '--canister-w': 'min(66vw, 68svh, 720px)', '--strip-w': 'min(86vw, 880px)' } as CSSProperties
-const PHONE_FRAME = 'mx-auto w-full max-w-[126px] aspect-[1320/2868] rounded-[16px] border bg-obsidian'
+const PHONE_FRAME = 'mx-auto w-full max-w-[180px] aspect-[1320/2868] rounded-[16px] border bg-obsidian'
 const SECTION_CLS = 'min-h-[100svh] max-w-[1100px] mx-auto px-[var(--gutter)] py-20 flex flex-col items-center justify-center border-t border-hair/40 snap-start snap-always'
 const PAGE_IDS = [...SCENES.map((s) => s.id), 'tiers', 'download'] as const
 const PAGE_INDEX = new Map<string, number>(PAGE_IDS.map((id, i) => [id, i]))
@@ -76,26 +77,9 @@ const EdgeBar = ({ code, brand, active }: { code: string; brand: string; active:
     <span className={cn('transition-colors duration-200', active ? 'text-amber/90' : 'text-silver/52')}>{brand}</span>
   </div>
 )
-function CalloutLeader({ point, elbow, label, align = 'right', active, reducedMotion }: { point: readonly [number, number]; elbow: readonly [number, number]; label: string; align?: 'left' | 'right'; active: boolean; reducedMotion: boolean }) {
-  const [px, py, ex, ey] = [point[0], point[1], elbow[0], elbow[1]].map((n) => Math.round(n * 1000))
-  const tipX = align === 'right' ? Math.min(980, ex + 90) : Math.max(20, ex - 90), shown = reducedMotion || active
-  const fade = (delay = '') => (reducedMotion ? 'none' : `opacity 260ms cubic-bezier(0.22, 0.8, 0.24, 1)${delay}`)
-  return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="w-full h-full overflow-visible">
-        <m.path d={`M ${px} ${py} L ${ex} ${ey} L ${tipX} ${ey}`} fill="none" stroke="#E8832A" strokeWidth="1.75" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round"
-          initial={reducedMotion ? false : { pathLength: 0, opacity: 0.2 }} animate={reducedMotion ? { pathLength: 1, opacity: 1 } : { pathLength: active ? 1 : 0, opacity: active ? 1 : 0.2 }} transition={reducedMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 0.8, 0.24, 1] }} />
-      </svg>
-      <span className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-5 h-5 rounded-full border-[1.5px] border-amber bg-amber/20" style={{ left: `${(point[0] * 100).toFixed(2)}%`, top: `${(point[1] * 100).toFixed(2)}%`, opacity: shown ? 1 : 0.35, transition: fade() }}><span className="w-2 h-2 rounded-full bg-amber shadow-[0_0_8px_rgba(232,131,42,0.8)]" /></span>
-      <div className="absolute font-mono font-bold text-[11px] leading-none tracking-[0.12em] uppercase text-amber whitespace-nowrap px-2 py-1 rounded-[3px] bg-obsidian/92 border border-amber/45 shadow-md"
-        style={{ top: `${(elbow[1] * 100).toFixed(1)}%`, left: align === 'right' ? `${(Math.min(0.98, elbow[0] + 0.02) * 100).toFixed(1)}%` : undefined, right: align === 'left' ? `${((1 - Math.max(0.02, elbow[0] - 0.02)) * 100).toFixed(1)}%` : undefined, transform: 'translateY(-115%)', opacity: shown ? 1 : 0, transition: fade(' 120ms') }}>{label}</div>
-    </div>
-  )
-}
-const CaptureImg = ({ src, alt, width = 780, height = 1695 }: { src: string; alt: string; width?: number; height?: number }) => <img src={src} width={width} height={height} alt={alt} loading="lazy" decoding="async" className="w-full h-full object-cover block" />
 const FilmFrame = memo(function FilmFrame({ id, code, brand, heading, lede, active, isLast = false, isDesktop, children }: { id: string; code: string; brand: string; heading: string; lede: string; active: boolean; isLast?: boolean; isDesktop: boolean; children: ReactNode }) {
   return (
-    <article id={id} aria-labelledby={`h-${id}`} className={cn('relative flex items-stretch overflow-hidden border-x border-amber/22 bg-[linear-gradient(155deg,#1d1610_0%,#120e0a_52%,#0d0a08_100%)]', isDesktop ? 'w-full h-[min(58svh,560px)]' : 'w-full', isLast ? 'rounded-b-[6px]' : 'border-b border-amber/20')}>
+    <article inert={isDesktop && !active} id={id} aria-labelledby={`h-${id}`} className={cn('relative flex items-stretch overflow-hidden border-x border-amber/22 bg-[linear-gradient(155deg,#1d1610_0%,#120e0a_52%,#0d0a08_100%)]', isDesktop ? 'w-full h-[min(58svh,560px)]' : 'w-full', isLast ? 'rounded-b-[6px]' : 'border-b border-amber/20')}>
       <SprocketRail />
       <div className="relative flex-1 flex flex-col justify-between min-w-0">
         <EdgeBar code={code} brand={brand} active={active} />
@@ -235,31 +219,23 @@ function HomePage() {
     <>
       <FilmFrame id="stocks" code="01A · STOCKS" brand="ON-DEVICE METAL" heading={t('film.stocksHeading')} lede={t('film.stocksLede')} active={activeFrame === 1} isLast={interactive3d} isDesktop={interactive3d}><StockProofSwitcher reducedMotion={reduce} /></FilmFrame>
       <FilmFrame id="filmroll" code="02A · FILM ROLL" brand="C1–C7 · R1–R3 · 12 STOCKS" heading={t('film.rollHeading')} lede={t('film.rollLede')} active={activeFrame === 2} isDesktop={interactive3d}>
-        <div className="relative mx-auto w-[164px] tablet:w-[172px] aspect-[1320/2868] rounded-[22px] border border-silver/20 bg-obsidian overflow-visible shadow-[0_12px_24px_rgba(0,0,0,0.58)]">
-          <div className="w-full h-full rounded-[inherit] overflow-hidden"><CaptureImg src="/captures/02-film-roll-open.webp" alt={t('film.altFilmRoll')} /></div>
-          <CalloutLeader point={[0.77, 0.725]} elbow={[0.62, 0.57]} label={t('film.calloutDefault')} align="left" active={!interactive3d || activeFrame === 2} reducedMotion={reduce} />
-          <CalloutLeader point={[0.88, 0.675]} elbow={[0.68, 0.45]} label={t('film.calloutTune')} align="left" active={!interactive3d || activeFrame === 2} reducedMotion={reduce} />
+        <div className="relative mx-auto w-full max-w-[188px] aspect-[1320/2868] rounded-[22px] border border-silver/20 bg-obsidian overflow-visible shadow-[0_12px_24px_rgba(0,0,0,0.58)]">
+          <div className="w-full h-full rounded-[inherit] overflow-hidden"><Capture src="/captures/02-film-roll-open.webp" alt={t('film.altFilmRoll')} /></div>
         </div>
       </FilmFrame>
       <FilmFrame id="prohud" code="03A · PRO HUD" brand="FREE CALM · PRO RANGEFINDER" heading={t('film.hudHeading')} lede={t('film.hudLede')} active={activeFrame === 3} isDesktop={interactive3d}>
-        <div className="grid grid-cols-2 gap-3 items-end">
-          {([['/captures/01-viewfinder-free.webp', t('film.altHudFree'), t('film.hudFreeLabel'), 'border-hair-strong', 'text-emerald-ink'], ['/captures/01-viewfinder.webp', t('film.altHudPro'), t('film.hudProLabel'), 'border-amber/45 shadow-[0_12px_24px_rgba(0,0,0,0.58)]', 'text-amber']] as const).map(([src, alt, label, boxCls, textCls]) => (
-            <figure key={src} className="m-0 flex flex-col items-center gap-1.5"><div className={cn(PHONE_FRAME, 'overflow-hidden', boxCls)}><CaptureImg src={src} alt={alt} /></div><figcaption className={cn('font-mono font-bold text-[11px] tracking-[0.08em] uppercase text-center', textCls)}>{label}</figcaption></figure>
-          ))}
-        </div>
+        <HudComparison />
       </FilmFrame>
       <FilmFrame id="darkroom" code="04A · DARKROOM" brand="BAYER RAW · PRORAW · RECIPE FRAME" heading={t('film.darkroomHeading')} lede={t('film.darkroomLede')} active={activeFrame === 4} isDesktop={interactive3d}>
         <div className="grid grid-cols-2 gap-3 items-center">
           <div className={cn(PHONE_FRAME, 'relative border-silver/20 overflow-visible z-10')}>
-            <div className="w-full h-full rounded-[inherit] overflow-hidden"><CaptureImg src="/captures/05-darkroom-redevelop.webp" alt={t('film.altDarkroom')} /></div>
-            <CalloutLeader point={[0.13, 0.92]} elbow={[0.06, 0.82]} label={t('film.calloutOrig')} active={!interactive3d || activeFrame === 4} reducedMotion={reduce} />
-            <CalloutLeader point={[0.50, 0.745]} elbow={[0.06, 0.56]} label={t('film.calloutParamTune')} active={!interactive3d || activeFrame === 4} reducedMotion={reduce} />
+            <div className="w-full h-full rounded-[inherit] overflow-hidden"><Capture src="/captures/05-darkroom-redevelop.webp" alt={t('film.altDarkroom')} /></div>
           </div>
-          <div className={cn(PHONE_FRAME, 'border-silver/20 overflow-hidden')}><CaptureImg src="/captures/06-darkroom-export.webp" alt={t('film.altExport')} /></div>
+          <div className={cn(PHONE_FRAME, 'border-silver/20 overflow-hidden')}><Capture src="/captures/06-darkroom-export.webp" alt={t('film.altExport')} /></div>
         </div>
       </FilmFrame>
       <FilmFrame id="privacy" code="05A · PRIVACY & PRO" brand="IPAD RAIL · ZERO ACCOUNTS" heading={t('film.privacyHeading')} lede={t('film.privacyLede')} active={activeFrame === 5} isLast={!interactive3d} isDesktop={interactive3d}>
-        <div className="mx-auto w-full max-w-[235px] aspect-[2064/2752] max-h-[310px] rounded-[14px] border border-silver/20 bg-obsidian overflow-hidden shadow-[0_12px_24px_rgba(0,0,0,0.58)]"><CaptureImg src="/captures/ipad-trailing-rail.webp" width={1280} height={1707} alt={t('film.altIpad')} /></div>
+        <div className="mx-auto w-full max-w-[290px] aspect-[2064/2752] rounded-[14px] border border-silver/20 bg-obsidian overflow-hidden shadow-[0_12px_24px_rgba(0,0,0,0.58)]"><Capture src="/captures/ipad-trailing-rail.webp" width={1280} height={1707} alt={t('film.altIpad')} /></div>
       </FilmFrame>
     </>
   )
@@ -277,7 +253,7 @@ function HomePage() {
               <div key={SCENES[i].id} data-page={SCENES[i].id} aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-[100svh] snap-start snap-always" style={{ top: `calc((100% - 100svh) * ${c})` }} />
             ))}
             <div className="sticky top-0 h-[100svh] overflow-hidden">
-              <m.div style={{ y: heroY, opacity: heroOpacity, pointerEvents: activeFrame === 0 ? 'auto' : 'none' }} className={activeFrame >= 2 ? 'absolute inset-0 z-40 invisible pointer-events-none' : 'absolute inset-0 z-40 will-change-transform'}><HeroSlideshow paused={activeFrame > 0} onExplore={onExplore} /></m.div>
+              <m.div inert={activeFrame !== 0} style={{ y: heroY, opacity: heroOpacity, pointerEvents: activeFrame === 0 ? 'auto' : 'none' }} className={activeFrame >= 2 ? 'absolute inset-0 z-40 invisible pointer-events-none' : 'absolute inset-0 z-40 will-change-transform'}><HeroSlideshow paused={activeFrame > 0} onExplore={onExplore} /></m.div>
               <div style={CANISTER_STAGE_VARS} className="relative z-20 h-full pt-[calc(var(--header)+4px)] px-[var(--gutter)] flex flex-col items-center justify-start">
                 <m.div style={{ opacity: canisterOpacity, scale: canisterScale, y: canisterY, transformOrigin: '50% 50%' }} className="relative z-30 flex flex-col items-center w-full pointer-events-none select-none will-change-transform" aria-hidden="true">{canisterVisual}</m.div>
                 <div className="relative z-20 -mt-2 w-[var(--strip-w)] flex-1 overflow-hidden">

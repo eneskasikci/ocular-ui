@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "a11y.close": "닫기",
+  "a11y.enlarge": "확대",
   "meta.title": "Ocular Camera: 필름 레시피 & RAW 카메라 iPhone용",
   "meta.description": "iPhone 및 iPad용 필름 레시피와 RAW 카메라. 12가지 필름 룩 미리보기, 맞춤 레시피 저장, RAW 및 ProRAW 촬영, 계정 불필요.",
   "a11y.skipToContent": "본문으로 건너뛰기",

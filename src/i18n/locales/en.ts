@@ -1,4 +1,6 @@
 export default {
+  "a11y.close": "Close",
+  "a11y.enlarge": "Enlarge",
   "meta.title": "Ocular Camera: Film Recipe & RAW Camera for iPhone",
   "meta.description": "Film recipe and RAW camera for iPhone and iPad. Preview 12 film looks live, save custom recipes, shoot RAW and ProRAW, no account needed.",
   "a11y.skipToContent": "Skip to content",

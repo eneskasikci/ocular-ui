@@ -54,3 +54,4 @@
   .ocular-key { transition: none; } .ocular-key:active { transform: none; }
   .slideshow-track-drift { animation: none; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
 }
+html:has(dialog:modal) { overflow: hidden; }
