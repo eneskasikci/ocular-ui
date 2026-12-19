@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "film.ceiling": "Deckenmalerei mit vergoldeten Leisten und Skulpturen",
+  "film.dngPreview": "DNG-Vorschau",
   "a11y.close": "Schließen",
   "a11y.enlarge": "Vergrößern",
   "meta.title": "Ocular Camera: Filmrezept & RAW-Kamera für iPhone",

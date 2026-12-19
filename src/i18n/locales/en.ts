@@ -1,4 +1,6 @@
 export default {
+  "film.ceiling": "Painted ceiling with gilded mouldings and sculptures",
+  "film.dngPreview": "DNG preview",
   "a11y.close": "Close",
   "a11y.enlarge": "Enlarge",
   "meta.title": "Ocular Camera: Film Recipe & RAW Camera for iPhone",

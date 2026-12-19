@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "film.ceiling": "有镀金装饰和雕像的天顶画",
+  "film.dngPreview": "DNG 预览",
   "a11y.close": "关闭",
   "a11y.enlarge": "放大",
   "meta.title": "Ocular Camera: 胶片预设与RAW相机 适用于iPhone",

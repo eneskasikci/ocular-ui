@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "film.ceiling": "金色の縁飾りと彫刻のある天井画",
+  "film.dngPreview": "DNG プレビュー",
   "a11y.close": "閉じる",
   "a11y.enlarge": "拡大",
   "meta.title": "Ocular Camera: フィルムレシピとRAWカメラ iPhone向け",

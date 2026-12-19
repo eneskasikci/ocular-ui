@@ -1,6 +1,8 @@
 import type { Messages } from "../types.ts"
 
 export default {
+  "film.ceiling": "Yaldızlı süslemeler ve heykellerle bezeli tavan resmi",
+  "film.dngPreview": "DNG önizleme",
   "a11y.close": "Kapat",
   "a11y.enlarge": "Büyüt",
   "meta.title": "Ocular Camera: Film Tarifi & RAW Kamera iPhone için",

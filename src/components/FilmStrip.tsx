@@ -6,7 +6,7 @@ import { CANISTER_SETTLE_AT, cn, FRAME_CENTERS, SCENES } from '../config'
 import { OCULAR_FILM_STOCKS } from '../generated/ocularSpec'
 import { I18nProvider, useI18n, type Locale } from '../i18n'
 import { CornerBrackets, Footer, GetItButton, Header, LanguageBanner, MeniscusMark } from './Chrome'
-import { Capture, HudComparison } from './Capture'
+import { Capture, Comparison } from './Capture'
 import { HeroSlideshow } from './HeroSlideshow'
 
 const loadMotionFeatures = () => import('motion/react').then((mod) => mod.domAnimation)
@@ -226,15 +226,17 @@ function HomePage() {
         </div>
       </FilmFrame>
       <FilmFrame id="prohud" code="03A · PRO HUD" brand="FREE CALM · PRO RANGEFINDER" heading={t('film.hudHeading')} lede={t('film.hudLede')} active={activeFrame === 3} isDesktop={interactive3d}>
-        <HudComparison />
+        <Comparison />
       </FilmFrame>
       <FilmFrame id="darkroom" code="04A · DARKROOM" brand="BAYER RAW · PRORAW · RECIPE FRAME" heading={t('film.darkroomHeading')} lede={t('film.darkroomLede')} active={activeFrame === 4} isDesktop={interactive3d}>
-        <div className="grid grid-cols-2 gap-3 items-center">
+        <div className="grid tablet:grid-cols-[1fr_76px] gap-3 items-center">
+          <Comparison raw />
+          <div className="grid grid-cols-2 tablet:grid-cols-1 gap-2 max-w-[210px] mx-auto">
           <div className={cn(PHONE_FRAME, 'relative border-silver/20 overflow-visible z-10')}>
             <div className="w-full h-full rounded-[inherit] overflow-hidden"><Capture src="/captures/05-darkroom-redevelop.webp" alt={t('film.altDarkroom')} /></div>
           </div>
           <div className={cn(PHONE_FRAME, 'border-silver/20 overflow-hidden')}><Capture src="/captures/06-darkroom-export.webp" alt={t('film.altExport')} /></div>
-        </div>
+        </div></div>
       </FilmFrame>
       <FilmFrame id="privacy" code="05A · PRIVACY & PRO" brand="IPAD RAIL · ZERO ACCOUNTS" heading={t('film.privacyHeading')} lede={t('film.privacyLede')} active={activeFrame === 5} isLast={!interactive3d} isDesktop={interactive3d}>
         <div className="mx-auto w-full max-w-[290px] aspect-[2064/2752] rounded-[14px] border border-silver/20 bg-obsidian overflow-hidden shadow-[0_12px_24px_rgba(0,0,0,0.58)]"><Capture src="/captures/ipad-trailing-rail.webp" width={1280} height={1707} alt={t('film.altIpad')} /></div>
