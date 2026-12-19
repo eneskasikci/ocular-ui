@@ -27,7 +27,6 @@ const syncHash = (idx: number) => {
   const hash = idx === 0 ? '' : `#${PAGE_IDS[idx]}`
   if (window.location.hash !== hash) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`)
 }
-const TIER_LIST_CLS = 'list-none m-0 p-0 [&_li]:flex [&_li]:items-baseline [&_li]:justify-between [&_li]:gap-4 [&_li]:py-2.5 [&_li]:border-t [&_li]:border-hair [&_li]:text-[0.92rem] [&_span]:text-ink-muted [&_b]:font-mono [&_b]:font-bold [&_b]:text-[0.78rem] [&_b]:leading-[1.2] [&_b]:tracking-[0.04em] [&_b]:text-right'
 const SPROCKET_TILE_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect x='7' y='9' width='14' height='10' rx='2' fill='%23050608' stroke='rgba(243,241,236,0.22)' stroke-width='1'/%3E%3Cline x1='8' y1='20' x2='20' y2='20' stroke='rgba(243,241,236,0.14)' stroke-width='1'/%3E%3C/svg%3E")`
 
 const StockProofSwitcher = memo(function StockProofSwitcher({ reducedMotion }: { reducedMotion: boolean }) {
@@ -97,27 +96,30 @@ const FilmFrame = memo(function FilmFrame({ id, code, brand, heading, lede, acti
 
 function TiersStage() {
   const { t, messages } = useI18n()
-  const tiers = [
-    { index: '01', name: 'Ocular', badge: t('recipes.freeBadge'), isPro: false, rows: messages['tiers.freeRows'], colCls: 'bg-obsidian', badgeCls: 'text-ink-subtle border-hair', valCls: '[&_b]:text-silver' },
-    { index: '02', name: 'Ocular Pro', badge: 'PRO', isPro: true, rows: messages['tiers.proRows'], colCls: 'bg-[radial-gradient(120%_90%_at_100%_0%,rgba(122,28,46,0.34),rgba(8,9,11,0.96)_62%)]', badgeCls: 'text-amber border-amber/55 bg-amber/8', valCls: '[&_b]:text-emerald-ink' },
-  ] as const
   return (
     <div className="w-full max-w-[960px] flex flex-col gap-5">
       <div><h2 id="h-tiers" className="font-display font-bold text-[clamp(1.75rem,4.2vw,2.85rem)] leading-[0.98] tracking-(--display-tracking) text-silver max-w-[22ch] [overflow-wrap:break-word]">{t('tiers.heading')}</h2><p className="text-[clamp(0.98rem,2vw,1.08rem)] leading-[1.5] text-ink-muted max-w-[40ch] mt-2.5 mb-0 tracking-[-0.01em]">{t('tiers.lede')}</p></div>
       <div className="film-strip px-2.5 xs:px-3 py-1.5 flex flex-col gap-1.5">
         <div className="grid grid-cols-2 px-1 font-mono font-bold text-[11px] leading-none tracking-[0.16em] text-amber" aria-hidden="true"><span>OCULAR 400</span><span className="text-right">135 · 36</span></div>
         <div className="film-sprockets" aria-hidden="true" />
-        <div className="grid grid-cols-1 xs:grid-cols-2 gap-2.5">
-          {tiers.map((tier) => (
-            <article key={tier.name} className={cn('relative rounded-[10px] px-5 py-6 xs:px-7 xs:py-7', tier.colCls)}>
-              <header className="flex items-center justify-between gap-3 mb-4">
-                <div className="flex items-baseline gap-2.5"><span className={cn('font-mono font-bold text-[11px] tracking-[0.14em]', tier.isPro ? 'text-amber' : 'text-ink-subtle')}>{tier.index}</span><h3 className="font-display font-bold text-[1.35rem] leading-[1.05] tracking-(--display-tracking) text-silver">{tier.name}</h3></div>
-                <span className={cn('inline-flex items-center min-h-[24px] px-2 rounded-full border font-mono font-bold text-[11px] leading-none tracking-[0.12em] uppercase', tier.badgeCls)}>{tier.badge}</span>
-              </header>
-              <ul className={cn(TIER_LIST_CLS, tier.valCls)}>{tier.rows.map(([label, value]) => <li key={label}><span>{label}</span><b>{value}</b></li>)}</ul>
-            </article>
-          ))}
-        </div>
+        <table aria-labelledby="h-tiers" className="w-full table-fixed text-left text-[0.84rem] xs:text-base leading-snug bg-obsidian [overflow-wrap:anywhere] hyphens-auto [&_td]:p-2 [&_th]:p-2 xs:[&_td]:p-4 xs:[&_th]:p-4">
+          <thead>
+            <tr className="font-display">
+              <th scope="col" className="w-[30%]">Ocular</th>
+              <th scope="col">{t('recipes.freeBadge')}</th>
+              <th scope="col" className="text-amber bg-amber/5">Pro</th>
+            </tr>
+          </thead>
+          <tbody>
+            {messages['tiers.freeRows'].map(([label,free],i)=>(
+              <tr key={label} className="border-t border-hair">
+                <th scope="row" className="font-semibold text-silver">{label}</th>
+                <td className="text-ink-muted">{free}</td>
+                <td className="text-emerald-ink bg-amber/5">{messages['tiers.proRows'][i][1]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
         <div className="film-sprockets" aria-hidden="true" />
         <div className="grid grid-cols-2 px-1 font-mono font-bold text-[11px] leading-none tracking-[0.16em] text-amber" aria-hidden="true"><span>▸ 01</span><span>▸ 02</span></div>
       </div>
