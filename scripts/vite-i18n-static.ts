@@ -14,7 +14,7 @@ import zhHans from '../src/i18n/locales/zh-Hans.ts'
 import { LOCALE_META, localePath, localeUrl, SUPPORTED_LOCALES, type Locale, type Messages } from '../src/i18n/types.ts'
 
 const MESSAGES: Record<Locale, Messages> = { en, tr, de, fr, es, it, ja, ko, 'zh-Hans': zhHans, 'pt-BR': ptBR }
-const STATIC_URLS: ReadonlyArray<readonly [string, string]> = [['/support/', '0.8'], ['/privacy/', '0.6'], ...(JSON.parse(readFileSync(new URL('./seo-urls.json', import.meta.url), 'utf8')) as Array<[string, string]>), ['/llms.txt', '0.7'], ['/llms-full.txt', '0.7']]
+const STATIC_URLS: ReadonlyArray<readonly [string, string]> = [['/support/', '0.8'], ['/privacy/', '0.6'], ...(JSON.parse(readFileSync(new URL('./seo-urls.json', import.meta.url), 'utf8')) as Array<[string, string]>)]
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 const esc = (v: string) => v.replace(/[&<>"']/g, (ch) => ESC[ch])
 const hreflangTags = (tag: 'link' | 'xhtml:link') => [
