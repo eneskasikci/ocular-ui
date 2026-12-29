@@ -1,0 +1,58 @@
+---
+import Page from '../../layouts/Page.astro'
+import FilmPhoto from '../../components/FilmPhoto.astro'
+import { FILMS, filmPath, filmPhoto } from '../../data/films.ts'
+import { breadcrumbs } from '../../data/schema.ts'
+---
+<Page title="Compare 12 Film Looks Side by Side | Ocular Camera"
+  description="Compare two Ocular film looks on the same street photograph. See changes in color, contrast and shadow detail before choosing a film for your camera."
+  path="/film/compare/" campaign="look-comparison" schema={[breadcrumbs(['Film looks','/film/'],['Compare','/film/compare/'])]}>
+  <FilmPhoto slot="photo" film={FILMS[2]!} eager />
+  <Fragment slot="cover"><h1>Compare film looks</h1><p>One frame, twelve treatments.</p></Fragment>
+  <p class="lead">Choose a film on each side. Watch the sky, the warm brick and the detail in the shaded street as you switch looks.</p>
+  <div class="pair">
+    {FILMS.slice(0,2).map((film,i)=>(
+      <div data-comparison>
+        <label>{i===0?'Left film':'Right film'}
+          <select>
+            {FILMS.map(f=><option selected={f===film} value={f.slug} data-src={filmPhoto(f)} data-summary={f.summary} data-url={filmPath(f)}>{f.name}</option>)}
+          </select>
+        </label>
+        <FilmPhoto {film} alt={'Street scene in '+film.name} eager />
+        <a href={filmPath(film)}>{film.name}</a>
+        <p>{film.summary}</p>
+      </div>
+    ))}
+  </div>
+  <p>These samples show the base film. A recipe adds settings such as grain, white balance and shadow tone.</p>
+  <p><a href="/recipes/">Find a recipe for your film</a> · <a href="/film/">See every look</a></p>
+</Page>
+<style>
+  .pair { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:clamp(10px,2vw,24px) }
+  .pair label { display:block; font-size:15px }
+  select { display:block; width:100%; min-height:48px; padding:8px; margin:6px 0 12px; background:#292b2d; color:white; border:1px solid #949593; border-radius:8px; font-size:16px }
+  .pair :global(img) { display:block; width:100%; height:auto; border-radius:var(--radius) }
+  .pair a { display:block; padding:14px 0; font-size:18px }
+  .pair p { font-size:16px; line-height:1.5 }
+</style>
+<script>
+  const params = new URLSearchParams(location.search)
+  for (const [index,side] of document.querySelectorAll('[data-comparison]').entries()) {
+    const select = side.querySelector('select')!
+    const photo = side.querySelector('img')!
+    const link = side.querySelector('a')!
+    const requested = params.get(index === 0 ? 'left' : 'right')
+    if (Array.from(select.options).some(option => option.value === requested)) select.value = requested!
+    if (index === 1 && !requested && select.value === params.get('left')) select.selectedIndex = 0
+    function update() {
+      const choice = select.selectedOptions[0]!
+      photo.src = choice.dataset.src!
+      photo.alt = 'Street scene in ' + choice.text
+      link.href = choice.dataset.url!
+      link.textContent = choice.text
+      side.querySelector('p')!.textContent = choice.dataset.summary!
+    }
+    select.addEventListener('change', update)
+    update()
+  }
+</script>

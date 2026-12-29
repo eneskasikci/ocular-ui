@@ -1,0 +1,33 @@
+---
+import Photo from '../components/Photo.astro'
+import Questions from '../components/Questions.astro'
+import { SUPPORT_EMAIL } from '../config.ts'
+import { faqPage } from '../data/schema.ts'
+import { SUPPORT } from '../data/support.ts'
+import Page from '../layouts/Page.astro'
+---
+
+<Page
+  title="Support & FAQ — Ocular Camera for iPhone & iPad"
+  description="Get help with Ocular Camera for iPhone and iPad: custom film recipes, RAW and Apple ProRAW darkroom re-development, restoring purchases, and subscription management."
+  path="/support/"
+  schema={[faqPage(SUPPORT)]}
+  light
+>
+  <Photo slot="photo" slug="ferry-window-skyline" sizes="(max-width: 800px) 100vw, 38vw" eager />
+  <Fragment slot="cover"><h1>Ocular Camera Support</h1><p>Help with Ocular.</p></Fragment>
+  <p class="lead">
+    Need help with custom film recipes, RAW &amp; ProRAW darkroom captures, or your Ocular Pro purchase? Check the quick
+    answers below or email the developer directly.
+  </p>
+  <section class="callout green">
+    <h2>Direct Email Support</h2>
+    <p>
+      When writing about a bug, please include your <strong>iPhone or iPad model</strong>, <strong>iOS/iPadOS version</strong>,
+      and a short description of what happened.
+    </p>
+    <p><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
+    <a class="button" href={`mailto:${SUPPORT_EMAIL}?subject=Ocular%20Support`}>Email Support</a>
+  </section>
+  <section><h2>Frequently Asked Questions</h2><Questions questions={SUPPORT} search /></section>
+</Page>

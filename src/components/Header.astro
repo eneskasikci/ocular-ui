@@ -1,0 +1,27 @@
+---
+import { storeUrl } from '../config.ts'
+import { ENGLISH, translator, type Locale } from '../i18n/index.ts'
+import Icon from './Icon.astro'
+
+interface Props {
+  home: string
+  nav: { href: string; label: string; current?: boolean }[]
+  locale?: Locale
+}
+
+const { home, nav, locale = ENGLISH } = Astro.props
+const t = translator(locale)
+---
+
+<header class="bar">
+  <a class="logo" href={home} aria-label={home === '#start' ? t('a11y.home') : 'Ocular'}>
+    <img src="/favicon.svg" alt="" width="28" height="28" /><span>OCULAR</span>
+  </a>
+  <nav id="menu" popover aria-label={t('a11y.mainNav')}>
+    {nav.map(({ href, label, current }) => <a href={href} aria-current={current ? 'page' : undefined}>{label}</a>)}
+  </nav>
+  <div class="end">
+    <a class="button" href={storeUrl('site-header')}>{t('cta.get')}</a>
+    <button class="menu" type="button" popovertarget="menu" aria-label={t('a11y.menu')}><Icon name="menu" /></button>
+  </div>
+</header>

@@ -1,0 +1,54 @@
+---
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import { storeUrl } from '../config.ts'
+import Base from './Base.astro'
+// After Base, whose styles it refines.
+import '../styles/page.css'
+
+interface Props {
+  title: string
+  description?: string
+  path?: string
+  schema?: Record<string, unknown>[]
+  /** Paper background, for long reading. */
+  light?: boolean
+  /** Campaign tag of the App Store button that ends the page. */
+  campaign?: string
+}
+
+const { title, description, path = '', schema, light = false, campaign } = Astro.props
+const nav = [
+  { href: '/film/', label: 'Film looks' },
+  { href: '/alternatives/', label: 'Compare' },
+  { href: '/faq/', label: 'FAQ' },
+  { href: '/privacy/', label: 'Privacy' },
+  { href: '/support/', label: 'Support' },
+].map((item) => ({ ...item, current: path.startsWith(item.href) }))
+---
+
+<Base {title} {description} path={path || undefined} {schema}>
+  <Header home="/" {nav} />
+  <main id="content" class:list={['page', { light }]}>
+    <div class="cover">
+      <slot name="photo" />
+      <div class="cover-text"><slot name="cover" /></div>
+    </div>
+    <article>
+      <slot />
+      {
+        campaign && (
+          <p class="actions">
+            <a class="button" href={storeUrl(campaign)}>
+              Download on the App Store
+            </a>
+            <a class="button quiet" href="/">
+              See all features
+            </a>
+          </p>
+        )
+      }
+    </article>
+  </main>
+  <Footer />
+</Base>

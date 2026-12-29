@@ -1,0 +1,33 @@
+---
+import type { Question } from '../data/faq.ts'
+
+interface Props {
+  questions: Question[]
+  /** Adds a filter field. It appears only when scripts run. */
+  search?: boolean
+}
+
+const { questions, search = false } = Astro.props
+---
+
+<div data-questions>
+  {
+    search && (
+      <div data-search hidden>
+        <input type="search" aria-label="Search questions" placeholder="Search questions" />
+        <p role="status" data-empty hidden>
+          No matches. Try another search.
+        </p>
+      </div>
+    )
+  }
+  {
+    questions.map(({ q, a, html }) => (
+      <details>
+        <summary>{q}</summary>
+        {html ? <p set:html={a} /> : <p>{a}</p>}
+      </details>
+    ))
+  }
+</div>
+{search && <script src="../scripts/questions.ts"></script>}

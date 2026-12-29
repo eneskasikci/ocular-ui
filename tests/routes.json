@@ -1,0 +1,261 @@
+[
+  {
+    "path": "/",
+    "title": "Ocular Camera: Film Recipe & RAW Camera for iPhone",
+    "description": "Film recipe and RAW camera for iPhone and iPad. Preview 12 film looks live, save custom recipes, shoot RAW and ProRAW, no account needed.",
+    "canonical": "https://ocularcamera.com/",
+    "lang": "en"
+  },
+  {
+    "path": "/tr/",
+    "title": "Ocular Camera: Film Tarifi & RAW Kamera iPhone için",
+    "description": "iPhone ve iPad için film tarifleri ve RAW kamera. 12 film görünümü, özel tarifler, RAW ve ProRAW çekimi, hesap gerekmez.",
+    "canonical": "https://ocularcamera.com/tr/",
+    "lang": "tr"
+  },
+  {
+    "path": "/de/",
+    "title": "Ocular Camera: Filmrezept & RAW-Kamera für iPhone",
+    "description": "Filmrezept und RAW-Kamera für iPhone und iPad. 12 Looks live, speichern, RAW/ProRAW schießen, kein Konto nötig.",
+    "canonical": "https://ocularcamera.com/de/",
+    "lang": "de"
+  },
+  {
+    "path": "/fr/",
+    "title": "Ocular Camera : Recette Film & Appareil RAW pour iPhone",
+    "description": "Recette film et appareil RAW pour iPhone et iPad. Aperçu 12 looks, sauvegardez recettes, photo RAW/ProRAW, sans compte.",
+    "canonical": "https://ocularcamera.com/fr/",
+    "lang": "fr"
+  },
+  {
+    "path": "/es/",
+    "title": "Ocular Camera: Receta de película y cámara RAW para iPhone",
+    "description": "Receta de película y cámara RAW para iPhone y iPad. Previsualiza 12 looks de película, guarda recetas, dispara RAW y ProRAW. Sin cuenta.",
+    "canonical": "https://ocularcamera.com/es/",
+    "lang": "es"
+  },
+  {
+    "path": "/it/",
+    "title": "Ocular Camera: Ricetta Film & Fotocamera RAW per iPhone",
+    "description": "Ricetta film e fotocamera RAW per iPhone e iPad. Anteprima 12 look, salva ricette, scatta RAW e ProRAW, senza account.",
+    "canonical": "https://ocularcamera.com/it/",
+    "lang": "it"
+  },
+  {
+    "path": "/ja/",
+    "title": "Ocular Camera: フィルムレシピとRAWカメラ iPhone向け",
+    "description": "iPhoneやiPad用のフィルムレシピとRAWカメラ。12のフィルムルックをプレビュー、カスタムレシピを保存。RAWやProRAW撮影が可能で、アカウント不要です。",
+    "canonical": "https://ocularcamera.com/ja/",
+    "lang": "ja"
+  },
+  {
+    "path": "/ko/",
+    "title": "Ocular Camera: 필름 레시피 & RAW 카메라 iPhone용",
+    "description": "iPhone 및 iPad용 필름 레시피와 RAW 카메라. 12가지 필름 룩 미리보기, 맞춤 레시피 저장, RAW 및 ProRAW 촬영, 계정 불필요.",
+    "canonical": "https://ocularcamera.com/ko/",
+    "lang": "ko"
+  },
+  {
+    "path": "/zh-hans/",
+    "title": "Ocular Camera: 胶片预设与RAW相机 适用于iPhone",
+    "description": "Ocular Camera提供iPhone和iPad的胶片预设与RAW相机。实时预览12种胶片外观，保存自定义预设，拍摄RAW和ProRAW，无需注册。",
+    "canonical": "https://ocularcamera.com/zh-hans/",
+    "lang": "zh-Hans"
+  },
+  {
+    "path": "/pt/",
+    "title": "Ocular Camera: Receita de Filme & Câmera RAW para iPhone",
+    "description": "Receita de filme e câmera RAW para iPhone e iPad. Pré-visualize 12 looks, salve receitas, fotografe RAW e ProRAW. Sem conta.",
+    "canonical": "https://ocularcamera.com/pt/",
+    "lang": "pt"
+  },
+  {
+    "path": "/support/",
+    "title": "Support & FAQ — Ocular Camera for iPhone & iPad",
+    "description": "Get help with Ocular Camera for iPhone and iPad: custom film recipes, RAW and Apple ProRAW darkroom re-development, restoring purchases, and subscription management.",
+    "canonical": "https://ocularcamera.com/support/",
+    "lang": "en"
+  },
+  {
+    "path": "/privacy/",
+    "title": "Privacy Policy — Ocular Camera for iPhone & iPad",
+    "description": "Ocular Camera collects no personal data, requires no account, uses no third-party tracking, and keeps all photos and RAW files on your device (with optional iCloud sync for custom recipes).",
+    "canonical": "https://ocularcamera.com/privacy/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/standard/",
+    "title": "Standard (STD) Film Look for iPhone | Ocular Camera",
+    "description": "Standard is one of 12 live film looks in Ocular Camera for iPhone and iPad. Balanced true-to-life color and natural skin tones. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/standard/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/calm-chrome/",
+    "title": "Calm Chrome (CC) Film Look for iPhone | Ocular Camera",
+    "description": "Calm Chrome is one of 12 live film looks in Ocular Camera for iPhone and iPad. Muted documentary chrome with deep shadows and restrained warm highlights. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/calm-chrome/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/ash-charcoal/",
+    "title": "Ash Charcoal (AC) Film Look for iPhone | Ocular Camera",
+    "description": "Ash Charcoal is one of 12 live film looks in Ocular Camera for iPhone and iPad. Fine silver-halide monochrome with rich tonal separation. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/ash-charcoal/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/color-negative/",
+    "title": "Color Negative (CN) Film Look for iPhone | Ocular Camera",
+    "description": "Color Negative is one of 12 live film looks in Ocular Camera for iPhone and iPad. Nostalgic color negative contrast with cool teal shadows and warm punchy highlights. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/color-negative/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/nouveau-negative/",
+    "title": "Nouveau Negative (NN) Film Look for iPhone | Ocular Camera",
+    "description": "Nouveau Negative is one of 12 live film looks in Ocular Camera for iPhone and iPad. Amber highlights and deep cinema-grade shadows for golden-hour and night street photography. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/nouveau-negative/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/realistic-ambient/",
+    "title": "Realistic Ambient (RA) Film Look for iPhone | Ocular Camera",
+    "description": "Realistic Ambient is one of 12 live film looks in Ocular Camera for iPhone and iPad. High-fidelity natural color with subtle analog roll-off. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/realistic-ambient/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/ethereal-tone/",
+    "title": "Ethereal Tone (ET) Film Look for iPhone | Ocular Camera",
+    "description": "Ethereal Tone is one of 12 live film looks in Ocular Camera for iPhone and iPad. Soft cinema latitude with understated saturation and gentle highlight retention. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/ethereal-tone/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/vivid-valley/",
+    "title": "Vivid Valley (VV) Film Look for iPhone | Ocular Camera",
+    "description": "Vivid Valley is one of 12 live film looks in Ocular Camera for iPhone and iPad. Deep landscape saturation and vibrant color separation. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/vivid-valley/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/airy-soft/",
+    "title": "Airy Soft (AS) Film Look for iPhone | Ocular Camera",
+    "description": "Airy Soft is one of 12 live film looks in Ocular Camera for iPhone and iPad. Luminous, gentle contrast tailored for portraits and bright daylight. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/airy-soft/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/portrait-neutral-high/",
+    "title": "Portrait Neutral High (PNH) Film Look for iPhone | Ocular Camera",
+    "description": "Portrait Neutral High is one of 12 live film looks in Ocular Camera for iPhone and iPad. Crisp studio and street portrait rendering with structured shadow contrast. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/portrait-neutral-high/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/portrait-neutral-standard/",
+    "title": "Portrait Neutral Standard (PNS) Film Look for iPhone | Ocular Camera",
+    "description": "Portrait Neutral Standard is one of 12 live film looks in Ocular Camera for iPhone and iPad. Smooth, neutral portrait graduation with forgiving skin tone latitude. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/portrait-neutral-standard/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/sepia-warm/",
+    "title": "Sepia Warm (SEP) Film Look for iPhone | Ocular Camera",
+    "description": "Sepia Warm is one of 12 live film looks in Ocular Camera for iPhone and iPad. Archival silver-gelatin warm darkroom print aesthetic. Includes a starting recipe for white balance, tone, dynamic range and grain.",
+    "canonical": "https://ocularcamera.com/film/sepia-warm/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/",
+    "title": "12 Film Looks for iPhone: STD, CC, AC, CN and More | Ocular Camera",
+    "description": "All 12 live analog film looks in Ocular Camera for iPhone and iPad, all of them free, with what each is best for and a starting recipe for each.",
+    "canonical": "https://ocularcamera.com/film/",
+    "lang": "en"
+  },
+  {
+    "path": "/alternatives/vsco/",
+    "title": "VSCO Alternative for iPhone: Film Recipe RAW Camera | Ocular",
+    "description": "Looking for a VSCO alternative on iPhone? Ocular Camera is a film-recipe RAW rangefinder camera with 12 live looks, 7 recipe slots, a RAW darkroom, no account and no tracking.",
+    "canonical": "https://ocularcamera.com/alternatives/vsco/",
+    "lang": "en"
+  },
+  {
+    "path": "/alternatives/halide/",
+    "title": "Halide Alternative for iPhone: Film Recipe RAW Camera | Ocular",
+    "description": "Compare Ocular Camera with Halide Mark III: both shoot RAW with film looks. Ocular adds 7 custom recipe slots, a 14-parameter Q-Menu, recipes stored in EXIF and a free tier with no account.",
+    "canonical": "https://ocularcamera.com/alternatives/halide/",
+    "lang": "en"
+  },
+  {
+    "path": "/alternatives/lightroom-mobile/",
+    "title": "Lightroom Mobile Alternative for Film Looks on iPhone | Ocular",
+    "description": "Skip the editing queue. Ocular Camera applies a film recipe live while you shoot, saves RAW, and lets you re-develop in-app. No Adobe account, and a free tier with full capture.",
+    "canonical": "https://ocularcamera.com/alternatives/lightroom-mobile/",
+    "lang": "en"
+  },
+  {
+    "path": "/alternatives/apple-camera/",
+    "title": "Better Than Apple Camera Photographic Styles? Ocular Film Recipes",
+    "description": "Want more than Photographic Styles? Ocular Camera adds 12 live film looks, custom recipes with Kelvin, tone curve, grain and halation, plus a RAW darkroom, on iPhone and iPad.",
+    "canonical": "https://ocularcamera.com/alternatives/apple-camera/",
+    "lang": "en"
+  },
+  {
+    "path": "/alternatives/",
+    "title": "Ocular Camera Alternatives and Comparisons for iPhone",
+    "description": "How Ocular Camera compares with VSCO, Halide, Lightroom Mobile and the Apple Camera app for film looks, RAW capture and privacy on iPhone.",
+    "canonical": "https://ocularcamera.com/alternatives/",
+    "lang": "en"
+  },
+  {
+    "path": "/faq/",
+    "title": "Film Camera App FAQ: Recipes, RAW, Pricing and Privacy | Ocular Camera",
+    "description": "Answers about film recipe camera apps for iPhone: live film looks, RAW and ProRAW, custom recipes, free vs Pro, privacy and restoring purchases in Ocular Camera.",
+    "canonical": "https://ocularcamera.com/faq/",
+    "lang": "en"
+  },
+  {
+    "path": "/recipes/",
+    "title": "38 Film Recipes for iPhone and iPad | Ocular Camera",
+    "description": "Browse all 38 Ocular film recipes by name and film look. See which three are free and which film each one starts from.",
+    "canonical": "https://ocularcamera.com/recipes/",
+    "lang": "en"
+  },
+  {
+    "path": "/film/compare/",
+    "title": "Compare 12 Film Looks Side by Side | Ocular Camera",
+    "description": "Compare two Ocular film looks on the same street photograph. See changes in color, contrast and shadow detail before choosing a film for your camera.",
+    "canonical": "https://ocularcamera.com/film/compare/",
+    "lang": "en"
+  },
+  {
+    "path": "/angled/",
+    "title": "Angled for iPhone and iPad",
+    "description": null,
+    "canonical": "https://ocularcamera.com/angled/",
+    "lang": "en"
+  },
+  {
+    "path": "/angled/privacy/",
+    "title": "Angled privacy policy",
+    "description": null,
+    "canonical": "https://ocularcamera.com/angled/privacy/",
+    "lang": "en"
+  },
+  {
+    "path": "/angled/support/",
+    "title": "Angled support",
+    "description": null,
+    "canonical": "https://ocularcamera.com/angled/support/",
+    "lang": "en"
+  },
+  {
+    "path": "/angled/terms/",
+    "title": "Angled terms of use",
+    "description": null,
+    "canonical": "https://ocularcamera.com/angled/terms/",
+    "lang": "en"
+  }
+]

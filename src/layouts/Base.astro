@@ -1,0 +1,74 @@
+---
+import '../styles/base.css'
+import archivo from '../assets/fonts/ArchivoSemiExpanded-Bold.woff2?url'
+import figtree from '../assets/fonts/Figtree-Medium.woff2?url'
+import { absolute, ENGLISH, LOCALES, type Locale } from '../i18n/index.ts'
+
+interface Props {
+  title: string
+  description?: string
+  /** Canonical path. Pages without one, such as the 404, stay out of search. */
+  path?: string
+  locale?: Locale
+  schema?: Record<string, unknown>[]
+  preloadPhoto?: string
+}
+
+const { title, description, path, locale = ENGLISH, schema, preloadPhoto } = Astro.props
+const isHome = path === locale.path
+const jsonLd = schema && JSON.stringify({ '@context': 'https://schema.org', '@graph': schema }).replaceAll('<', '\\u003c')
+---
+
+<!doctype html>
+<html lang={locale.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {path ? <link rel="canonical" href={absolute(path)} /> : <meta name="robots" content="noindex" />}
+    {
+      isHome && (
+        <>
+          {LOCALES.map(({ lang, path }) => <link rel="alternate" hreflang={lang} href={absolute(path)} />)}
+          <link rel="alternate" hreflang="x-default" href={absolute('/')} />
+          <link rel="alternate" type="text/plain" href="/llms.txt" title="Ocular Camera LLM Summary" />
+          <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Ocular Camera Full LLM Specification" />
+        </>
+      )
+    }
+    <meta name="theme-color" content="#111215" />
+    <meta name="application-name" content="Ocular Camera" />
+    <meta name="apple-mobile-web-app-title" content="Ocular" />
+    {
+      path && (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="Ocular Camera" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={absolute(path)} />
+          <meta property="og:locale" content={locale.ogLocale} />
+          {isHome &&
+            LOCALES.filter((other) => other !== locale).map(({ ogLocale }) => (
+              <meta property="og:locale:alternate" content={ogLocale} />
+            ))}
+          <meta property="og:image" content={absolute('/og-image.jpg')} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href={archivo} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={figtree} crossorigin />
+    {preloadPhoto && <link rel="preload" as="image" href={preloadPhoto} fetchpriority="high" />}
+    {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+  </head>
+  <body>
+    <a class="skip button" href="#content">{locale.messages['a11y.skip']}</a>
+    <slot />
+  </body>
+</html>

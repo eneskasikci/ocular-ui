@@ -1,0 +1,45 @@
+---
+import Page from '../layouts/Page.astro'
+import FilmPhoto from '../components/FilmPhoto.astro'
+import FilmChip from '../components/FilmChip.astro'
+import RecipeCompare from '../components/RecipeCompare.astro'
+import { ENGLISH, translator } from '../i18n/index.ts'
+import Pricing from '../components/Pricing.astro'
+import { FILMS } from '../data/films.ts'
+import { PLANS } from '../data/plans.ts'
+import { breadcrumbs } from '../data/schema.ts'
+import { OCULAR_CURATED_RECIPES, OCULAR_FILM_STOCKS } from '../generated/ocularSpec.ts'
+
+const recipes = OCULAR_CURATED_RECIPES.curatedPresets.map(recipe => {
+  const stock = OCULAR_FILM_STOCKS.find(item => item.id === recipe.stockId)
+  const film = FILMS.find(item => item.code === stock?.code)
+  if (!film) throw new Error('Missing film for ' + recipe.name)
+  return { ...recipe, film }
+})
+---
+<Page title="38 Film Recipes for iPhone and iPad | Ocular Camera"
+  description="Browse all 38 Ocular film recipes by name and film look. See which three are free and which film each one starts from."
+  path="/recipes/" campaign="recipe-library" schema={[breadcrumbs(['Film recipes', '/recipes/'])]}>
+  <FilmPhoto slot="photo" film={recipes[0]!.film} eager />
+  <Fragment slot="cover"><h1>Film recipes</h1><p>38 recipes · Ocular 2.0</p></Fragment>
+  <p class="lead">In the camera, open the film drawer and choose Curated. Tap a recipe to preview it in your own light.</p>
+  <p><a href="/film/compare/">Compare the base films on the same frame</a></p>
+  <h2>The three free recipes</h2>
+  <p>Pick one, then drag across a photo to compare.</p>
+  <RecipeCompare t={translator(ENGLISH)} photos={[{ slug: 'coast', width: 720, height: 1081 }, { slug: 'castle', width: 1080, height: 720 }, { slug: 'gate', width: 720, height: 1081 }]} />
+  <h2>All {recipes.length} recipes</h2>
+  <ul class="recipes">
+    {recipes.map(r => (
+      <li id={r.id}>
+        <span>{r.slotCode}</span><strong>{r.name}</strong>{r.hasSpectralStock ? <span aria-hidden="true" /> : <FilmChip film={r.film} />}<small>{PLANS.starterSlots.includes(r.slotCode) ? 'Included' : 'Pro'}</small>
+      </li>
+    ))}
+  </ul>
+  <Pricing />
+</Page>
+<style>
+  ul.recipes { list-style:none; margin:0; padding:0 }
+  li { display:grid; grid-template-columns: 2.3em 1fr auto 4.6em; gap:8px; align-items:center; min-height:64px; border-top:1px solid #ffffff38; scroll-margin-top:calc(var(--bar) + 18px) }
+  li > span:first-child, small { font-size:14px; color:#cdc9bf }
+  small { text-align:right }
+</style>

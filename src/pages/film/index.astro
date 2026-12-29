@@ -1,0 +1,43 @@
+---
+import FilmChip from '../../components/FilmChip.astro'
+import FilmPhoto from '../../components/FilmPhoto.astro'
+import Pricing from '../../components/Pricing.astro'
+import { FILMS, filmBySlug, filmPath } from '../../data/films.ts'
+import { breadcrumbs } from '../../data/schema.ts'
+import Page from '../../layouts/Page.astro'
+---
+
+<Page
+  title="12 Film Looks for iPhone: STD, CC, AC, CN and More | Ocular Camera"
+  description="All 12 live analog film looks in Ocular Camera for iPhone and iPad, all of them free, with what each is best for and a starting recipe for each."
+  path="/film/"
+  schema={[breadcrumbs(['Film looks', '/film/'])]}
+  campaign="film-hub"
+>
+  <FilmPhoto slot="photo" film={filmBySlug('calm-chrome')} eager />
+  <Fragment slot="cover"><h1>12 film looks for iPhone and iPad</h1><p>Twelve looks, one frame.</p></Fragment>
+  <p class="lead">
+    Every look previews live in the Ocular viewfinder, saves in your recipe, and can be swapped later on any RAW photo with Ocular
+    Pro. All 12 are free.
+  </p>
+  <div class="actions">
+    <a class="button" href="/film/compare/">Compare two looks</a>
+    <a class="button quiet" href="/recipes/">Explore recipes</a>
+  </div>
+  <ul class="tiles">
+    {
+      FILMS.map((film) => (
+        <li>
+          <a href={filmPath(film)}>
+            <FilmPhoto {film} />
+            <h2>
+              {film.name} <FilmChip {film} />
+            </h2>
+          </a>
+          <p>{film.summary}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <Pricing />
+</Page>

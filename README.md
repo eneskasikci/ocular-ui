@@ -1,66 +1,62 @@
 # Ocular Camera site
 
-[Ocular Camera](https://ocularcamera.com) is a film recipe and RAW camera app for iPhone and iPad. Its site opens with a gallery, followed by five film frames, a Free and Pro comparison, and privacy and download information.
+The website of [Ocular Camera](https://ocularcamera.com), a film recipe and RAW camera app for iPhone and iPad. It is a static [Astro](https://astro.build) site: every page is plain HTML, and only the home page and the question search load a script.
 
 ## Develop
 
-Use Node.js 22 or later and npm. Run these commands from the repository root.
+Use Node.js 22.18 or later.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-A fresh checkout can run the site and test the layout. For the full gallery and film samples, see [Photography](#photography).
+The photos are personal and stay out of git, so a fresh checkout shows empty frames. See [Photos](#photos).
 
 ## Check a change
 
 ```sh
 npm run lint
-npm test
+npm run check          # types, and every language has every text
 npm run build
-npm run check:ios
+npm test               # addresses, titles, links and security policy of dist/
 npx playwright install chromium --only-shell
-npm run test:browser
+npm run test:browser   # uses dist/ as a visitor would
 ```
 
-The browser suite starts its own Vite preview using the existing production build. Rebuild after edits. The suite checks five viewport sizes from 375×667 through 1440×900 and a reduced-motion desktop session. It exercises stock controls, navigation, keyboard focus, comparison zoom, the language switcher and the App Store link. CI runs lint, unit tests, the build and Chromium checks on pull requests and pushes to main.
+The tests read `dist/`, so build first.
 
-To verify iOS parity, confirm that `../Ocular/scripts/sync-ocular-site.py` exists. The check skips when the sibling checkout is missing. Run `npm run sync:ios` to regenerate `src/generated/ocularSpec.ts` and synced assets from Ocular, then inspect the diff and rerun the checks.
+## Where things are
 
-## Where to make changes
-
-| File | Responsibility |
+| Path | What it holds |
 | --- | --- |
-| `src/main.tsx` | Locale resolution and React bootstrap |
-| `src/config.ts` | Shared links, scene IDs, frame positions and photo metadata |
-| `src/components/App.tsx` | Locale and Motion providers |
-| `src/components/HeroSlideshow.tsx` | Responsive gallery, pause, drag and arrow controls |
-| `src/components/FilmStrip.tsx` | Page composition and scrolling filmstrip |
-| `src/components/useFilmNavigation.ts` | Viewport selection, fragment navigation and active frame |
-| `src/components/FilmFrame.tsx` | Frame layout, rails and labels |
-| `src/components/StockProofSwitcher.tsx` | Five renderings of the same scene |
-| `src/components/Capture.tsx` | Native dialogs and Free/Pro and RAW range controls |
-| `src/components/TiersStage.tsx` | Aligned plan comparison and trial information |
-| `src/components/PrivacyStage.tsx` | Privacy and final download section |
-| `src/styles/app.css` | Tailwind theme, local fonts, snapping and motion preferences |
+| `src/pages/` | One file for each address |
+| `src/components/Home.astro` | The sections of the home page |
+| `src/layouts/` | `Base` has the document head, `Page` the photo-and-text layout of the other pages |
+| `src/data/` | Films, plans, comparisons, questions and structured data |
+| `src/i18n/messages/` | The home page texts in ten languages |
+| `src/scripts/` | Film dial, scroll animations, shutter, exposure ring and question search |
+| `src/styles/` | `base` for every page, then `home` or `page` |
+| `public/angled/` | The pages of Angled, a separate app |
 
-The site uses React, TypeScript, Vite, Tailwind CSS and Motion. At 1100×850 and above, native scroll snapping drives the sticky filmstrip. Shorter or narrower screens and visitors who prefer reduced motion get the stacked layout. Keep the media queries in the navigation hook and stylesheet aligned.
+`src/data/plans.ts` states what Free and Pro include. Film names and codes come from the app through `src/generated/ocularSpec.ts`; `npm run sync:ios` regenerates that file from the sibling `../Ocular` checkout. The script currently stops, because it still looks for `QuickMenuGridView.swift`, which the app redesign removed.
 
-## Languages and static pages
+## Addresses
 
-Keep the ten message modules in `src/i18n/locales/` aligned. Vitest checks keys, placeholders, plan rows and sitemap output. The build runs `scripts/build-seo-pages.mjs` for the static content pages and the Vite plugin in `scripts/vite-i18n-static.ts` for localized HTML, hreflang, JSON-LD, fallback content and the sitemap.
+Search engines and shared links use these pages, so their addresses, titles and descriptions do not change. `tests/routes.json` lists them and `npm test` checks them, along with the section links such as `/#darkroom`. If a page has to move, add a redirect to `public/_redirects`.
 
-## Photography
+## Languages
 
-Gallery originals in `photos-src/` and generated variants in `public/photos/` stay local. On the publishing Mac, `scripts/build-photos.sh` uses sips, cwebp and avifenc to generate responsive WebP and AVIF files. The five stock-proof WebPs also need to be present in `public/photos/`. The browser suite checks stock image decoding when the local samples are available.
+Edit the English in `src/i18n/messages/en.json`, delete the changed keys from the other files, and run `npm run translate`. It fills the gaps with the local Ollama model that the app uses, and needs the `../Ocular` checkout. If a translation is wrong, explain the meaning in `src/i18n/notes.json` and translate that key again.
 
-App captures and the two web-sized ceiling images live in `public/captures/`. The RAW comparison pairs a DNG preview with the matching Ocular HEIC export. Keep source files outside the public directory and strip metadata when encoding web copies.
+## Photos
 
-## Deployment
+`npm run photos` builds `public/photos/` from the originals in `photos-src/`. Both folders are ignored by git. It needs macOS and `brew install webp libavif`. `src/data/photos.ts` lists the full-bleed photos and their widths, and the film stills are in `photos-src/film/`. The four `darkroom-*.webp` frames are one RAW photo developed with the app's own film pipeline, through `../Ocular/scripts/luts/ocular-render.sh`.
 
-Publishing to Cloudflare Pages is separate from merging into main. On the Mac with the local photography, `./deploy.sh` checks source files, generates and verifies gallery variants, runs lint and the production build, then uploads `dist/` using Wrangler. The script is local and git-ignored. Keep automatic Git deployments disabled while gallery assets are local.
+## Deploy
+
+Merging to `main` publishes nothing. On the Mac that has the photos, `./deploy.sh` builds, runs every check and uploads `dist/` to Cloudflare Pages. The script is local and ignored by git.
 
 ## Licence
 
-No project licence has been selected. Self-hosted fonts retain their SIL OFL 1.1 licence.
+No project licence has been selected. The fonts, Archivo and Figtree, use the SIL Open Font License 1.1.

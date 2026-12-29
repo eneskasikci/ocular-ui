@@ -1,0 +1,42 @@
+---
+/** The free recipes on one or more photos. Radios pick the recipe, a range input wipes before and after. */
+import { OCULAR_CURATED_RECIPES } from '../generated/ocularSpec.ts'
+import type { Translate } from '../i18n/index.ts'
+import Icon from './Icon.astro'
+
+interface Props {
+  t: Translate
+  photos: { slug: 'coast' | 'castle' | 'gate'; width: number; height: number }[]
+}
+
+const { t, photos } = Astro.props
+const recipes = OCULAR_CURATED_RECIPES.curatedPresets.slice(0, 3)
+const src = (slug: string, version: string) => `/photos/recipes/${slug}-${version}.webp`
+---
+
+<div class="recipe-compare">
+  <fieldset>
+    <legend class="sr">{t('recipe.pick')}</legend>
+    {recipes.map((recipe, i) => (
+      <label><input type="radio" name="recipe" value={i + 1} checked={i === 0} /><span><b>{recipe.slotCode}</b> {recipe.name}</span></label>
+    ))}
+  </fieldset>
+  <div class="shots">
+    {photos.map(({ slug, width, height }) => (
+      <div class:list={['shot', 'wipe', { wide: width > height }]}>
+        {recipes.map((recipe, i) => (
+          <img class={`after r${i + 1}`} src={src(slug, `r${i + 1}`)} alt={t('recipe.photo', { name: recipe.name })} {width} {height} loading="lazy" />
+        ))}
+        <img class="before" src={src(slug, 'before')} alt="" {width} {height} loading="lazy" />
+        <span class="tag left">{t('recipe.before')}</span>
+        <span class="tag right">{t('recipe.after')}</span>
+        <div class="line"><Icon name="compare" /></div>
+        <input type="range" min="0" max="100" value="50" aria-label={t('recipe.compare')} />
+      </div>
+    ))}
+  </div>
+</div>
+<script>
+  for (const input of document.querySelectorAll<HTMLInputElement>('.recipe-compare input[type=range]'))
+    input.addEventListener('input', () => input.parentElement!.style.setProperty('--split', `${input.value}%`))
+</script>

@@ -1,0 +1,17 @@
+---
+import Photo from '../components/Photo.astro'
+import Page from '../layouts/Page.astro'
+---
+
+<Page title="Page Not Found — Ocular Camera">
+  <Photo slot="photo" slug="rainy-night-neon-street" sizes="(max-width: 800px) 100vw, 38vw" eager />
+  <Fragment slot="cover"><h1>That page isn't in the viewfinder</h1></Fragment>
+  <p class="lead">
+    Error 404: the link you followed doesn't exist on <code>ocularcamera.com</code>. Jump straight to what you need below.
+  </p>
+  <p class="actions">
+    <a class="button" href="/">Ocular Home</a>
+    <a class="button quiet" href="/film/">Film looks</a>
+    <a class="button quiet" href="/support/">Support</a>
+  </p>
+</Page>

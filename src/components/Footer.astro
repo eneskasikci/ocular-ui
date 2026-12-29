@@ -1,0 +1,40 @@
+---
+import { EULA_URL, SUPPORT_EMAIL } from '../config.ts'
+import { ENGLISH, LOCALES, translator, type Locale } from '../i18n/index.ts'
+
+interface Props {
+  locale?: Locale
+}
+
+const { locale = ENGLISH } = Astro.props
+const t = translator(locale)
+const isHome = Astro.url.pathname === locale.path
+---
+
+<footer class="foot">
+  <div class="foot-row">
+    <a class="logo" href={locale.path}>OCULAR</a>
+    <nav aria-label={t('a11y.footerNav')}>
+      <a href="/film/">{t('footer.looks')}</a>
+      <a href="/recipes/">{t('nav.recipes')}</a>
+      <a href="/alternatives/">{t('footer.compare')}</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/support/">{t('footer.support')}</a>
+      <a href="/privacy/">{t('footer.privacy')}</a>
+      <a href={EULA_URL}>{t('footer.terms')}</a>
+      <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+    </nav>
+  </div>
+  <div class="foot-row small">
+    <small>{t('footer.trademark')}</small>
+    <nav aria-label={t('a11y.language')}>
+      {
+        LOCALES.map(({ path, lang, label }) => (
+          <a href={path} hreflang={lang} lang={lang} aria-current={isHome && path === locale.path ? 'page' : undefined}>
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</footer>

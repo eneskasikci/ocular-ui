@@ -1,51 +1,49 @@
-import { createContext, createElement, useCallback, useContext, useMemo, type ReactNode } from 'react'
-import en from './locales/en.ts'
-import { format, LOCALE_META, localeFromPathname, localePath, SUPPORTED_LOCALES, type Locale, type MessageKey, type Messages } from './types.ts'
-export * from './types.ts'
-export const BANNER_DISMISSED_KEY = 'ocular-lang-banner-dismissed'
-const CACHE: Partial<Record<Locale, Messages>> = { en }
-const LOADERS = import.meta.glob<{ default: Messages }>(['./locales/*.ts', '!./locales/en.ts'])
-export const getCachedMessages = (locale: Locale) => CACHE[locale]
-export async function loadMessages(locale: Locale): Promise<Messages> {
-  if (CACHE[locale]) return CACHE[locale]
-  const load = LOADERS[`./locales/${locale}.ts`]
-  return load ? (CACHE[locale] = (await load()).default) : en
+import { SITE_URL } from '../config.ts'
+import de from './messages/de.json' with { type: 'json' }
+import en from './messages/en.json' with { type: 'json' }
+import es from './messages/es.json' with { type: 'json' }
+import fr from './messages/fr.json' with { type: 'json' }
+import it from './messages/it.json' with { type: 'json' }
+import ja from './messages/ja.json' with { type: 'json' }
+import ko from './messages/ko.json' with { type: 'json' }
+import ptBR from './messages/pt-BR.json' with { type: 'json' }
+import tr from './messages/tr.json' with { type: 'json' }
+import zhHans from './messages/zh-Hans.json' with { type: 'json' }
+
+type Messages = typeof en
+export type MessageKey = keyof Messages
+
+export interface Locale {
+  /** Home page path. These URLs are indexed, so they never change. */
+  path: string
+  lang: string
+  label: string
+  ogLocale: string
+  /** Every language file must have every key: a missing one fails `npm run check`. */
+  messages: Messages
 }
-export function matchLocale(raw: string): Locale | null {
-  const norm = raw.trim().toLowerCase().replace(/_/g, '-')
-  if (!norm) return null
-  const exact = SUPPORTED_LOCALES.find((c) => c.toLowerCase() === norm || LOCALE_META[c].slug === norm)
-  if (exact) return exact
-  const [base, sub] = norm.split('-')
-  if (base === 'zh') return !sub || sub === 'hans' || sub === 'cn' || sub === 'sg' ? 'zh-Hans' : null
-  return base === 'pt' ? 'pt-BR' : (SUPPORTED_LOCALES.find((c) => c.toLowerCase() === base) ?? null)
-}
-export const detectBrowserLocale = () => (typeof navigator === 'undefined' ? null : (navigator.languages?.length ? navigator.languages : [navigator.language]).map((l) => (l ? matchLocale(l) : null)).find(Boolean) ?? null)
-export function applyDocumentMeta(locale: Locale, messages: Messages) {
-  if (typeof document === 'undefined') return
-  document.documentElement.lang = LOCALE_META[locale].htmlLang
-  document.title = messages['meta.title']
-  document.querySelector('meta[name="description"]')?.setAttribute('content', messages['meta.description'])
-}
-export const resolveInitialLocale = (): Locale => (typeof window === 'undefined' ? 'en' : (localeFromPathname(window.location.pathname) ?? 'en'))
-export function redirectLegacyLangParam(): boolean {
-  if (typeof window === 'undefined') return false
-  const params = new URLSearchParams(window.location.search)
-  const matched = params.get('lang') ? matchLocale(params.get('lang')!) : null
-  if (!matched) return false
-  params.delete('lang')
-  const target = `${localePath(matched)}${params.toString() ? `?${params}` : ''}${window.location.hash}`
-  if (target === `${window.location.pathname}${window.location.search}${window.location.hash}`) return false
-  window.location.replace(target)
-  return true
-}
-export interface I18nContextValue { locale: Locale; setLocale: (next: Locale) => void; messages: Messages; t: (key: MessageKey, vars?: Record<string, string | number>) => string; format: typeof format }
-const I18nContext = createContext<I18nContextValue | null>(null)
-export function I18nProvider({ initialLocale, children }: { initialLocale?: Locale; children: ReactNode }) {
-  const locale = initialLocale ?? resolveInitialLocale()
-  const messages = CACHE[locale] ?? en
-  const setLocale = useCallback((next: Locale) => { if (next !== locale && typeof window !== 'undefined') window.location.assign(`${localePath(next)}${window.location.hash}`) }, [locale])
-  const value = useMemo<I18nContextValue>(() => ({ locale, setLocale, messages, t: (k: MessageKey, vars) => (vars ? format(messages[k], vars) : messages[k]), format }), [locale, setLocale, messages])
-  return createElement(I18nContext, { value }, children)
-}
-export const useI18n = () => { const ctx = useContext(I18nContext); if (!ctx) throw new Error('useI18n must be used within I18nProvider'); return ctx }
+
+export const ENGLISH: Locale = { path: '/', lang: 'en', label: 'English', ogLocale: 'en_US', messages: en }
+
+export const LOCALES: Locale[] = [
+  ENGLISH,
+  { path: '/tr/', lang: 'tr', label: 'Türkçe', ogLocale: 'tr_TR', messages: tr },
+  { path: '/de/', lang: 'de', label: 'Deutsch', ogLocale: 'de_DE', messages: de },
+  { path: '/fr/', lang: 'fr', label: 'Français', ogLocale: 'fr_FR', messages: fr },
+  { path: '/es/', lang: 'es', label: 'Español', ogLocale: 'es_ES', messages: es },
+  { path: '/it/', lang: 'it', label: 'Italiano', ogLocale: 'it_IT', messages: it },
+  { path: '/ja/', lang: 'ja', label: '日本語', ogLocale: 'ja_JP', messages: ja },
+  { path: '/ko/', lang: 'ko', label: '한국어', ogLocale: 'ko_KR', messages: ko },
+  { path: '/zh-hans/', lang: 'zh-Hans', label: '简体中文', ogLocale: 'zh_CN', messages: zhHans },
+  { path: '/pt/', lang: 'pt', label: 'Português', ogLocale: 'pt_BR', messages: ptBR },
+]
+
+export const absolute = (path: string) => `${SITE_URL}${path}`
+
+/** Returns a lookup that also fills `{placeholders}`. */
+export const translator =
+  ({ messages }: Locale) =>
+  (key: MessageKey, values: Record<string, string> = {}) =>
+    messages[key].replace(/\{(\w+)\}/g, (slot, name: string) => values[name] ?? slot)
+
+export type Translate = ReturnType<typeof translator>

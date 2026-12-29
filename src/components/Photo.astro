@@ -1,0 +1,25 @@
+---
+import { PHOTOS, photoUrl, type PhotoSlug } from '../data/photos.ts'
+
+interface Props {
+  slug: PhotoSlug
+  sizes: string
+  eager?: boolean
+}
+
+const { slug, sizes, eager = false } = Astro.props
+const srcset = (format: 'avif' | 'webp') =>
+  PHOTOS[slug].map((width) => `${photoUrl(slug, width, format)} ${width}w`).join(', ')
+---
+
+<picture>
+  <source type="image/avif" srcset={srcset('avif')} {sizes} />
+  <img
+    src={photoUrl(slug, PHOTOS[slug].at(-1)!, 'webp')}
+    srcset={srcset('webp')}
+    {sizes}
+    alt=""
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+  />
+</picture>

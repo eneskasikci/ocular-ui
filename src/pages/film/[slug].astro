@@ -1,0 +1,83 @@
+---
+import FilmChip from '../../components/FilmChip.astro'
+import FilmPhoto from '../../components/FilmPhoto.astro'
+import Pricing from '../../components/Pricing.astro'
+import Questions from '../../components/Questions.astro'
+import { FILMS, filmPath } from '../../data/films.ts'
+import { breadcrumbs, faqPage } from '../../data/schema.ts'
+import Page from '../../layouts/Page.astro'
+
+export const getStaticPaths = () => FILMS.map((film) => ({ params: { slug: film.slug }, props: { film } }))
+
+const { film } = Astro.props
+const { name, code, recipe } = film
+const path = filmPath(film)
+const rows: [string, string][] = [
+  ['Film', name],
+  ['White balance', recipe.wb],
+  ['Highlights', recipe.highlights],
+  ['Shadows', recipe.shadows],
+  ['Dynamic range', recipe.range],
+  ['Grain', recipe.grain],
+]
+if (recipe.halation !== 'Off') rows.push(['Halation (Pro)', recipe.halation])
+const questions = [
+  { q: `Is ${name} free in Ocular Camera?`, a: `Yes. ${name} (${code}) is free, like all 12 film looks in Ocular.` },
+  { q: `What is ${name} best for?`, a: `${name} suits ${film.best.join(', ')}.` },
+  {
+    q: `Can I apply ${name} after shooting RAW?`,
+    a: 'Yes, with Ocular Pro. Shoot RAW or Apple ProRAW, open the photo in the Ocular darkroom, and switch to this look on the 35mm strip without touching the original file.',
+  },
+]
+---
+
+<Page
+  title={`${name} (${code}) Film Look for iPhone | Ocular Camera`}
+  description={`${name} is one of 12 live film looks in Ocular Camera for iPhone and iPad. ${film.summary} Includes a starting recipe for white balance, tone, dynamic range and grain.`}
+  {path}
+  schema={[breadcrumbs(['Film looks', '/film/'], [name, path]), faqPage(questions)]}
+  campaign={`film-${film.slug}`}
+>
+  <FilmPhoto slot="photo" {film} alt={`A Stockholm street in the ${name} film look`} eager />
+  <Fragment slot="cover">
+    <h1>{name} <small>film look for iPhone</small></h1>
+    <p><a href="/film/">← Film looks</a></p>
+  </Fragment>
+  <p class="lead">{film.summary} {film.angle}</p>
+  <ul class="tags"><li><FilmChip {film} /></li><li>Free</li><li>Live in the viewfinder</li><li>RAW re-developable</li></ul>
+  <section>
+    <h2>What {name} is best for</h2>
+    <ul>{film.best.map((use) => <li>{use}</li>)}</ul>
+  </section>
+  <section>
+    <h2>A starting recipe for {name}</h2>
+    <p>Save this as a custom recipe (C1 is free) and adjust to the scene. These are suggested starting values, not fixed settings.</p>
+    <dl class="card">
+      {rows.map(([setting, value]) => <div><dt>{setting}</dt><dd>{value}</dd></div>)}
+    </dl>
+  </section>
+  <div class="actions">
+    <a class="button" href={`/film/compare/?left=${film.slug}`}>Compare {name}</a>
+    <a class="button quiet" href="/recipes/">Browse recipes</a>
+  </div>
+  <Pricing />
+  <section>
+    <h2>Questions about {name}</h2>
+    <Questions {questions} />
+  </section>
+  <section>
+    <h2>More film looks</h2>
+    <ul class="labels">
+      {
+        FILMS.filter((other) => other !== film).map((other) => (
+          <li>
+            <a class="label" href={filmPath(other)} style={`--paper:${other.paper};--print:${other.print}`}>
+              <b>{other.code}</b>
+              <span>{other.name}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Page>

@@ -1,0 +1,11 @@
+---
+import type { Film } from '../data/films.ts'
+
+interface Props {
+  film: Film
+}
+
+const { film } = Astro.props
+---
+
+<span class="chip" style={`--paper:${film.paper};--print:${film.print}`}>{film.code}</span>

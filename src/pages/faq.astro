@@ -1,0 +1,29 @@
+---
+import Photo from '../components/Photo.astro'
+import Pricing from '../components/Pricing.astro'
+import Questions from '../components/Questions.astro'
+import { FAQ } from '../data/faq.ts'
+import { PLANS } from '../data/plans.ts'
+import { breadcrumbs, faqPage } from '../data/schema.ts'
+import Page from '../layouts/Page.astro'
+---
+
+<Page
+  title="Film Camera App FAQ: Recipes, RAW, Pricing and Privacy | Ocular Camera"
+  description="Answers about film recipe camera apps for iPhone: live film looks, RAW and ProRAW, custom recipes, free vs Pro, privacy and restoring purchases in Ocular Camera."
+  path="/faq/"
+  schema={[breadcrumbs(['FAQ', '/faq/']), faqPage(FAQ)]}
+  campaign="faq"
+>
+  <Photo slot="photo" slug="twilight-promenade-halation" sizes="(max-width: 800px) 100vw, 38vw" eager />
+  <Fragment slot="cover"><h1>Film camera app FAQ</h1><p>Camera, recipes and RAW.</p></Fragment>
+  <p class="lead">
+    Short answers about film recipes, .cube LUTs, RAW capture, pricing and privacy in Ocular Camera. For purchase or app
+    issues, see <a href="/support/">Support</a>.
+  </p>
+  <section><h2>Frequently asked questions</h2><Questions questions={FAQ} search /></section>
+  <Pricing />
+  <p class="fine">
+    Related: <a href="/film/">all {PLANS.filmCount} film looks</a>, <a href="/recipes/">all {PLANS.recipeCount} film recipes</a>, <a href="/film/compare/">side-by-side look comparison</a> and <a href="/alternatives/">camera comparisons</a>.
+  </p>
+</Page>

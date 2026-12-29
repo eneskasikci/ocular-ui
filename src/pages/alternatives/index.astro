@@ -1,0 +1,38 @@
+---
+import Photo from '../../components/Photo.astro'
+import Pricing from '../../components/Pricing.astro'
+import { ALTERNATIVES } from '../../data/alternatives.ts'
+import { PLANS } from '../../data/plans.ts'
+import { breadcrumbs } from '../../data/schema.ts'
+import Page from '../../layouts/Page.astro'
+---
+
+<Page
+  title="Ocular Camera Alternatives and Comparisons for iPhone"
+  description="How Ocular Camera compares with VSCO, Halide, Lightroom Mobile and the Apple Camera app for film looks, RAW capture and privacy on iPhone."
+  path="/alternatives/"
+  schema={[breadcrumbs(['Compare', '/alternatives/'])]}
+  campaign="alt-hub"
+>
+  <Photo slot="photo" slug="autumn-canal-reflection" sizes="(max-width: 800px) 100vw, 38vw" eager />
+  <Fragment slot="cover"><h1>Ocular Camera compared</h1><p>Choose a camera to compare.</p></Fragment>
+  <p class="lead">Honest side-by-sides for people choosing a film-look camera on iPhone.</p>
+  <div class="actions">
+    <a class="button" href="/recipes/">Explore all {PLANS.recipeCount} recipes</a>
+    <a class="button quiet" href="/film/compare/">Compare film looks</a>
+  </div>
+  <ul class="tiles wide">
+    {
+      ALTERNATIVES.map(({ slug, name, photo, summary }) => (
+        <li>
+          <a href={`/alternatives/${slug}/`}>
+            <Photo slug={photo} sizes="(max-width: 800px) 50vw, 27vw" />
+            <h2>Ocular vs {name}</h2>
+          </a>
+          <p>{summary}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <Pricing />
+</Page>

@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+.astro
 dist-ssr
 *.local
 
@@ -39,5 +40,7 @@ public/photos/
 deploy.sh
 .wrangler/
 
-# Original photo sources for scripts/build-photos.sh (personal, excluded from git)
+# Original photo sources for scripts/build-photos.ts (personal, excluded from git)
 photos-src/
+
+__pycache__

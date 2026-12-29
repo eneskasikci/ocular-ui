@@ -1,0 +1,14 @@
+---
+import { filmPhoto, type Film } from '../data/films.ts'
+
+interface Props {
+  film: Film
+  alt?: string
+  eager?: boolean
+  id?: string
+}
+
+const { film, alt = '', eager = false, id } = Astro.props
+---
+
+<img {id} src={filmPhoto(film)} {alt} width="640" height="854" loading={eager ? 'eager' : 'lazy'} />

@@ -1,0 +1,14 @@
+---
+const PATHS = {
+  menu: 'M4 8h16M4 16h16',
+  previous: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
+  compare: 'M8 7l-5 5 5 5M16 7l5 5-5 5',
+}
+
+interface Props {
+  name: keyof typeof PATHS
+}
+---
+
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[Astro.props.name]}></path></svg>

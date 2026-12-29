@@ -1,0 +1,58 @@
+---
+import Photo from '../../components/Photo.astro'
+import Pricing from '../../components/Pricing.astro'
+import Questions from '../../components/Questions.astro'
+import { ALTERNATIVES } from '../../data/alternatives.ts'
+import { PLANS } from '../../data/plans.ts'
+import { breadcrumbs, faqPage } from '../../data/schema.ts'
+import Page from '../../layouts/Page.astro'
+
+export const getStaticPaths = () => ALTERNATIVES.map((app) => ({ params: { slug: app.slug }, props: { app } }))
+
+const { app } = Astro.props
+const path = `/alternatives/${app.slug}/`
+---
+
+<Page
+  title={app.title}
+  description={app.description}
+  {path}
+  schema={[breadcrumbs(['Compare', '/alternatives/'], [app.name, path]), faqPage(app.faq)]}
+  campaign={`alt-${app.slug}`}
+>
+  <Photo slot="photo" slug={app.photo} sizes="(max-width: 800px) 100vw, 38vw" eager />
+  <Fragment slot="cover"><h1>Ocular vs {app.name}</h1><p><a href="/alternatives/">← Compare</a></p></Fragment>
+  <h2 class="opening">{app.heading}</h2>
+  <p class="lead">{app.verdict}</p>
+  <section>
+    <h2>At a glance</h2>
+    <table>
+      <thead><tr><td></td><th scope="col">{app.name}</th><th scope="col">Ocular Camera</th></tr></thead>
+      <tbody>
+        {app.rows.map(([subject, other, ocular]) => <tr><th scope="row">{subject}</th><td>{other}</td><td>{ocular}</td></tr>)}
+      </tbody>
+    </table>
+    <p class="fine">
+      Comparison reflects general positioning and may change as apps update. Check each app's App Store page for current
+      features and pricing. {app.name} and other names belong to their owners; Ocular is not affiliated with them.
+    </p>
+  </section>
+  <section><h2>Which should you pick?</h2><p>{app.pick}</p></section>
+  <Pricing />
+  <section><h2>Common questions</h2><Questions questions={app.faq} /></section>
+  <section>
+    <h2>More comparisons</h2>
+    <div class="actions">
+      {
+        ALTERNATIVES.filter((other) => other !== app).map((other) => (
+          <a class="button quiet" href={`/alternatives/${other.slug}/`}>
+            Ocular vs {other.name}
+          </a>
+        ))
+      }
+    </div>
+  </section>
+  <p class="fine">
+    Related: <a href="/film/">all {PLANS.filmCount} film looks</a>, <a href="/recipes/">all {PLANS.recipeCount} film recipes</a>, <a href="/film/compare/">side-by-side look comparison</a> and the <a href="/faq/">FAQ</a>.
+  </p>
+</Page>

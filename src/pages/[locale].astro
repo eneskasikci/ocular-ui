@@ -1,0 +1,14 @@
+---
+import Home from '../components/Home.astro'
+import { ENGLISH, LOCALES } from '../i18n/index.ts'
+
+export const getStaticPaths = () =>
+  LOCALES.filter((locale) => locale !== ENGLISH).map((locale) => ({
+    params: { locale: locale.path.slice(1, -1) },
+    props: { locale },
+  }))
+
+const { locale } = Astro.props
+---
+
+<Home {locale} />

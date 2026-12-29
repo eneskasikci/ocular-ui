@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 250">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#070807" />
+      <stop offset="0.3" stop-color="#353434" />
+      <stop offset="0.7" stop-color="#111" />
+      <stop offset="1" stop-color="#080808" />
+    </linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#111" />
+      <stop offset="0.13" stop-color="#575757" />
+      <stop offset="0.26" stop-color="#151515" />
+      <stop offset="0.55" stop-color="#303030" />
+      <stop offset="0.9" stop-color="#040404" />
+      <stop offset="1" stop-color="#373737" />
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.6" />
+      <stop offset="0.18" stop-color="#000" stop-opacity="0" />
+      <stop offset="0.32" stop-color="#fff" stop-opacity="0.2" />
+      <stop offset="0.55" stop-color="#000" stop-opacity="0" />
+      <stop offset="0.8" stop-color="#000" stop-opacity="0.2" />
+      <stop offset="1" stop-color="#000" stop-opacity="0.6" />
+    </linearGradient>
+    <pattern id="stripes" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="14" height="32" fill="#923627" />
+      <rect x="14" width="12" height="32" fill="#dd6029" />
+      <rect x="26" width="6" height="32" fill="#f4d278" />
+    </pattern>
+    <clipPath id="art">
+      <polygon points="5,146 175,108 175,227.5 5,227.5" />
+    </clipPath>
+  </defs>
+  <rect x="5" y="0" width="170" height="250" rx="14" fill="url(#body)" />
+  <rect x="5" y="22.5" width="170" height="205" fill="#f2bb49" />
+  <rect x="5" y="108" width="170" height="119.5" fill="url(#stripes)" clip-path="url(#art)" />
+  <rect x="5" y="22.5" width="170" height="205" fill="url(#sheen)" />
+  <rect x="0" y="0" width="180" height="18" rx="5" fill="url(#cap)" />
+  <rect x="0" y="232" width="180" height="18" rx="5" fill="url(#cap)" />
+</svg>

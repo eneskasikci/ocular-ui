@@ -1,0 +1,246 @@
+---
+import { storeUrl } from '../config.ts'
+import { FILMS, filmBySlug, filmPath, filmPhoto } from '../data/films.ts'
+import type { PhotoSlug } from '../data/photos.ts'
+import { homeGraph } from '../data/schema.ts'
+import { translator, type Locale, type MessageKey } from '../i18n/index.ts'
+import Base from '../layouts/Base.astro'
+import FilmPhoto from './FilmPhoto.astro'
+import Footer from './Footer.astro'
+import Header from './Header.astro'
+import Icon from './Icon.astro'
+import Photo from './Photo.astro'
+import RecipeCompare from './RecipeCompare.astro'
+// After Base, whose styles it refines.
+import '../styles/home.css'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const t = translator(locale)
+const film = filmBySlug('calm-chrome')
+const base = FILMS[0]!
+const index = FILMS.indexOf(film)
+const step = 360 / FILMS.length
+const line = (slug: string) => t(`film.${slug}` as MessageKey)
+const ticks = Array.from({ length: 120 }, (_, i) => ({ angle: i * 3, major: (i * 3) % step === 0 }))
+
+// Section ids are public links (ocularcamera.com/#darkroom), so they keep the names of the earlier site.
+const nav = [
+  { href: '#stocks', label: t('nav.films') },
+  { href: '#filmroll', label: t('nav.recipes') },
+  { href: '#prohud', label: t('nav.controls') },
+  { href: '#darkroom', label: t('nav.darkroom') },
+  { href: '#tiers', label: t('nav.plans') },
+]
+const darkroomFrames = [
+  { photo: 'raw', alt: t('darkroom.rawPhoto'), caption: t('darkroom.raw') },
+  ...['color-negative', 'vivid-valley', 'ash-charcoal'].map((slug) => {
+    const { name } = filmBySlug(slug)
+    return { photo: slug, alt: t('darkroom.filmPhoto', { name }), caption: name }
+  }),
+]
+const plans = [
+  {
+    id: 'free',
+    can: t('plans.free'),
+    name: t('plans.free'),
+    features: [t('plans.free.films'), t('plans.free.controls'), t('plans.free.output'), t('plans.free.slots'), t('plans.free.recipes')],
+    action: t('cta.free'),
+  },
+  {
+    id: 'pro',
+    can: 'Pro',
+    name: 'Ocular Pro',
+    features: [t('plans.pro.raw'), t('plans.pro.slots'), t('plans.pro.recipes'), t('plans.pro.pano'), t('plans.pro.halation'), t('plans.pro.lut')],
+    action: t('cta.get'),
+  },
+]
+const sky: PhotoSlug[] = ['waterfront-sunset-brick', 'blue-hour-street-corner', 'autumn-canal-reflection']
+---
+
+<Base
+  title={t('meta.title')}
+  description={t('meta.description')}
+  path={locale.path}
+  {locale}
+  schema={homeGraph(locale)}
+  preloadPhoto={filmPhoto(film)}
+>
+  <Header home="#start" {nav} {locale} />
+  <main id="content">
+    <section class="hero" id="start">
+      <div class="street"></div>
+      <div class="hero-main">
+        <div class="pitch">
+          <h1>{t('hero.title')}</h1>
+          <p>{t('hero.body')}</p>
+          <a class="button" href={storeUrl('site-hero')}>{t('cta.download')}</a>
+        </div>
+        <div class="phone" aria-hidden="true">
+          <div class="status">
+            <span>9:41</span>
+            <svg viewBox="0 0 44 13" fill="currentColor">
+              <path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3zM42 5h1.5v3H42z"></path>
+              <rect x="25.5" y="1.5" width="15" height="10" rx="3" fill="none" stroke="currentColor"></rect>
+              <rect x="27.5" y="3.5" width="11" height="6" rx="1.5"></rect>
+            </svg>
+          </div>
+          <div class="loaded" style={`--paper:${film.paper};--print:${film.print}`}>
+            <span class="chip" data-film-code>{film.code}</span><span data-film-name>{film.name}</span>
+          </div>
+          <div class="finder"><FilmPhoto {film} eager /></div>
+        </div>
+      </div>
+      <div class="deck">
+        <div class="readout"><strong data-film-name>{film.name}</strong><span data-film-line>{line(film.slug)}</span></div>
+        <div class="dial-controls">
+          <button class="step previous" type="button" aria-label={t('hero.previous')}><Icon name="previous" /></button>
+          <div class="dial-stage">
+            <div class="index" aria-hidden="true"></div>
+            <div class="dial-window">
+              <div
+                class="dial"
+                role="slider"
+                tabindex="0"
+                aria-label={t('films.film')}
+                aria-valuemin="1"
+                aria-valuemax={FILMS.length}
+                aria-valuenow={index + 1}
+                aria-valuetext={film.name}
+              >
+                <svg viewBox="0 0 600 600" aria-hidden="true" style={`transform:rotate(${-index * step}deg)`}>
+                  {ticks.map(({ angle, major }) => (
+                    <path class:list={['tick', { major }]} d={major ? 'M300 16V46' : 'M300 20V33'} transform={`rotate(${angle} 300 300)`} />
+                  ))}
+                  {FILMS.map(({ code }, i) => (
+                    <text class:list={{ on: i === index }} x="300" y="78" transform={`rotate(${i * step} 300 300)`}>{code}</text>
+                  ))}
+                </svg>
+              </div>
+            </div>
+          </div>
+          <button class="step next" type="button" aria-label={t('hero.next')}><Icon name="next" /></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="films pad" id="stocks">
+      <div class="head"><h2>{t('films.title')}</h2><p>{t('films.body')}</p></div>
+      <div class="bench">
+        <div class="proof wipe">
+          <FilmPhoto id="after" {film} alt={t('films.photo')} />
+          <FilmPhoto id="before" film={base} />
+          <span class="tag left" id="before-name">{base.name}</span>
+          <span class="tag right" id="after-name">{film.name}</span>
+          <div class="line"><Icon name="compare" /></div>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label={t('films.compare', { before: base.name, after: film.name })}
+            data-label={t('films.compare')}
+          />
+        </div>
+        <div>
+          <div class="labels" role="radiogroup" aria-label={t('films.film')}>
+            {FILMS.map((item) => (
+              <button
+                class="label"
+                type="button"
+                role="radio"
+                aria-checked={item === film ? 'true' : 'false'}
+                tabindex={item === film ? 0 : -1}
+                style={`--paper:${item.paper};--print:${item.print}`}
+                data-line={line(item.slug)}
+                data-photo={filmPhoto(item)}
+                data-page={filmPath(item)}
+              >
+                <b>{item.code}</b>
+                <span>{item.name}</span>
+              </button>
+            ))}
+          </div>
+          <div class="about" aria-live="polite">
+            <h3 data-film-name>{film.name}</h3>
+            <p data-film-line>{line(film.slug)}</p>
+            <a id="film-link" href={filmPath(film)} data-label={t('films.more')}>{t('films.more', { name: film.name })}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="recipe pad" id="filmroll">
+      <div class="columns">
+        <div><h2>{t('recipe.title')}</h2><p>{t('recipe.body')}</p><p>{t('recipe.share')}</p><p><a href="/recipes/">{t('recipe.library')}</a></p></div>
+        <RecipeCompare {t} photos={[{ slug: 'coast', width: 720, height: 1081 }]} />
+      </div>
+    </section>
+
+    <section class="controls light pad" id="prohud">
+      <div class="columns">
+        <div>
+          <h2>{t('controls.title')}</h2>
+          <p>{t('controls.body')}</p>
+          <fieldset class="layouts">
+            <legend class="sr">{t('controls.layout')}</legend>
+            <label><input type="radio" name="layout" value="manual" checked /><span>Manual</span></label>
+            <label><input type="radio" name="layout" value="simple" /><span>Simple</span></label>
+          </fieldset>
+        </div>
+        <div class="camera">
+          <img class="manual" src="/photos/film/ui-camera.webp" width="560" height="1211" alt={t('controls.photo')} loading="lazy" />
+          <img class="live" src="/photos/film/ui-camera.webp" width="560" height="1211" alt="" loading="lazy" />
+          <img class="simple" src="/photos/film/ui-camera-simple.webp" width="560" height="1211" alt={t('controls.simplePhoto')} loading="lazy" />
+          <div class="ring" aria-hidden="true"><div class="turn"></div></div>
+          <div class="ev" aria-hidden="true">±0.0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="darkroom" id="darkroom">
+      <div class="words"><h2>{t('darkroom.title')}</h2><p>{t('darkroom.body')}</p></div>
+      <div class="strip">
+        {darkroomFrames.map(({ photo, alt, caption }) => (
+          <figure>
+            <img src={`/photos/film/darkroom-${photo}.webp`} {alt} width="640" height="854" loading="lazy" />
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="gate" aria-hidden="true" hidden>{Array.from({ length: 8 }, () => <div class="blade" />)}</div>
+    </section>
+
+    <section class="plans light pad" id="tiers">
+      <h2>{t('plans.title')}</h2>
+      <div class="rolls">
+        {plans.map(({ id, can, name, features, action }) => (
+          <article class={id}>
+            <div class="canister" aria-hidden="true">
+              <img src={`/art/canister-${id}.svg`} alt="" width="180" height="250" />
+              <span class="art">OCULAR<b>{can}</b></span>
+            </div>
+            <div>
+              <h3>{name}</h3>
+              <ul>{features.map((feature) => <li>{feature}</li>)}</ul>
+              <a class="button" href={storeUrl(`site-${id}`)}>{action}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="fine">{t('plans.fine')}</p>
+    </section>
+
+    <section class="end-frame" id="privacy">
+      <div class="sky" aria-hidden="true">{sky.map((slug) => <Photo {slug} sizes="(max-width: 560px) 100vw, 34vw" />)}</div>
+      <h2>{t('end.title')}</h2>
+      <div class="go"><p>{t('end.body')}</p><a class="button" href={storeUrl('site-footer')}>{t('cta.download')}</a></div>
+      <Footer {locale} />
+    </section>
+  </main>
+  <div class="rail" aria-hidden="true"><span></span><b>00</b></div>
+</Base>
+<script src="../scripts/home.ts"></script>
