@@ -36,6 +36,11 @@ const path = `/alternatives/${app.slug}/`
       Comparison reflects general positioning and may change as apps update. Check each app's App Store page for current
       features and pricing. {app.name} and other names belong to their owners; Ocular is not affiliated with them.
     </p>
+    {app.source && (
+      <p class="fine">
+        Details about {app.name} come from <a href={app.source.url}>its US App Store page</a>, read on {app.source.read}.
+      </p>
+    )}
   </section>
   <section><h2>Which should you pick?</h2><p>{app.pick}</p></section>
   <Pricing />

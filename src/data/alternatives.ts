@@ -5,6 +5,8 @@ import { PLANS } from './plans.ts'
 interface Alternative {
   slug: string
   name: string
+  /** Day this page last changed, for the sitemap. */
+  updated: string
   photo: PhotoSlug
   title: string
   description: string
@@ -15,6 +17,8 @@ interface Alternative {
   /** [subject, the other app, Ocular] */
   rows: [string, string, string][]
   faq: Question[]
+  /** The App Store page that the claims about the other app come from, and the day it was read. */
+  source?: { url: string; read: string }
 }
 
 // Claims about other apps stay general and hedged on purpose.
@@ -22,6 +26,7 @@ export const ALTERNATIVES: Alternative[] = [
   {
     slug: 'vsco',
     name: 'VSCO',
+    updated: '2026-12-30',
     photo: 'waterfront-sunset-brick',
     title: 'VSCO Alternative for iPhone: Film Recipe RAW Camera | Ocular',
     description: 'Looking for a VSCO alternative on iPhone? Ocular Camera is a film-recipe RAW rangefinder camera with 12 live looks, 7 recipe slots, a RAW darkroom, no account and no tracking.',
@@ -47,6 +52,7 @@ export const ALTERNATIVES: Alternative[] = [
   {
     slug: 'halide',
     name: 'Halide',
+    updated: '2026-12-30',
     photo: 'blue-hour-street-corner',
     title: 'Halide Alternative for iPhone: Film Recipe RAW Camera | Ocular',
     description: 'Compare Ocular Camera with Halide Mark III: both shoot RAW with film looks. Ocular adds 7 custom recipe slots, a 14-parameter Q-Menu, recipes stored in EXIF and a free tier with no account.',
@@ -73,6 +79,7 @@ export const ALTERNATIVES: Alternative[] = [
   {
     slug: 'lightroom-mobile',
     name: 'Lightroom Mobile',
+    updated: '2026-12-30',
     photo: 'rainy-night-neon-street',
     title: 'Lightroom Mobile Alternative for Film Looks on iPhone | Ocular',
     description: 'Skip the editing queue. Ocular Camera applies a film recipe live while you shoot, saves RAW, and lets you re-develop in-app. No Adobe account, and a free tier with full capture.',
@@ -96,6 +103,7 @@ export const ALTERNATIVES: Alternative[] = [
   {
     slug: 'apple-camera',
     name: 'the Apple Camera app',
+    updated: '2026-12-30',
     photo: 'ferry-window-skyline',
     title: 'Better Than Apple Camera Photographic Styles? Ocular Film Recipes',
     description: 'Want more than Photographic Styles? Ocular Camera adds 12 live film looks, custom recipes with Kelvin, tone curve, grain and halation, plus a RAW darkroom, on iPhone and iPad.',
@@ -117,5 +125,64 @@ export const ALTERNATIVES: Alternative[] = [
       { q: 'Does Ocular replace the Camera app?', a: 'It can, for deliberate shooting. Simple layout, the Lock Screen widget, Action button and Camera Control make it quick to open, and many people keep Apple Camera for casual snapshots while opening Ocular for film looks.' },
       { q: 'Are Ocular photos saved to Apple Photos?', a: 'Yes. Photos save directly to your Apple Photos library on your device. Ocular needs no account and uploads nothing; iCloud recipe sync is optional.' },
     ],
+  },
+  {
+    slug: 'mood-camera',
+    name: 'mood.camera',
+    updated: '2026-12-30',
+    photo: 'twilight-promenade-halation',
+    title: 'mood.camera Alternative for iPhone: Live Film Looks and RAW | Ocular',
+    description: 'Compare Ocular Camera with mood.camera. One shows the film look live before the shot, the other keeps it a surprise. See how they differ on controls, portraits, editing and price.',
+    summary: `mood.camera hides the look until after the shot. Ocular shows it live, with ${PLANS.filmCount} free looks, manual controls and a RAW darkroom.`,
+    heading: 'A mood.camera alternative that shows the look before you shoot',
+    verdict: `mood.camera is a point-and-shoot camera that leaves out a live film preview and editing tools on purpose, so the photo is a surprise. Ocular takes the opposite approach. You see the look in the viewfinder, set the exposure yourself and can change the look afterwards. It has ${PLANS.filmCount} free film looks, ${PLANS.recipeCount} curated recipes, .cube LUT import and a RAW darkroom.`,
+    pick: 'Pick mood.camera if you want to shoot without thinking about settings and enjoy the wait for the result. It is also the better choice for portraits with lens-style blur, double exposures and photo sequences, which Ocular does not have. Pick Ocular if you want to see the look first, control shutter, ISO and focus, shoot RAW, or use an iPad.',
+    rows: [
+      ['Main job', 'Point-and-shoot camera with a finished look and no editing', 'Film-recipe RAW camera with manual controls and a built-in darkroom'],
+      ['Live look preview while shooting', 'No, by design: the look appears after the shot', `Yes: ${PLANS.filmCount} looks, ${PLANS.recipeCount} recipes and custom .cube LUTs`],
+      ['Looks and presets', '14 color emulations and custom presets', PLANS.librarySummary],
+      ['Grain and halation', 'Yes, halation on iPhone 12 or newer', 'Yes: grain is free, halation is Pro, and both preview live'],
+      ['Camera controls', 'Exposure dial, default focal lengths, aspect ratios, dynamic range on some iPhones, grid and level', 'One ring for shutter, ISO, EV and WB, manual focus with focus peaking, Simple and Manual layouts'],
+      ['Changing the look later', 'No editing tools in the app, by design', 'RAW Darkroom (Pro), and Edit look for photos from your library'],
+      ['Portraits, double exposure and sequences', 'Yes: 7 portrait lenses, 7 ways to blend photos and Sequence Mode', 'No'],
+      ['Devices', 'iPhone', 'iPhone and iPad'],
+      ['Price', '7-day free trial, then free with only the “random” emulation, or a monthly or lifetime purchase', PLANS.priceComparison],
+    ],
+    faq: [
+      { q: 'What is the main difference between Ocular and mood.camera?', a: 'The preview. mood.camera shows the processed photo only after you take it. Ocular shows the film look live in the viewfinder, and lets you develop a RAW photo again with another look on Pro.' },
+      { q: 'Can I use Ocular for free after a trial ends?', a: `Yes. The free version has no time limit and includes ${PLANS.free}` },
+      { q: 'Does Ocular have portrait lenses or double exposure?', a: 'No. Ocular does not have portrait blur, double exposure or photo sequences. If those matter most to you, mood.camera is the stronger fit.' },
+    ],
+    source: { url: 'https://apps.apple.com/us/app/mood-camera/id6472954208', read: 'December 30, 2026' },
+  },
+  {
+    slug: 'dazz-cam',
+    name: 'Dazz Cam',
+    updated: '2026-12-30',
+    photo: 'autumn-canal-reflection',
+    title: 'Dazz Cam Alternative for iPhone: Film Recipes and RAW | Ocular',
+    description: 'Compare Ocular Camera with Dazz Cam. Dazz Cam offers many retro cameras for photos and video. Ocular is a stills camera with live film looks, custom recipes and a RAW darkroom.',
+    summary: `Dazz Cam collects retro cameras for photos and video. Ocular is one stills camera with ${PLANS.filmCount} free looks, recipes you can adjust and a RAW darkroom.`,
+    heading: 'A Dazz Cam alternative for building your own film look',
+    verdict: `Dazz Cam is a collection of vintage-style cameras for photos and video, inspired by classic film cameras from the 80s, with lens and flash accessories. Ocular is a single stills camera built around recipes. You choose from ${PLANS.filmCount} free film looks or ${PLANS.recipeCount} curated recipes, adjust the settings behind them, import .cube LUTs and develop RAW photos again later.`,
+    pick: 'Pick Dazz Cam if you want video, a wide choice of retro and compact digital camera styles, or effects such as double exposure, fisheye and starburst. Ocular has none of those. Pick Ocular if you mainly take photos and want to adjust a look in detail, save it as your own recipe, share it as a QR card and develop RAW photos again on your device.',
+    rows: [
+      ['Main job', 'Collection of vintage-style photo and video cameras', 'Film-recipe RAW camera with a built-in darkroom'],
+      ['Video', 'Yes, including 8mm, 16mm and VHS styles', 'No, photos only'],
+      ['Looks', 'Film, instant, disposable, toy, CCD and compact digital camera styles, with new ones added over time', PLANS.librarySummary],
+      ['Camera controls', 'ISO, shutter speed, exposure compensation, color temperature and tint, focal lengths', 'One ring for shutter, ISO, EV and WB, manual focus with focus peaking, Simple and Manual layouts'],
+      ['Effects and accessories', 'Double exposure, fisheye, starburst and prism lenses, ND filter and color flash', 'Grain, halation (Pro) and monochrome filters (Pro)'],
+      ['Changing a photo later', 'Save the negative and reprocess exposure and color temperature, on select cameras', 'RAW Darkroom (Pro): swap film looks, recipes or .cube LUTs and tune 14 parameters, original untouched'],
+      ['RAW', 'Release notes mention a choice of RAW decoder', 'Bayer RAW (DNG) and Apple ProRAW capture (Pro), on supported devices'],
+      ['Photos from your library', 'Yes, on select cameras', 'Yes, with any film look'],
+      ['Devices', 'iPhone and iPad', 'iPhone and iPad'],
+      ['Price', 'Free to download; Dazz Pro unlocks all cameras and accessories', PLANS.priceComparison],
+    ],
+    faq: [
+      { q: 'Does Ocular record video like Dazz Cam?', a: 'No. Ocular takes photos only. If you want retro video, Dazz Cam is the better choice.' },
+      { q: 'Can I make my own look in Ocular?', a: 'Yes. You can adjust 14 parameters, including white balance, tone, dynamic range and grain, and save the result as a recipe. Slot C1 is free, and C2 to C7 are part of Pro.' },
+      { q: 'Which film looks are free in Ocular?', a: `All ${PLANS.filmCount} film looks are free, along with ${PLANS.starterRecipeCount} starter recipes, manual controls and 12 MP photos without a watermark.` },
+    ],
+    source: { url: 'https://apps.apple.com/us/app/dazz-cam-vintage-camera/id1422471180', read: 'December 30, 2026' },
   },
 ]

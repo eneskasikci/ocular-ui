@@ -1,5 +1,5 @@
 import { PLANS } from './plans.ts'
-import { SITE_URL, SUPPORT_EMAIL } from '../config.ts'
+import { APP_NAME, SITE_URL, SUPPORT_EMAIL } from '../config.ts'
 import { absolute, ENGLISH, type Locale } from '../i18n/index.ts'
 import type { Question } from './faq.ts'
 import { FILMS } from './films.ts'
@@ -37,6 +37,8 @@ export function homeGraph(locale: Locale): Node[] {
   const app = {
     '@type': ['MobileApplication', 'SoftwareApplication'],
     '@id': `${url}#app`,
+    name: APP_NAME,
+    alternateName: ['Ocular', 'Ocular Camera'],
     url,
     inLanguage: locale.lang,
     operatingSystem: 'iOS, iPadOS',
@@ -46,7 +48,7 @@ export function homeGraph(locale: Locale): Node[] {
   if (locale !== ENGLISH) {
     return [
       { ...site, description },
-      { ...app, name: 'Ocular Camera', description, offers: offer },
+      { ...app, description, offers: offer },
     ]
   }
   return [
@@ -66,8 +68,6 @@ export function homeGraph(locale: Locale): Node[] {
     },
     {
       ...app,
-      name: 'Ocular Camera: RAW & Film',
-      alternateName: 'Ocular',
       applicationSubCategory: 'Camera & RAW Photo Editor',
       author: ORGANIZATION,
       publisher: ORGANIZATION,

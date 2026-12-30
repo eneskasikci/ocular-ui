@@ -2,6 +2,7 @@
 import '../styles/base.css'
 import archivo from '../assets/fonts/ArchivoSemiExpanded-Bold.woff2?url'
 import figtree from '../assets/fonts/Figtree-Medium.woff2?url'
+import { APP_ID } from '../config.ts'
 import { absolute, ENGLISH, LOCALES, type Locale } from '../i18n/index.ts'
 
 interface Props {
@@ -37,6 +38,7 @@ const jsonLd = schema && JSON.stringify({ '@context': 'https://schema.org', '@gr
         </>
       )
     }
+    <meta name="apple-itunes-app" content={`app-id=${APP_ID}`} />
     <meta name="theme-color" content="#111215" />
     <meta name="application-name" content="Ocular Camera" />
     <meta name="apple-mobile-web-app-title" content="Ocular" />

@@ -80,7 +80,7 @@ const center = async (page: Page, selector: string) => {
 }
 
 const SIZES: [number, number][] = [[320, 640], [375, 667], [390, 844], [768, 1024], [844, 390], [1024, 768], [1440, 900], [1920, 1080]]
-const PAGES = ['/', '/tr/', '/de/', '/fr/', '/es/', '/it/', '/ja/', '/ko/', '/zh-hans/', '/pt/', '/recipes/', '/film/compare/', '/film/', '/film/portrait-neutral-standard/', '/alternatives/', '/alternatives/vsco/', '/alternatives/halide/', '/alternatives/lightroom-mobile/', '/alternatives/apple-camera/', '/faq/', '/support/', '/privacy/']
+const PAGES = ['/', '/tr/', '/de/', '/fr/', '/es/', '/it/', '/ja/', '/ko/', '/zh-hans/', '/pt/', '/recipes/', '/film/compare/', '/film/', '/film/portrait-neutral-standard/', '/alternatives/', '/alternatives/vsco/', '/alternatives/halide/', '/alternatives/lightroom-mobile/', '/alternatives/apple-camera/', '/alternatives/mood-camera/', '/alternatives/dazz-cam/', '/faq/', '/support/', '/privacy/']
 
 test('no page scrolls sideways, clips its headings or covers the hero text', { concurrency: 4 }, async (t) => {
   await Promise.all(

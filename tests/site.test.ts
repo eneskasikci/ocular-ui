@@ -32,6 +32,22 @@ test('the sitemap lists every indexed page and nothing else', () => {
   assert.deepEqual(listed, routes.map(({ path }) => path).filter((path) => !path.startsWith('/angled/')))
 })
 
+test('every sitemap entry has a valid last-changed date that is not in the future', () => {
+  const entries = [...read('sitemap.xml').matchAll(/<url>.*?<\/url>/gs)].map(([entry]) => entry)
+  const dates = entries.map((entry) => entry.match(/<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1])
+  for (const [i, date] of dates.entries()) assert.ok(date && new Date(date) <= new Date(), entries[i])
+})
+
+test('every page offers the App Store banner, and the app has its App Store name', () => {
+  for (const { file, html } of own) assert.ok(html.includes('<meta name="apple-itunes-app" content="app-id=6838634493">'), file)
+  for (const { path } of LOCALES) {
+    const [, json] = read(join(path, 'index.html')).match(/ld\+json">(.*?)<\/script>/s)!
+    const app = JSON.parse(json!)['@graph'].find((node: { '@id'?: string }) => node['@id']?.endsWith('#app'))
+    assert.equal(app.name, 'Ocular: Film Camera & Recipes', path)
+    assert.deepEqual(app.alternateName, ['Ocular', 'Ocular Camera'], path)
+  }
+})
+
 test('every home page links to all of its language versions', () => {
   for (const { path } of LOCALES) {
     const html = read(join(path, 'index.html'))
@@ -124,7 +140,7 @@ test('the recipe library lists every recipe with the correct access level', () =
 })
 
 test('alternatives pages reflect Ocular 2.0 and cross-link cleanly', () => {
-  const slugs = ['vsco', 'halide', 'lightroom-mobile', 'apple-camera']
+  const slugs = ['vsco', 'halide', 'lightroom-mobile', 'apple-camera', 'mood-camera', 'dazz-cam']
   const hub = read('alternatives/index.html')
   for (const slug of slugs) assert.ok(hub.includes(`href="/alternatives/${slug}/"`), slug)
   assert.ok(hub.includes('href="/recipes/"'))
@@ -142,6 +158,9 @@ test('alternatives pages reflect Ocular 2.0 and cross-link cleanly', () => {
     assert.doesNotMatch(html, /35mm darkroom strip|Not as headline features|12 built-in looks plus 7 custom recipe slots/, slug)
   }
 
+  for (const slug of ['mood-camera', 'dazz-cam']) {
+    assert.match(read(`alternatives/${slug}/index.html`), /its US App Store page<\/a>, read on \w+ \d+, \d{4}/, slug)
+  }
   assert.match(read('alternatives/halide/index.html'), /live focus peaking during manual focus/i)
 })
 
