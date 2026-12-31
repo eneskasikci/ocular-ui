@@ -39,7 +39,7 @@ The tests read `dist/`, so build first.
 | `src/styles/` | `base` for every page, then `home` or `page` |
 | `public/angled/` | The pages of Angled, a separate app |
 
-`src/data/plans.ts` states what Free and Pro include. Film names and codes come from the app through `src/generated/ocularSpec.ts`; `npm run sync:ios` regenerates that file from the sibling `../Ocular` checkout. The script currently stops, because it still looks for `QuickMenuGridView.swift`, which the app redesign removed.
+`src/data/plans.ts` states what Free and Pro include. Film names and codes come from the app through `src/generated/ocularSpec.ts`; `npm run sync:ios` regenerates that file from the sibling `../Ocular` checkout. The script currently stops, because it still looks for removed pre-redesign files (`QuickMenuGridView.swift`, `QuickMenuPage`, `ViewfinderShortcut.swift`).
 
 ## Addresses
 

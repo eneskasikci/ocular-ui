@@ -9,7 +9,7 @@ const proRecipeCount = recipeCount - starterRecipeCount
 
 const free = `all ${filmCount} film looks, three starter recipes (Amber Street, Golden Skin and Silver Grain), slot C1, manual controls and 12 MP photos without a watermark.`
 const billing = 'Weekly and annual subscriptions and a one-time Lifetime purchase are available. The annual plan includes a free trial for eligible accounts.'
-const pro = `${proRecipeCount} more recipes for a total of ${recipeCount}, slots C2 to C7, RAW and ProRAW capture, the Darkroom, higher resolutions on supported devices, .cube LUT import, halation, monochrome filters, 65:24 framing and F1 to F4.`
+const pro = `${proRecipeCount} more recipes for a total of ${recipeCount}, slots C2 to C7, RAW and ProRAW capture, the Darkroom, higher resolutions on supported devices, .cube LUT import, halation, monochrome filters and 65:24 framing.`
 
 export const PLANS = {
   filmCount,
